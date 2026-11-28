@@ -316,6 +316,7 @@ var AUTO=[
  [/gorra|cap\b|mochila|backpack/,['spring','summer','autumn'],['weekend']]
 ];
 function isOver(i){return /jersey|sweater|cardigan|sudadera|hoodie|sweatshirt|chaleco|\bvest\b|punto|knit|cuello alto|turtleneck|polar|fleece|pullover/.test(nrm(i.name||''))}
+function needsBase(i){var q=nrm(i.name||'');return /jersey|sweater|cardigan|chaleco|\bvest\b|pullover|punto|knit/.test(q)&&!/cuello alto|turtleneck/.test(q)}
 function layerOK(a,b){return isOver(a)!==isOver(b)}
 var SUBG={
  top:[['jersey','Jerséis','Sweaters',/jersey|sweater|cuello alto|turtleneck|punto|knit|pullover/],['cardigan','Cárdigans','Cardigans',/cardigan|chaleco|\bvest\b/],['sudadera','Sudaderas','Sweatshirts',/sudadera|hoodie|sweatshirt/],['polo','Polos','Polos',/polo/],['camiseta','Camisetas','T-shirts',/camiseta|t-shirt|\btee\b|body|top\b/],['camisa','Camisas','Shirts',/camisa|shirt|blusa|blouse/]],
@@ -541,12 +542,13 @@ function gen(){
   var shoesList=sh.length?sh:[null],outerList=useOuter?ou:[null],accList=useAcc?ac:[null];
   var t2Pool=anc.top2?[anc.top2]:pool('top');
   var pl={winter:.6,autumn:.5,spring:.3,summer:0,any:.3}[U.genSeason]||0;
-  var useTop2=anc.top2?true:(t2Pool.length>1&&(U.layer||Math.random()<pl));
+  var forceT2=(anc.top&&needsBase(anc.top))||(anc.top2&&needsBase(anc.top2))||tops.some(needsBase)&&!tops.some(function(i){return !needsBase(i)}),
+      useTop2=anc.top2?true:(t2Pool.length>1&&(forceT2||U.layer||Math.random()<pl));
   var bases=[];
   if(allowPair)tops.forEach(function(x){bots.forEach(function(y){
-    if(useTop2){t2Pool.forEach(function(z){if(z.id!==x.id&&((anc.top&&anc.top2)||layerOK(x,z)))bases.push([x,z,y])})}else bases.push([x,y])})});
+    if(useTop2){t2Pool.forEach(function(z){if(z.id!==x.id&&((anc.top&&anc.top2)||layerOK(x,z)))bases.push([x,z,y])})}else if(!needsBase(x)||anc.top)bases.push([x,y])})});
   var single=function(x,y){bases.push(anc.top2&&!anc.top?[anc.top2,y]:[x,y])};
-  if(allowPair&&useTop2){var cov={};bases.forEach(function(bs){cov[bs[0].id]=1});tops.forEach(function(x){if(!cov[x.id])bots.forEach(function(y){single(x,y)})})}
+  if(allowPair&&useTop2){var cov={};bases.forEach(function(bs){cov[bs[0].id]=1});tops.forEach(function(x){if(!cov[x.id]&&(!needsBase(x)||anc.top))bots.forEach(function(y){single(x,y)})})}
   if(allowPair&&!bases.length)tops.forEach(function(x){bots.forEach(function(y){single(x,y)})});
   if(allowDress)dr.forEach(function(d){bases.push([d])});
   var list=[],seen={};
@@ -1539,7 +1541,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-28 22:40';window.APP_VER=VER;
+(function(){var VER='2026-11-28 22:55';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
