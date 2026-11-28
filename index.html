@@ -1059,9 +1059,10 @@ function viewMore(){
   h+='<h2 class="sec">'+t('occ_custom')+'</h2><div class="list">'+(S.meta.customOcc||[]).map(function(o){return '<div class="li"><span style="flex:1">'+esc(occLabel(o))+'</span><button class="btn sm" data-act="rmocc" data-v="'+esc(o)+'">'+t('del')+'</button></div>'}).join('')+'</div>'
    +'<div class="inline" style="margin-top:8px"><input type="text" id="newocc2" placeholder="'+t('new_occ')+'"><button class="btn" data-act="addocc2">'+t('add_occ')+'</button></div>';
   h+='<h2 class="sec">'+t('lang')+'</h2><div class="chips">'+chip('lang','es','Español',lang()==='es')+chip('lang','en','English',lang()==='en')+'</div>';
-  h+='<h2 class="sec">'+t('backup')+'</h2><p class="note">'+t('backup_hint')+'</p><p class="note"><b>'+(S.meta.lastBackup?t('bk_last')+' '+Math.max(0,Math.floor((Date.now()-S.meta.lastBackup)/864e5))+' '+t('days')+'.':t('bk_never'))+'</b></p><p class="note">'+t('share_note')+'</p><div class="row"><button class="btn pri" data-act="export">'+t('export')+'</button>'+(canShareFile()?'<button class="btn" data-act="sharebk">'+t('share_backup')+'</button>':'')+'<label class="btn" for="imp">'+t('import')+'</label></div><div class="row" style="margin-top:8px"><button class="btn" data-act="copytext">'+t('copy_text')+'</button><button class="btn" data-act="pastetext">'+t('paste_text')+'</button></div>'+tboxHTML()+'<p class="note" style="margin-top:16px;font-size:11px;opacity:.7">Versión 28-nov 20:55</p>';
+  h+='<h2 class="sec">'+t('backup')+'</h2><p class="note">'+t('backup_hint')+'</p><p class="note"><b>'+(S.meta.lastBackup?t('bk_last')+' '+Math.max(0,Math.floor((Date.now()-S.meta.lastBackup)/864e5))+' '+t('days')+'.':t('bk_never'))+'</b></p><p class="note">'+t('share_note')+'</p><div class="row"><button class="btn pri" data-act="export">'+t('export')+'</button>'+(canShareFile()?'<button class="btn" data-act="sharebk">'+t('share_backup')+'</button>':'')+'<label class="btn" for="imp">'+t('import')+'</label></div><div class="row" style="margin-top:8px"><button class="btn" data-act="copytext">'+t('copy_text')+'</button><button class="btn" data-act="pastetext">'+t('paste_text')+'</button></div>'+tboxHTML();
   var bev=S.meta.bkEvery==null?14:S.meta.bkEvery;
   h+='<div class="label">'+t('bk_every')+'</div><div class="chips">'+[7,14,30,0].map(function(n){return chip('bkevery',String(n),n?n+' '+t('days'):t('bk_off'),bev===n)}).join('')+'</div>';
+  h+='<p class="note" style="margin-top:20px;font-size:13px"><b>Versión: '+(window.APP_VER||'')+'</b></p>';
   return h;
 }
 function render(){
@@ -1424,6 +1425,17 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&e.target.id==='newocc'){e.preventDefault();var k=addOcc('newocc');if(k){if(D.occ.indexOf(k)<0)D.occ.push(k);renderSheet()}}
 });
 boot();
+})();
+</script>
+<script>
+(function(){var VER='2026-11-28 21:05';window.APP_VER=VER;
+function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
+ fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+  var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
+  var d=document.createElement('div');d.id='updbar';d.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99;background:#7fb8c8;color:#0b1114;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 14px system-ui';
+  d.innerHTML='<span style="flex:1">Hay una versión nueva ('+m[1]+')</span><button style="border:0;border-radius:8px;padding:8px 12px;font:700 14px system-ui;background:#0b1114;color:#fff">Actualizar</button>';
+  d.querySelector('button').onclick=function(){location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))};document.body.appendChild(d)}).catch(function(){})}
+setTimeout(chk,1500);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
 })();
 </script>
 </body></html>
