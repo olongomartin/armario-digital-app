@@ -225,7 +225,10 @@ outer:['Jacket','Denim jacket','Blazer','Coat','Trench coat','Bomber','Leather j
 shoes:['Sneakers','White sneakers','Dress shoes','Loafers','Boots','Ankle boots','Sandals','Flip-flops','Boat shoes','Trainers','Heels'],
 acc:['Belt','Cap','Beanie','Scarf','Bandana','Gloves','Tie','Bow tie','Watch','Sunglasses','Bag','Backpack','Wallet','Necklace','Earrings','Bracelet','Socks']}};
 function subList(ty){var L=SUBS[lang()==='en'?'en':'es'];return ty&&L[ty]?L[ty]:[].concat.apply([],TYPES.map(function(k){return L[k]}))}
-function subDL(ty){return '<datalist id="nmlist">'+subList(ty).map(function(n){return '<option value="'+esc(n)+'">'}).join('')+'</datalist>'}
+function nrm(x){return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function subsHTML(ty,q){q=nrm(q||'').trim();var L=subList(ty).filter(function(n){return !q||nrm(n).indexOf(q)>-1}).filter(function(n){return nrm(n)!==q}).slice(0,12);
+  return L.map(function(n){return '<button type="button" class="chip" data-act="pickname" data-v="'+esc(n)+'">'+esc(n)+'</button>'}).join('')}
+function subDL(ty,q){return '<div class="chips" id="subbox" style="margin-top:8px">'+subsHTML(ty,q)+'</div>'}
 var SLOTS=['top','top2','bottom','dress','outer','shoes','acc'];
 function slotType(k){return k==='top2'?'top':k}
 var SEASONS=['spring','summer','autumn','winter'];
@@ -595,7 +598,7 @@ function wishSheetHTML(){
   var h='<div class="scrim" data-act="close"></div><section class="sheet" role="dialog" aria-modal="true"><h3>'+(D.id?t('wish_edit'):t('wish_new'))+'</h3>';
   h+='<label class="wph" for="wimg">'+(D.photo?'<img class="photo" src="'+D.photo+'" alt="">':'<span>'+t('wish_photo')+'</span>')+'</label>';
   if(D.photo)h+='<div class="row" style="margin-top:8px"><label class="btn sm" for="wimg">'+t('wish_photo_change')+'</label><button class="btn sm bad" data-act="wphotodel">'+t('clear')+'</button></div>';
-  h+='<div class="label">'+t('name')+'</div><input type="text" data-f="name" list="nmlist" maxlength="80" autocomplete="off" value="'+esc(D.name)+'" placeholder="'+esc(t('name_ph'))+'">'+subDL(D.type);
+  h+='<div class="label">'+t('name')+'</div><input type="text" data-f="name" maxlength="80" autocomplete="off" value="'+esc(D.name)+'" placeholder="'+esc(t('name_ph'))+'">'+subDL(D.type,D.name);
   h+='<div class="label">'+t('wish_url')+'</div><input type="text" data-f="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" value="'+esc(D.url)+'" placeholder="https://…">';
   h+='<div class="label">'+t('wish_price')+'</div><input type="text" data-f="price" inputmode="decimal" autocomplete="off" maxlength="20" value="'+esc(D.price)+'" placeholder="49,95">';
   h+='<div class="label">'+t('type')+'</div><div class="row">'+chip('wtype','',t('wish_any'),!D.type)+TYPES.map(function(k){return chip('wtype',k,t('type_'+k),D.type===k)}).join('')+'</div>';
@@ -1042,7 +1045,7 @@ function renderSheet(){
   if(D.isNew&&U.queue.length>1)h+='<div class="prog">1 '+t('of')+' '+U.queue.length+'</div>';
   h+='<img class="photo" src="'+D.photo+'" alt="">';
   h+='<div class="row" style="margin-top:8px"><label class="btn sm" for="pimg">'+t('wish_photo_change')+'</label></div>';
-  h+='<div class="label">'+t('name')+'</div><input type="text" data-f="name" list="nmlist" autocomplete="off" value="'+esc(D.name)+'" placeholder="'+esc(t('name_ph'))+'">'+subDL(D.type);
+  h+='<div class="label">'+t('name')+'</div><input type="text" data-f="name" autocomplete="off" value="'+esc(D.name)+'" placeholder="'+esc(t('name_ph'))+'">'+subDL(D.type,D.name);
   h+='<div class="label">'+t('type')+'</div><div class="row">'+TYPES.map(function(k){return chip('stype',k,t('type_'+k),D.type===k)}).join('')+'</div>';
   h+='<div class="label">'+t('occasions')+'</div><div class="row">'+occList().map(function(o){return chip('tocc',o,occLabel(o),D.occ.indexOf(o)>-1)}).join('')+'</div>';
   h+='<div class="inline" style="margin-top:8px"><input type="text" id="newocc" placeholder="'+t('new_occ')+'"><button class="btn sm" data-act="addocc">'+t('add_occ')+'</button></div>';
@@ -1205,6 +1208,7 @@ document.addEventListener('click',function(e){
     case 'stype':D.type=v;renderSheet();break;
     case 'sseason':if(v==='all')D.season=[];else{var si=D.season.indexOf(v);if(si>-1)D.season.splice(si,1);else D.season.push(v)}renderSheet();break;
     case 'slaundry':D.laundry=!D.laundry;renderSheet();break;
+    case 'pickname':D.name=v;var ni=$('.sheet input[data-f="name"]');if(ni)ni.value=v;var sb2=$('#subbox');if(sb2)sb2.innerHTML=subsHTML(D.type,v);break;
     case 'scolor':var ci=D.colors.indexOf(v);if(ci>-1){if(D.colors.length>1)D.colors.splice(ci,1)}else{if(D.colors.length>=3){toast(t('color_max'),1800);break}D.colors.push(v)}D.color=D.colors[0];renderSheet();break;
     case 'tocc':var ix=D.occ.indexOf(v);if(ix>-1)D.occ.splice(ix,1);else D.occ.push(v);renderSheet();break;
     case 'addocc':var k=addOcc('newocc');if(k){if(D.occ.indexOf(k)<0)D.occ.push(k);renderSheet()}break;
@@ -1332,7 +1336,7 @@ document.addEventListener('input',function(e){
   if(e.target.id==='avimg'){onAvatar(e.target);return}
   if(e.target.id==='q'){U.q=e.target.value;var g=$('#gridbox');if(g)g.innerHTML=gridHTML(mine());return}
   if(e.target.id==='tbox'){if(U.tbox)U.tbox.text=e.target.value;return}
-  var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(f&&D)D[f]=e.target.value});
+  var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(f&&D){D[f]=e.target.value;if(f==='name'){var sb=$('#subbox');if(sb)sb.innerHTML=subsHTML(D.type,D.name)}}});
 document.addEventListener('change',function(e){
   var el=e.target;
   if(el.id==='cam'||el.id==='gal'){onPickFiles(el);return}
