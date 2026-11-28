@@ -255,6 +255,8 @@ var AUTO=[
  [/cinturon|belt|reloj|watch|cartera|wallet/,[],['work','weekend']],
  [/gorra|cap\b|mochila|backpack/,['spring','summer','autumn'],['weekend']]
 ];
+function isOver(i){return /jersey|sweater|cardigan|sudadera|hoodie|sweatshirt|chaleco|\bvest\b|punto|knit|cuello alto|turtleneck|polar|fleece|pullover/.test(nrm(i.name||''))}
+function layerOK(a,b){return isOver(a)!==isOver(b)}
 function autoClass(name){var q=nrm(name||'').trim();if(q.length<3)return null;for(var i=0;i<AUTO.length;i++){if(AUTO[i][0].test(q))return {season:AUTO[i][1].slice(),occ:AUTO[i][2].slice()}}return null}
 function applyAuto(){if(!D||!D.isNew||D.manual)return false;var r=autoClass(D.name);if(!r)return false;
   var occ=r.occ.filter(function(o){return occList().indexOf(o)>-1});
@@ -456,7 +458,8 @@ function gen(){
   var useTop2=anc.top2?true:(t2Pool.length>1&&(U.layer||Math.random()<pl));
   var bases=[];
   if(allowPair)tops.forEach(function(x){bots.forEach(function(y){
-    if(useTop2){t2Pool.forEach(function(z){if(z.id!==x.id)bases.push([x,z,y])})}else bases.push([x,y])})});
+    if(useTop2){t2Pool.forEach(function(z){if(z.id!==x.id&&(anc.top||anc.top2||layerOK(x,z)))bases.push([x,z,y])})}else bases.push([x,y])})});
+  if(allowPair&&useTop2){var cov={};bases.forEach(function(bs){cov[bs[0].id]=1});tops.forEach(function(x){if(!cov[x.id])bots.forEach(function(y){bases.push([x,y])})})}
   if(allowPair&&!bases.length)tops.forEach(function(x){bots.forEach(function(y){bases.push([x,y])})});
   if(allowDress)dr.forEach(function(d){bases.push([d])});
   var list=[],seen={};
@@ -756,7 +759,7 @@ function assignSlots(items,anc){
   if(tp.length){
     var a1=anc.top&&tp.filter(function(i){return i.id===anc.top.id})[0],a2=anc.top2&&tp.filter(function(i){return i.id===anc.top2.id})[0];
     var rest=tp.filter(function(i){return i!==a1&&i!==a2});
-    if(!a1&&!a2)rest.sort(function(x,y){return layerW(x)-layerW(y)});
+    if(!a1&&!a2)rest.sort(function(x,y){return (isOver(x)?1:0)-(isOver(y)?1:0)||layerW(x)-layerW(y)});
     var first=a1||rest.shift(),second=a2||rest.shift();
     if(first)b.top=first.id;if(second)b.top2=second.id;
   }
