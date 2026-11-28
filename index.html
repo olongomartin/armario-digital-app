@@ -573,7 +573,7 @@ function bodyAdj(items){var b=bodyP(),s=0;if(!b.h&&!b.b)return 0;
   if(b.b==='slim'&&items.filter(function(i){return i.type==='top'}).length>1)s+=.6;
   return s}
 function pool(type){return mine().concat(U.useWish?wishItems():[]).filter(function(i){return i.type===type&&!i.laundry&&seasonOK(i)&&genderOK(i)&&(U.genEvt?evOK(i):(i.wish||U.genOcc==='any'||i.occ.indexOf(U.genOcc)>-1))})}
-function evOK(i){var ev=curEv();if(!ev||i.type==='acc')return true;var f=fm(i);if(i.type==='dress'&&!isSuit(i))return f>=ev.min-1.5&&f<=ev.max+1;return f>=ev.min-1&&f<=ev.max+1}
+function evOK(i){var ev=curEv();if(!ev||i.type==='acc')return true;var f=fm(i);if(i.type==='dress'&&!isSuit(i))return f>=ev.min-1.5&&f<=ev.max+1;return f>=ev.min-(i.type==='top'&&!isOver(i)?2:1)&&f<=ev.max+1}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function nonNeutral(items){var h={};items.forEach(function(i){cols(i).forEach(function(c){if(COLORS[c]&&!COLORS[c].n)h[c]=1})});return Object.keys(h)}
 function scoreOutfit(items){
@@ -624,6 +624,7 @@ function gen(){
     else bases.push([d])});
   var list=[],seen={};
   function push(arr){var items=arr.filter(Boolean);
+    var tps=items.filter(function(i){return i.type==='top'});if(tps.length&&tps.some(needsBase)&&!tps.some(function(i){return !isOver(i)})&&!anc.top&&!anc.top2)return;
     if(items.some(isTie)&&!tieOK(items))return;
     if(evx){var hS=items.some(isSuit),hB=items.some(isBlazer);if(hS&&hB)return;if(evx.blz&&!hS&&blz.length&&!hB)return;if(tmx==='yes'&&hS&&ac.some(isTie)&&!items.some(isTie))return;if(tmx==='no'&&items.some(isTie))return}
     var key=lookKey(items.map(function(i){return i.id}));if(seen[key])return;seen[key]=1;list.push({items:items,key:key,score:scoreOutfit(items)})}
@@ -1780,7 +1781,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 03:00';window.APP_VER=VER;
+(function(){var VER='2026-11-29 03:15';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
