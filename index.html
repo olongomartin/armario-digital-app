@@ -338,7 +338,7 @@ var AUTO=[
  [/gorra|cap\b|mochila|backpack/,['spring','summer','autumn'],['weekend']]
 ];
 function isOver(i){return /jersey|sweater|cardigan|sudadera|hoodie|sweatshirt|chaleco|\bvest\b|punto|knit|cuello alto|turtleneck|polar|fleece|pullover/.test(nrm(i.name||''))}
-function needsBase(i){var q=nrm(i.name||'');return /jersey|sweater|cardigan|chaleco|\bvest\b|pullover|punto|knit/.test(q)&&!/cuello alto|turtleneck/.test(q)}
+function needsBase(i){var q=nrm(i.name||'');return /jersey|sweater|cardigan|chaleco|\bvest\b|pullover|punto|knit|cuello alto|turtleneck|cremallera|zip\b|half.zip|quarter/.test(q)&&!/camisa|shirt|polo\b/.test(q)}
 function layerOK(a,b){return isOver(a)!==isOver(b)}
 var SUBG={
  top:[['jersey','Jerséis','Sweaters',/jersey|sweater|cuello alto|turtleneck|punto|knit|pullover/],['cardigan','Cárdigans','Cardigans',/cardigan|chaleco|\bvest\b/],['sudadera','Sudaderas','Sweatshirts',/sudadera|hoodie|sweatshirt/],['polo','Polos','Polos',/polo/],['camiseta','Camisetas','T-shirts',/camiseta|t-shirt|\btee\b|body|top\b/],['dshirt','Camisas de vestir','Dress shirts',/vestir|dress shirt/],['camisa','Camisas','Shirts',/camisa|shirt|blusa|blouse/]],
@@ -1781,7 +1781,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 03:15';window.APP_VER=VER;
+(function(){var VER='2026-11-29 03:30';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
