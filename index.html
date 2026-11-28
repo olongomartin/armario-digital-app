@@ -514,7 +514,9 @@ function pairScore(a,b){var A=COLORS[a],B=COLORS[b];if(!A||!B)return 0;
   if(A.n||B.n)return 2;
   var d=Math.abs(A.a-B.a);d=Math.min(d,360-d);if(d<35)return 1.5;if(d>150)return 1.5;return -1.5}
 function daysSince(i){return i.lastWorn?(Date.now()-i.lastWorn)/864e5:30}
-function seasonOK(i){var s=ns(i.season);return U.genSeason==='any'||!s.length||s.indexOf(U.genSeason)>-1}
+function seasonOK(i){var g=U.genSeason;if(g==='any')return true;var s=ns(i.season);if(s.length)return s.indexOf(g)>-1;
+  var q=nrm(i.name||'');if(/camiseta|t-shirt|\btee\b|body|\btop\b|polo|camisa|shirt/.test(q))return true;
+  var a=autoClass(i.name);if(a&&a.season.length){if(a.season.indexOf(g)>-1)return true;if(g==='spring'&&a.season.indexOf('autumn')>-1)return true;return false}return true}
 function pool(type){return mine().concat(U.useWish?wishItems():[]).filter(function(i){return i.type===type&&!i.laundry&&seasonOK(i)&&genderOK(i)&&(i.wish||U.genOcc==='any'||i.occ.indexOf(U.genOcc)>-1)})}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function nonNeutral(items){var h={};items.forEach(function(i){cols(i).forEach(function(c){if(COLORS[c]&&!COLORS[c].n)h[c]=1})});return Object.keys(h)}
@@ -527,6 +529,7 @@ function scoreOutfit(items){
     s+=v;n++}
   if(n)s=s/n*2;
   var nh=nonNeutral(items).length;if(nh>2)s-=(nh-2)*2;
+  if(U.genSeason==='summer'){var dr2=U.genOcc==='formal'||U.genOcc==='evening';items.forEach(function(i){if(i.type!=='bottom')return;var sh2=/corto|short|bermuda|falda|skirt/.test(nrm(i.name||''));if(!sh2&&!dr2)s-=5;else if(sh2&&dr2)s-=4})}
   var fw=U.fresh?.2:.07;items.forEach(function(i){s+=Math.min(daysSince(i),30)*fw;if(U.useWish&&i.wish)s+=.9;if(i.condition==='new')s+=.2;else if(i.condition==='worn')s-=.4;else if(i.condition==='retire')s-=.9;s+=styleHit(i)*.8});
   return s+Math.random()*.8;
 }
@@ -544,14 +547,14 @@ function gen(){
   var useAcc=anc.acc?true:(ac.length>0&&Math.random()<.3);
   var shoesList=sh.length?sh:[null],outerList=useOuter?ou:[null],accList=useAcc?ac:[null];
   var t2Pool=anc.top2?[anc.top2]:pool('top');
-  var pl={winter:.6,autumn:.5,spring:.3,summer:0,any:.3}[U.genSeason]||0;
+  var pl={winter:1,autumn:0,spring:0,summer:0,any:0}[U.genSeason]||0;
   var forceT2=(anc.top&&needsBase(anc.top))||(anc.top2&&needsBase(anc.top2))||tops.some(needsBase)&&!tops.some(function(i){return !needsBase(i)}),
       useTop2=anc.top2?true:(t2Pool.length>1&&(forceT2||U.layer||Math.random()<pl));
   var bases=[];
   if(allowPair)tops.forEach(function(x){bots.forEach(function(y){
     if(useTop2){t2Pool.forEach(function(z){if(z.id!==x.id&&((anc.top&&anc.top2)||layerOK(x,z)))bases.push([x,z,y])})}else if(!needsBase(x)||anc.top)bases.push([x,y])})});
   var single=function(x,y){bases.push(anc.top2&&!anc.top?[anc.top2,y]:[x,y])};
-  if(allowPair&&useTop2){var cov={};bases.forEach(function(bs){cov[bs[0].id]=1});tops.forEach(function(x){if(!cov[x.id]&&(!needsBase(x)||anc.top))bots.forEach(function(y){single(x,y)})})}
+  if(allowPair&&useTop2&&!((U.genSeason==='winter'||U.layer)&&bases.length)){var cov={};bases.forEach(function(bs){cov[bs[0].id]=1});tops.forEach(function(x){if(!cov[x.id]&&(!needsBase(x)||anc.top))bots.forEach(function(y){single(x,y)})})}
   if(allowPair&&!bases.length)tops.forEach(function(x){bots.forEach(function(y){single(x,y)})});
   if(allowDress)dr.forEach(function(d){bases.push([d])});
   var list=[],seen={};
@@ -891,7 +894,7 @@ function assignSlots(items,anc){
 }
 function suggest(){
   gen();if(!U.outfits.length){U.why='';return}
-  var c=U.outfits.filter(function(o){return !U.seen[o.key]});if(!c.length){U.seen={};c=U.outfits}
+  var best=Math.max.apply(null,U.outfits.map(function(o){return o.score})),near=U.outfits.filter(function(o){return o.score>=best-3}),c=near.filter(function(o){return !U.seen[o.key]});if(!c.length){U.seen={};c=near}
   var o=c[Math.floor(Math.pow(Math.random(),2)*c.length)];
   U.seen[o.key]=1;
   var anc0=anchors();U.build=assignSlots(o.items,anc0);
@@ -1581,7 +1584,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 00:15';window.APP_VER=VER;
+(function(){var VER='2026-11-29 01:00';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
