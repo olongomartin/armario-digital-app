@@ -310,7 +310,7 @@ es:{app:'Armario',closet:'Armario',outfits:'Looks',more:'Ajustes',all:'Todo',add
  name_ph:'Camisa Oxford azul',notes_ph:'Talla, marca, cuidados…',save:'Guardar',skip:'Saltar',cancel:'Cancelar',del:'Eliminar',del_ok:'Confirmar',
  new_occ:'Crea la tuya (ej. Boda, Viaje)',occ_help:'La ocasión es el plan para el que usarías la prenda (trabajo, fin de semana…). Marca todas las que apliquen: así Crear solo te sugiere looks para ese plan.',occ_help_gen:'Elige el plan de hoy y solo te sugiero prendas marcadas para él. Cualquiera = sin filtro.',occ_help_look:'Para qué plan sirve este look. Luego podrás filtrar tus favoritos por ocasión.',add_occ:'Añadir',of:'de',
  occ_any:'Cualquiera',temp:'Temperatura',t_cold:'Frío',t_mild:'Templado',t_warm:'Calor',suggest:'Sugerir looks',shuffle:'Otros looks',
- wear:'Me lo pongo',worn_ok:'Registrado',no_looks:'Aún no hay suficientes prendas',need:'Falta:',need_hint:'Etiqueta las prendas con esa ocasión o añade más.',
+ wear:'Me lo pongo',worn_ok:'Registrado',worn_saved:'Look guardado en Favoritos y registrado',no_looks:'Aún no hay suficientes prendas',need:'Falta:',need_hint:'Etiqueta las prendas con esa ocasión o añade más.',
  profiles:'Perfiles',rename:'Nombre del perfil',new_profile:'Nuevo perfil',delp:'Eliminar perfil y sus prendas',occ_custom:'Ocasiones propias',
  lang:'Idioma',backup:'Copia de seguridad',export:'Exportar',import:'Importar',imp_ok:'Importado',imp_bad:'Archivo no válido',
  stats:'prendas',storage_bad:'El almacenamiento del navegador no está disponible: no se guardará nada.',processing:'Procesando fotos…',
@@ -327,7 +327,7 @@ en:{app:'Wardrobe',closet:'Closet',outfits:'Outfits',more:'Settings',all:'All',a
  name_ph:'Blue Oxford shirt',notes_ph:'Size, brand, care…',save:'Save',skip:'Skip',cancel:'Cancel',del:'Delete',del_ok:'Confirm',
  new_occ:'Create your own (e.g. Wedding, Trip)',occ_help:'The occasion is the plan you would wear the item for (work, weekend…). Tick all that apply: Create then only suggests outfits for that plan.',occ_help_gen:'Pick today\'s plan and I only suggest items tagged for it. Any = no filter.',occ_help_look:'What plan this outfit is for. You can later filter your favourites by occasion.',add_occ:'Add',of:'of',
  occ_any:'Any',temp:'Temperature',t_cold:'Cold',t_mild:'Mild',t_warm:'Warm',suggest:'Suggest outfits',shuffle:'Shuffle',
- wear:'Wear today',worn_ok:'Logged',no_looks:'Not enough pieces yet',need:'Missing:',need_hint:'Tag items with that occasion or add more.',
+ wear:'Wear today',worn_ok:'Logged',worn_saved:'Outfit saved to Favourites and logged',no_looks:'Not enough pieces yet',need:'Missing:',need_hint:'Tag items with that occasion or add more.',
  profiles:'Profiles',rename:'Profile name',new_profile:'New profile',delp:'Delete profile and its items',occ_custom:'Custom occasions',
  lang:'Language',backup:'Backup',export:'Export',import:'Import',imp_ok:'Imported',imp_bad:'Invalid file',
  stats:'items',storage_bad:'Browser storage is unavailable: nothing will be saved.',processing:'Processing photos…',
@@ -1299,8 +1299,10 @@ document.addEventListener('click',function(e){
     case 'confirmlook':confirmLook();break;
     case 'wearbuild':
       var bi=buildItems();if(bi.length<2)break;wearItems(bi);
-      var bf=U.editLook?lookById(U.editLook):findFav(bi);if(bf){bf.worn=(bf.worn||0)+1;bf.lastWorn=Date.now();saveMeta()}
-      toast(t('worn_ok'),1500);break;
+      var bf=U.editLook?lookById(U.editLook):findFav(bi),isNew=!bf;
+      if(isNew){S.meta.looks=S.meta.looks||[];var oc=U.genOcc!=='any'?[U.genOcc]:[];bf={id:uid(),profile:P().id,items:bi.map(function(i){return i.id}),name:lookTitle(bi),occ:oc[0]||null,occs:oc,rating:0,created:Date.now(),worn:0};S.meta.looks.push(bf)}
+      bf.worn=(bf.worn||0)+1;bf.lastWorn=Date.now();saveMeta();render();
+      toast(isNew?t('worn_saved'):t('worn_ok'),1800);break;
     case 'uselayer':U.layer=!U.layer;render();break;
     case 'scond':D.condition=(D.condition===v?'':v);renderSheet();break;
     case 'spat':D.pattern=v;renderSheet();break;
@@ -1428,7 +1430,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-28 21:05';window.APP_VER=VER;
+(function(){var VER='2026-11-28 21:15';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
