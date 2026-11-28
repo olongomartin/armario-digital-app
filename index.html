@@ -281,7 +281,7 @@ function refreshAuto(){var a=$('#occrow'),b=$('#seasrow'),n=$('#autonote');
   if(b)b.innerHTML=chip('sseason','all',t('season_all'),!D.season.length)+SEASONS.map(function(k){return chip('sseason',k,t('season_'+k),D.season.indexOf(k)>-1)}).join('');
   if(n)n.style.display=D.auto&&!D.manual?'':'none'}
 function nrm(x){return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
-function subsHTML(ty,q){q=nrm(q||'').trim();var L=subList(ty).filter(function(n){return !q||nrm(n).indexOf(q)>-1}).filter(function(n){return nrm(n)!==q}).slice(0,12);
+function subsHTML(ty,q){q=nrm(q||'').trim();var all=subList(ty),L=all.filter(function(n){return !q||nrm(n).indexOf(q)>-1}).filter(function(n){return nrm(n)!==q});if(!L.length&&q&&!all.some(function(n){return nrm(n)===q}))L=all;L=L.slice(0,12);
   return L.map(function(n){return '<button type="button" class="chip" data-act="pickname" data-v="'+esc(n)+'">'+esc(n)+'</button>'}).join('')}
 function subDL(ty,q){return '<div class="chips" id="subbox" style="margin-top:8px">'+subsHTML(ty,q)+'</div>'}
 var SLOTS=['top','top2','bottom','dress','outer','shoes','acc'];
@@ -1272,7 +1272,7 @@ document.addEventListener('click',function(e){
     case 'edit':openEdit(id);break;
     case 'close':closeSheet();break;
     case 'skip':U.queue.shift();if(U.queue.length)openNext();else closeSheet();break;
-    case 'stype':D.type=v;renderSheet();break;
+    case 'stype':if(D.type!==v){var nn0=nrm(D.name||'').trim();if(nn0&&subList(D.type).some(function(n){return nrm(n)===nn0||nn0.indexOf(nrm(n))===0})&&!subList(v).some(function(n){return nrm(n)===nn0}))D.name='';D.type=v;if(!D.name){D.auto=false;D.manual=false}}renderSheet();break;
     case 'sseason':D.manual=true;if(v==='all')D.season=[];else{var si=D.season.indexOf(v);if(si>-1)D.season.splice(si,1);else D.season.push(v)}renderSheet();break;
     case 'slaundry':D.laundry=!D.laundry;renderSheet();break;
     case 'pickname':D.name=v;var ni=$('.sheet input[data-f="name"]');if(ni)ni.value=v;var sb2=$('#subbox');if(sb2)sb2.innerHTML=subsHTML(D.type,v);applyAuto();refreshAuto();break;
@@ -1430,7 +1430,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-28 21:25';window.APP_VER=VER;
+(function(){var VER='2026-11-28 21:35';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
