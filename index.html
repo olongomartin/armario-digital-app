@@ -747,6 +747,8 @@ function groupLooks(list,max){var used={},seen={},res=[];
 function olLookHTML(key,l,k,mm){var its=l.ids.map(function(id){return mm[id]}).filter(Boolean);if(its.length<2)return '';
   var h='<div class="olk"><div class="olp">'+its.map(function(i){return '<button class="pkb" data-act="olpeek" data-id="'+i.id+'" aria-label="'+esc(i.name)+'"><img src="'+i.photo+'" alt="'+esc(i.name)+'"></button>'}).join('')+'</div>';
   if(l.variants&&l.variants.length>1)h+='<div class="ola"><small>'+t('ol_opts')+' · '+typeLabel(l.vt)+'</small><div class="olp alt">'+l.variants.map(function(v,j){var it=mm[v.v];return it?'<button data-act="'+(j===l.sel?'olpeek':'olalt')+'" data-id="'+(j===l.sel?it.id:esc(key))+'" data-v="'+k+'.'+j+'" class="'+(j===l.sel?'on':'')+'" aria-label="'+esc(it.name)+'"><img src="'+it.photo+'" alt="'+esc(it.name)+'"></button>':''}).join('')+'</div>'+(mm[l.variants[l.sel].v]?'<span class="cap">'+esc(mm[l.variants[l.sel].v].name)+'</span>':'')+'</div>';
+  var cx=key.indexOf('ev:')===0?t('ev_'+key.slice(3)).toLowerCase():(key.indexOf('x:')===0?key.slice(2):occLabel(key)).toLowerCase(),qq=lookQuery(its,cx);
+  h+='<div class="row" style="margin:8px 0 0"><a class="btn sm" data-sl="g" href="'+gUrl('isch',qq)+'" target="_blank" rel="noopener noreferrer">'+t('sl_google')+'</a><a class="btn sm" data-sl="p" href="https://www.pinterest.com/search/pins/?q='+encodeURIComponent(qq)+'" target="_blank" rel="noopener noreferrer">'+t('sl_pin')+'</a></div>';
   return h+'<div class="olt"><b>'+esc(lookTitle(its))+'</b><span class="olb"><button class="btn sm" data-act="olprobar" data-id="'+esc(key)+'" data-v="'+k+'">'+t('ol_try')+'</button><button class="btn sm" data-act="olsave" data-id="'+esc(key)+'" data-v="'+k+'">'+t('ol_save')+'</button></span></div></div>'}
 function occLooks(o){
   var isE=o.indexOf('ev:')===0,sv={g:U.genOcc,b:U.build,p:U.pins,o:U.outfits,m:U.msg,w:U.useWish,e:U.genEvt,s:U.genSeason,ti:U.tie},res=[];
@@ -765,7 +767,7 @@ function evSectionHTML(m,data,mm,all){var h='<h2 class="sec">'+t('ev_ol')+'</h2>
       h+='<div class="gap" style="margin:6px 0 0"><div class="gh"><span class="dot" style="background:'+COLORS[c.color].h+'"></span><b>'+esc(c.name)+'</b></div><div class="gf"><small>'+typeLabel(c.type)+'</small>'+(c.inWish?'<span class="tag">'+t('gap_in')+'</span>':'<button class="btn sm" data-act="gapadd" data-id="'+c.id+'">'+t('gap_add')+'</button>')+'</div></div>'})}
     h+='</div>'});return h}
 function occSectionHTML(m){
-  var data=occLooksAll(m),mm=byId(),all=gaps(m,true),h='<h2 class="sec" style="margin-top:4px">'+t('ol_title')+'</h2><p class="note" style="margin:0 0 4px">'+t('ol_help')+' '+t('ol_season')+' '+(U.genSeason==='any'?t('season_all').toLowerCase():t('season_'+U.genSeason).toLowerCase())+'.</p><div class="row"><button class="btn sm" data-act="olref">'+t('ol_more')+'</button></div>';
+  var data=occLooksAll(m),mm=byId(),all=gaps(m,true),h='<h2 class="sec" style="margin-top:4px">'+t('ol_title')+'</h2><p class="note" style="margin:0 0 4px">'+t('ol_help')+' '+t('ol_season')+' '+(U.genSeason==='any'?t('season_all').toLowerCase():t('season_'+U.genSeason).toLowerCase())+'.</p><div class="row"><button class="btn sm" data-act="olref">'+t('ol_more')+'</button>'+(profTerms().length?chip('simprof','1',t('sp_title'),!!S.meta.simProf):'')+'</div>'+(S.meta.simProf&&profTerms().length?'<p class="note" style="margin:6px 0 0;font-size:12px">'+t('sp_with')+': '+esc(profTerms().join(', '))+'</p>':'');
   occList().forEach(function(o){
     var ls=data[o]||[];h+='<div class="olc"><b class="oh">'+esc(occLabel(o))+'</b>';
     ls.forEach(function(l,k){h+=olLookHTML(o,l,k,mm)});
@@ -832,10 +834,10 @@ function profTerms(){var a=P(),en=lang()==='en',r=[];
   var S2={es:{fair:'piel clara',olive:'piel aceitunada',tan:'piel morena',deep:'piel oscura'},en:{fair:'fair skin',olive:'olive skin',tan:'tan skin',deep:'dark skin'}};
   if(a.skin&&S2.es[a.skin])r.push(S2[en?'en':'es'][a.skin]);
   return r}
-function lookQuery(items){
+function lookQuery(items,ctx){
   var g=G(),en=lang()==='en',ord={top:0,top2:0,dress:1,bottom:1,outer:2,shoes:3},ps=items.filter(function(i){return ord[i.type]!==undefined}).sort(function(a,b){return ord[a.type]-ord[b.type]||(isOver(a)?1:0)-(isOver(b)?1:0)});
   var parts=ps.map(function(i){var w=String(i.name||'').trim().split(/\s+/).slice(0,2).join(' ').toLowerCase();var c=t('c_'+cols(i)[0]).toLowerCase(),stem=nrm(c).slice(0,-1);return (nrm(w).indexOf(stem)>-1?w:w+' '+c).trim()});
-  return (en?'outfit ':'outfit ')+(g==='m'?(en?'men ':'hombre '):g==='f'?(en?'women ':'mujer '):'')+(S.meta.simProf?profTerms().join(' ')+' ':'')+parts.join(' ')}
+  return (en?'outfit ':'outfit ')+(ctx?ctx+' ':'')+(g==='m'?(en?'men ':'hombre '):g==='f'?(en?'women ':'mujer '):'')+(S.meta.simProf?profTerms().join(' ')+' ':'')+parts.join(' ')}
 function simLooksHTML(items){if(items.length<2)return '';var q=lookQuery(items),pt=profTerms();
   return '<div class="label">'+t('sl_title')+'</div><p class="note" style="margin:0 0 6px;font-size:12px">'+t('sl_help')+'</p><div class="row" style="margin-bottom:8px">'+(pt.length?chip('simprof','1',t('sp_title'),!!S.meta.simProf):'')+'</div>'+(pt.length?'<p class="note" style="margin:0 0 8px;font-size:12px">'+(S.meta.simProf?t('sp_with')+': '+esc(pt.join(', '))+'. ':'')+t('sp_help')+'</p>':'<p class="note" style="margin:0 0 8px;font-size:12px">'+t('sp_empty')+'</p>')+'<div class="row"><a class="btn" data-sl="g" href="'+gUrl('isch',q)+'" target="_blank" rel="noopener noreferrer">'+t('sl_google')+'</a><a class="btn" data-sl="p" href="https://www.pinterest.com/search/pins/?q='+encodeURIComponent(q)+'" target="_blank" rel="noopener noreferrer">'+t('sl_pin')+'</a></div>'}
 function wishQ(){return [D.name,(D.note||'').replace(/\s+/g,' ').slice(0,80)].filter(Boolean).join(' ').trim()}
@@ -1862,7 +1864,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 05:45';window.APP_VER=VER;
+(function(){var VER='2026-11-29 06:00';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
