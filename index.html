@@ -408,7 +408,7 @@ en:{app:'Wardrobe',closet:'Closet',outfits:'Outfits',more:'Settings',all:'All',a
 };
 
 var S={meta:null,items:[],wish:[]};
-var U={tab:'closet',cview:'have',wfilter:'all',build:{},pins:{},seen:{},fresh:false,useWish:false,layer:false,fsort:'top',why:'',ffilter:'all',q:'',fstat:'all',ftype:'all',focc:'all',fsub:'all',genOcc:'any',genSeason:curSeason(),outfits:[],msg:'',sheet:null,queue:[],confirm:''};
+var U={tab:'closet',cview:'have',wfilter:'all',build:{},pins:{},seen:{},fresh:false,useWish:false,layer:false,fsort:'top',why:'',ffilter:'all',q:'',fstat:'all',ftype:'all',focc:'all',fsub:'all',fseason:'all',genOcc:'any',genSeason:curSeason(),outfits:[],msg:'',sheet:null,queue:[],confirm:''};
 var D=null, db=null, storageOK=true;
 
 function lang(){return (S.meta&&S.meta.lang)||'es'}
@@ -689,9 +689,9 @@ function closetBody(m){
   var nr=m.filter(function(i){return i.condition==='worn'||i.condition==='retire'}).length;
   if(U.fstat==='laundry'&&!nl)U.fstat='all';
   if(U.fstat==='renew'&&!nr)U.fstat='all';
-  var act=U.focc!=='all'||U.fstat!=='all';
+  var act=U.focc!=='all'||U.fstat!=='all'||U.fseason!=='all';
   h+='<div class="srow"><label class="sbox">'+IC.search+'<input type="text" id="q" aria-label="'+t('search')+'" placeholder="'+t('search')+'" value="'+esc(U.q)+'"></label><button class="ibtn" data-act="tfilters" aria-label="'+t('filters')+'" aria-pressed="'+(U.showF?'true':'false')+'">'+IC.sliders+(act?'<i></i>':'')+'</button></div>';
-  if(U.showF||act)h+='<div class="fpanel"><div class="chips">'+chip('focc','all',t('all'),U.focc==='all')+occList().map(function(o){return chip('focc',o,occLabel(o),U.focc===o)}).join('')+'</div><div class="chips">'+chip('fstat','all',t('all'),U.fstat==='all')+chip('fstat','unused',t('f_unused'),U.fstat==='unused',nu)+(nr?chip('fstat','renew',t('f_renew'),U.fstat==='renew',nr):'')+(nl?chip('fstat','laundry',t('f_laundry'),U.fstat==='laundry',nl):'')+'</div></div>';
+  if(U.showF||act)h+='<div class="fpanel"><div class="chips">'+chip('fseason','all',t('season_all'),U.fseason==='all')+SEASONS.map(function(k){return chip('fseason',k,t('season_'+k),U.fseason===k)}).join('')+'</div><div class="chips">'+chip('focc','all',t('all'),U.focc==='all')+occList().map(function(o){return chip('focc',o,occLabel(o),U.focc===o)}).join('')+'</div><div class="chips">'+chip('fstat','all',t('all'),U.fstat==='all')+chip('fstat','unused',t('f_unused'),U.fstat==='unused',nu)+(nr?chip('fstat','renew',t('f_renew'),U.fstat==='renew',nr):'')+(nl?chip('fstat','laundry',t('f_laundry'),U.fstat==='laundry',nl):'')+'</div></div>';
   return h+'<div id="gridbox">'+gridHTML(m)+'</div>';
 }
 var IC={
@@ -850,7 +850,7 @@ function onWishImg(el){
 function gridHTML(m){
   var q=U.q.trim().toLowerCase();
   var f=m.filter(function(i){
-    return (U.ftype==='all'||i.type===U.ftype)&&(U.ftype==='all'||U.fsub==='all'||subKey(i)===U.fsub)&&(U.focc==='all'||i.occ.indexOf(U.focc)>-1)
+    return (U.ftype==='all'||i.type===U.ftype)&&(U.ftype==='all'||U.fsub==='all'||subKey(i)===U.fsub)&&(U.fseason==='all'||!ns(i.season).length||ns(i.season).indexOf(U.fseason)>-1)&&(U.focc==='all'||i.occ.indexOf(U.focc)>-1)
       &&(U.fstat==='all'||(U.fstat==='laundry'?!!i.laundry:U.fstat==='renew'?(i.condition==='worn'||i.condition==='retire'):(!i.lastWorn||daysSince(i)>30)))
       &&(!q||i.name.toLowerCase().indexOf(q)>-1)}).sort(function(a,b){return b.created-a.created});
   return f.length?'<div class="grid">'+f.map(card).join('')+'</div>':'<p class="note">'+t('none_filter')+'</p>';
@@ -1377,6 +1377,7 @@ document.addEventListener('click',function(e){
     case 'tab':U.tab=v;U.tbox=null;render();window.scrollTo(0,0);break;
     case 'profile':S.meta.active=id;saveMeta();U.outfits=[];U.msg='';U.build={};U.pins={};U.why='';U.editLook=null;U.ftype='all';U.fsub='all';U.focc='all';render();break;
     case 'ftype':U.ftype=v;U.fsub='all';render();break;
+    case 'fseason':U.fseason=(U.fseason===v?'all':v);render();break;
     case 'tfilters':U.showF=!U.showF;render();break;
     case 'pchide':S.meta.pcHide=1;saveMeta();render();break;
     case 'fsub':U.fsub=v;render();break;
@@ -1551,8 +1552,8 @@ document.addEventListener('paste',function(e){
   var f=it&&it.getAsFile();if(f){e.preventDefault();wishPhoto(f)}
 });
 (function(){var K='armario_ui';
-  try{var r=JSON.parse(sessionStorage.getItem(K)||'null');if(r&&typeof r==='object'){['tab','cview','ftype','fsub','focc','fstat','q','showF','ffilter','fsort','genOcc','genSeason'].forEach(function(k){if(r[k]!=null)U[k]=r[k]});if(U.tab==='more')U.tab='closet';U._scroll=r.scroll||0;render()}}catch(e){}
-  function save(){try{sessionStorage.setItem(K,JSON.stringify({tab:U.tab,cview:U.cview,ftype:U.ftype,fsub:U.fsub,focc:U.focc,fstat:U.fstat,q:U.q,showF:U.showF,ffilter:U.ffilter,fsort:U.fsort,genOcc:U.genOcc,genSeason:U.genSeason,scroll:window.scrollY}))}catch(e){}}
+  try{var r=JSON.parse(sessionStorage.getItem(K)||'null');if(r&&typeof r==='object'){['tab','cview','ftype','fsub','fseason','focc','fstat','q','showF','ffilter','fsort','genOcc','genSeason'].forEach(function(k){if(r[k]!=null)U[k]=r[k]});if(U.tab==='more')U.tab='closet';U._scroll=r.scroll||0;render()}}catch(e){}
+  function save(){try{sessionStorage.setItem(K,JSON.stringify({tab:U.tab,cview:U.cview,ftype:U.ftype,fsub:U.fsub,fseason:U.fseason,focc:U.focc,fstat:U.fstat,q:U.q,showF:U.showF,ffilter:U.ffilter,fsort:U.fsort,genOcc:U.genOcc,genSeason:U.genSeason,scroll:window.scrollY}))}catch(e){}}
   document.addEventListener('visibilitychange',function(){if(document.hidden)save();else if(!document.getElementById('app').innerHTML.trim())render()});
   window.addEventListener('pagehide',save);
   window.addEventListener('pageshow',function(e){if(e.persisted||!document.getElementById('app').innerHTML.trim())render()});
@@ -1568,7 +1569,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-28 23:45';window.APP_VER=VER;
+(function(){var VER='2026-11-28 23:55';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
