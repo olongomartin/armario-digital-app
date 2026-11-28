@@ -257,7 +257,7 @@ h2.sec{font:700 18px/1.2 var(--display);margin:22px 0 4px}
 button,.chip,.btn,.cat,.ibtn,[data-act]{touch-action:manipulation}
 
 .olc{background:var(--card);border-radius:16px;padding:12px 12px 10px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.olc>b.oh{display:block;font:700 16px/1.2 var(--display);margin-bottom:8px}
+.olc>b.oh{display:block;font:800 26px/1.1 var(--display);letter-spacing:-.01em;margin:0 0 10px;padding:2px 0 8px 12px;border-left:5px solid var(--accent);border-bottom:1px solid var(--line)}.olc .evd{font-size:13px}
 .olk+.olk{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .olp{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.olp::-webkit-scrollbar{display:none}
 .olp img{width:64px;height:78px;object-fit:cover;border-radius:10px;flex:none;background:var(--chip)}
@@ -1862,7 +1862,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 05:30';window.APP_VER=VER;
+(function(){var VER='2026-11-29 05:45';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
