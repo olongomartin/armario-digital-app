@@ -640,10 +640,10 @@ function wishSheetHTML(){
   var h='<div class="scrim" data-act="close"></div><section class="sheet" role="dialog" aria-modal="true"><h3>'+(D.id?t('wish_edit'):t('wish_new'))+'</h3>';
   h+='<label class="wph" for="wimg">'+(D.photo?'<img class="photo" src="'+D.photo+'" alt="">':'<span>'+t('wish_photo')+'</span>')+'</label>';
   if(D.photo)h+='<div class="row" style="margin-top:8px"><label class="btn sm" for="wimg">'+t('wish_photo_change')+'</label><button class="btn sm bad" data-act="wphotodel">'+t('clear')+'</button></div>';
+  h+='<div class="label">'+t('type')+'</div><div class="row">'+chip('wtype','',t('wish_any'),!D.type)+TYPES.map(function(k){return chip('wtype',k,t('type_'+k),D.type===k)}).join('')+'</div>';
   h+='<div class="label">'+t('name')+'</div><input type="text" data-f="name" maxlength="80" autocomplete="off" value="'+esc(D.name)+'" placeholder="'+esc(t('name_ph'))+'">'+subDL(D.type,D.name);
   h+='<div class="label">'+t('wish_url')+'</div><input type="text" data-f="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" value="'+esc(D.url)+'" placeholder="https://…">';
   h+='<div class="label">'+t('wish_price')+'</div><input type="text" data-f="price" inputmode="decimal" autocomplete="off" maxlength="20" value="'+esc(D.price)+'" placeholder="49,95">';
-  h+='<div class="label">'+t('type')+'</div><div class="row">'+chip('wtype','',t('wish_any'),!D.type)+TYPES.map(function(k){return chip('wtype',k,t('type_'+k),D.type===k)}).join('')+'</div>';
   h+='<div class="row" style="margin-top:12px">'+chip('wprio','1',t('wish_prio'),D.prio)+'</div>';
   h+='<div class="label">'+t('notes')+'</div><textarea data-f="note" placeholder="'+esc(t('notes_ph'))+'">'+esc(D.note)+'</textarea>';
   h+='<div class="actions"><button class="btn pri" data-act="wsave">'+t('save')+'</button>';
@@ -1087,8 +1087,8 @@ function renderSheet(){
   if(D.isNew&&U.queue.length>1)h+='<div class="prog">1 '+t('of')+' '+U.queue.length+'</div>';
   h+='<img class="photo" src="'+D.photo+'" alt="">';
   h+='<div class="row" style="margin-top:8px"><label class="btn sm" for="pimg">'+t('wish_photo_change')+'</label></div>';
-  h+='<div class="label">'+t('name')+'</div><input type="text" data-f="name" autocomplete="off" value="'+esc(D.name)+'" placeholder="'+esc(t('name_ph'))+'">'+subDL(D.type,D.name);
   h+='<div class="label">'+t('type')+'</div><div class="row">'+TYPES.map(function(k){return chip('stype',k,t('type_'+k),D.type===k)}).join('')+'</div>';
+  h+='<div class="label">'+t('name')+'</div><input type="text" data-f="name" autocomplete="off" value="'+esc(D.name)+'" placeholder="'+esc(t('name_ph'))+'">'+subDL(D.type,D.name);
   h+='<div class="label">'+t('occasions')+'</div><div class="row" id="occrow">'+occList().map(function(o){return chip('tocc',o,occLabel(o),D.occ.indexOf(o)>-1)}).join('')+'</div><p class="note" id="autonote" style="margin:6px 0 0;font-size:12px;'+(D.auto&&!D.manual?'':'display:none')+'">'+t('auto_note')+'</p>';
   h+='<div class="inline" style="margin-top:8px"><input type="text" id="newocc" placeholder="'+t('new_occ')+'"><button class="btn sm" data-act="addocc">'+t('add_occ')+'</button></div>';
   h+='<div class="label">'+t('season')+'</div><div class="row" id="seasrow">'+chip('sseason','all',t('season_all'),!D.season.length)+SEASONS.map(function(k){return chip('sseason',k,t('season_'+k),D.season.indexOf(k)>-1)}).join('')+'</div>';
