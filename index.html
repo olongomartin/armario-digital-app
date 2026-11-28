@@ -225,6 +225,7 @@ outer:['Jacket','Denim jacket','Blazer','Coat','Trench coat','Bomber','Leather j
 shoes:['Sneakers','White sneakers','Dress shoes','Loafers','Boots','Ankle boots','Sandals','Flip-flops','Boat shoes','Trainers','Heels'],
 acc:['Belt','Cap','Beanie','Scarf','Bandana','Gloves','Tie','Bow tie','Watch','Sunglasses','Bag','Backpack','Wallet','Necklace','Earrings','Bracelet','Socks']}};
 function subList(ty){var L=SUBS[lang()==='en'?'en':'es'];return ty&&L[ty]?L[ty]:[].concat.apply([],TYPES.map(function(k){return L[k]}))}
+function lo(l){return (l.occs&&l.occs.length)?l.occs:(l.occ?[l.occ]:[])}
 function nrm(x){return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function subsHTML(ty,q){q=nrm(q||'').trim();var L=subList(ty).filter(function(n){return !q||nrm(n).indexOf(q)>-1}).filter(function(n){return nrm(n)!==q}).slice(0,12);
   return L.map(function(n){return '<button type="button" class="chip" data-act="pickname" data-v="'+esc(n)+'">'+esc(n)+'</button>'}).join('')}
@@ -880,16 +881,16 @@ function wearItems(list){list.forEach(function(i){if(i.wish)return;i.worn=(i.wor
 function openLookSheet(){
   var items=buildItems();if(items.length<2)return;
   var ex=U.editLook?lookById(U.editLook):findFav(items);
-  D={look:true,name:(ex&&ex.name)||'',occ:(ex&&ex.occ)||(U.genOcc!=='any'?U.genOcc:null),rating:(ex&&ex.rating)||0,editId:ex?ex.id:null};
+  D={look:true,name:(ex&&ex.name)||'',occs:ex?lo(ex).slice():(U.genOcc!=='any'?[U.genOcc]:[]),rating:(ex&&ex.rating)||0,editId:ex?ex.id:null};
   U.sheet='savelook';renderSheet();
 }
 function confirmLook(){
   var items=buildItems();if(items.length<2||!D)return;
-  var ids=items.map(function(i){return i.id}),name=(D.name||'').trim(),occ=D.occ||null;
+  var ids=items.map(function(i){return i.id}),name=(D.name||'').trim(),occs=D.occs.slice(),occ=occs[0]||null;
   S.meta.looks=S.meta.looks||[];
   var ex=D.editId?lookById(D.editId):findFav(items);
-  if(ex){ex.items=ids;ex.name=name;ex.occ=occ;ex.rating=D.rating||0}
-  else S.meta.looks.push({id:uid(),profile:P().id,items:ids,name:name,occ:occ,rating:D.rating||0,created:Date.now(),worn:0});
+  if(ex){ex.items=ids;ex.name=name;ex.occ=occ;ex.occs=occs;ex.rating=D.rating||0}
+  else S.meta.looks.push({id:uid(),profile:P().id,items:ids,name:name,occ:occ,occs:occs,rating:D.rating||0,created:Date.now(),worn:0});
   U.editLook=null;saveMeta();closeSheet();toast(t('look_saved'),1500);render();
 }
 function viewCreate(m){
@@ -931,21 +932,21 @@ function lookSheetHTML(){
   return '<div class="scrim" data-act="close"></div><section class="sheet" role="dialog" aria-modal="true"><h3>'+t('fav_save')+'</h3>'
    +'<div class="label">'+t('look_name')+'</div><input type="text" data-f="name" maxlength="40" value="'+esc(D.name)+'" placeholder="'+esc(t('look_name_ph'))+'">'
    +'<div class="label">'+t('rate')+'</div>'+starsHTML(D.rating||0,'lookrate')
-   +'<div class="label">'+t('occ_for')+'</div><div class="row">'+occList().map(function(o){return chip('lookocc',o,occLabel(o),D.occ===o)}).join('')+'</div>'
+   +'<div class="label">'+t('occ_for')+'</div><div class="row">'+occList().map(function(o){return chip('lookocc',o,occLabel(o),D.occs.indexOf(o)>-1)}).join('')+'</div>'
    +'<div class="actions"><button class="btn pri" data-act="confirmlook">'+t('save')+'</button><button class="btn" data-act="close">'+t('cancel')+'</button></div></section>';
 }
 function viewFavs(){
   var m=byId();
   var ls=(S.meta.looks||[]).filter(function(l){return l.profile===P().id}).map(function(l){return {l:l,items:l.items.map(function(x){return m[x]}).filter(Boolean)}}).filter(function(o){return o.items.length});
   if(!ls.length)return '<div class="empty"><h2>'+t('favs_empty_h')+'</h2><p>'+t('no_favs')+'</p><button class="btn pri" data-act="tab" data-v="create">'+t('create')+'</button></div>';
-  var occs=[];ls.forEach(function(o){if(o.l.occ&&occs.indexOf(o.l.occ)<0)occs.push(o.l.occ)});
+  var occs=[];ls.forEach(function(o){lo(o.l).forEach(function(c){if(occs.indexOf(c)<0)occs.push(c)})});
   if(U.ffilter!=='all'&&occs.indexOf(U.ffilter)<0)U.ffilter='all';
   var h='<div class="chips">'+chip('fsort','top',t('sort_top'),U.fsort==='top')+chip('fsort','new',t('sort_new'),U.fsort==='new')+'</div>';
-  if(occs.length)h+='<div class="chips">'+chip('ffilter','all',t('all'),U.ffilter==='all',ls.length)+occs.map(function(o){return chip('ffilter',o,occLabel(o),U.ffilter===o,ls.filter(function(x){return x.l.occ===o}).length)}).join('')+'</div>';
-  ls=ls.filter(function(o){return U.ffilter==='all'||o.l.occ===U.ffilter}).sort(function(a,b){if(U.fsort==='top'){var d=(b.l.rating||0)-(a.l.rating||0);if(d)return d;var w=(b.l.worn||0)-(a.l.worn||0);if(w)return w}return b.l.created-a.l.created});
+  if(occs.length)h+='<div class="chips">'+chip('ffilter','all',t('all'),U.ffilter==='all',ls.length)+occs.map(function(o){return chip('ffilter',o,occLabel(o),U.ffilter===o,ls.filter(function(x){return lo(x.l).indexOf(o)>-1}).length)}).join('')+'</div>';
+  ls=ls.filter(function(o){return U.ffilter==='all'||lo(o.l).indexOf(U.ffilter)>-1}).sort(function(a,b){if(U.fsort==='top'){var d=(b.l.rating||0)-(a.l.rating||0);if(d)return d;var w=(b.l.worn||0)-(a.l.worn||0);if(w)return w}return b.l.created-a.l.created});
   ls.forEach(function(o,ix){
     var lau=o.items.some(function(i){return i.laundry}),ask=U.confirm==='l'+o.l.id,l=o.l;
-    h+='<div class="outfit"><div class="lh">'+(U.fsort==='top'&&l.rating?'<span class="tag">#'+(ix+1)+'</span>':'')+'<b>'+esc(l.name||t('look_untitled'))+'</b>'+(l.occ?'<span class="tag">'+esc(occLabel(l.occ))+'</span>':'')+(l.worn?'<span class="tag">×'+l.worn+'</span>':'')+'</div>'
+    h+='<div class="outfit"><div class="lh">'+(U.fsort==='top'&&l.rating?'<span class="tag">#'+(ix+1)+'</span>':'')+'<b>'+esc(l.name||t('look_untitled'))+'</b>'+lo(l).map(function(c){return '<span class="tag">'+esc(occLabel(c))+'</span>'}).join('')+(l.worn?'<span class="tag">×'+l.worn+'</span>':'')+'</div>'
      +starsHTML(l.rating||0,'rate',l.id)+'<div class="strip">'+o.items.map(function(i){return '<div class="it"><div class="ph"><img src="'+i.photo+'" alt=""></div><span>'+(i.wish?'♡ ':'')+esc(i.name)+'</span></div>'}).join('')+'</div>'
      +'<div class="foot"><div class="dots">'+o.items.map(dotHTML).join('')+'</div>'+(lau?'<span class="tag">'+t('laundry')+'</span>':'')
      +'<span class="acts"><button class="btn sm" data-act="lookimg" data-id="'+l.id+'">'+t('look_img')+'</button><button class="btn sm" data-act="editlook" data-id="'+l.id+'">'+t('edit')+'</button><button class="btn bad sm'+(ask?' sure':'')+'" data-act="dellook" data-id="'+l.id+'">'+(ask?t('del_ok'):t('del'))+'</button><button class="btn sm" data-act="wearlook" data-id="'+l.id+'">'+t('wear')+'</button></span></div></div>'});
@@ -1097,7 +1098,7 @@ function normWish(w){
 function normLook(l){
   if(!l||typeof l!=='object'||!l.id||!Array.isArray(l.items))return null;
   l.items=l.items.filter(function(x){return typeof x==='string'});if(!l.items.length)return null;
-  l.name=typeof l.name==='string'?l.name:'';l.occ=typeof l.occ==='string'?l.occ:null;l.rating=Math.max(0,Math.min(5,Math.round(+l.rating||0)));
+  l.name=typeof l.name==='string'?l.name:'';l.occs=(Array.isArray(l.occs)?l.occs:(typeof l.occ==='string'&&l.occ?[l.occ]:[])).filter(function(c,x,a){return typeof c==='string'&&c&&a.indexOf(c)===x});l.occ=l.occs[0]||null;l.rating=Math.max(0,Math.min(5,Math.round(+l.rating||0)));
   l.created=+l.created||Date.now();l.worn=+l.worn||0;l.profile=l.profile||'p1';return l}
 function normMeta(m){
   m=(m&&typeof m==='object')?m:{};var d=defaultMeta();
@@ -1228,7 +1229,7 @@ document.addEventListener('click',function(e){
     case 'buildclear':U.build={};U.pins={};U.seen={};U.why='';U.editLook=null;U.msg='';render();break;
     case 'canceledit':U.editLook=null;render();break;
     case 'savesheet':openLookSheet();break;
-    case 'lookocc':D.occ=(D.occ===v?null:v);renderSheet();break;
+    case 'lookocc':var oi=D.occs.indexOf(v);if(oi>-1)D.occs.splice(oi,1);else D.occs.push(v);renderSheet();break;
     case 'confirmlook':confirmLook();break;
     case 'wearbuild':
       var bi=buildItems();if(bi.length<2)break;wearItems(bi);
