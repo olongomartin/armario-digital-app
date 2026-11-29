@@ -496,9 +496,11 @@ function rankOpts(list,q,max,key){q=nrm(q||'').trim();key=key||function(x){retur
   return list.map(function(x,ix){var n=nrm(key(x)),sc=n===q?0:n.indexOf(q)===0?1:(' '+n).indexOf(' '+q)>-1?2:n.indexOf(q)>-1?3:(function(){var k=ws.filter(function(w){return w.length>1&&n.indexOf(w)>-1}).length;return k?4-k/ws.length:5})();return {x:x,sc:sc,ix:ix}}).sort(function(a,b){return a.sc-b.sc||a.ix-b.ix}).slice(0,max).map(function(o){return o.x})}
 function subsHTML(ty,q){q=nrm(q||'').trim();var all=subList(ty);var lay=ty==='top'&&D&&D.type==='top'?(D.layerSet?D.layer:(D.isNew?null:D.layer)):null;if(lay)all=all.filter(function(n){return autoLayer(n)===lay});var L=rankOpts(all,q,40);
   return L.map(function(n){return '<button type="button" class="chip" data-act="pickname" data-v="'+esc(n)+'">'+esc(n)+'</button>'}).join('')}
-var BRANDS=['Zara','Mango','Massimo Dutti','Silbon','Scalpers','Cortefiel','El Corte Inglés','Springfield','El Ganso','Pedro del Hierro','Sfera','Pull&Bear','Bershka','Stradivarius','H&M','Uniqlo','Levi\'s','Lacoste','Ralph Lauren','Tommy Hilfiger','Hackett','Gant','Hugo Boss','Dockers','Carhartt','Nike','Adidas','Puma','New Balance','The North Face','Patagonia','Pepe Jeans','Fórmula Joven','Decathlon','Primark','Sin marca'];
+var BRANDS=['Zara','Mango','Massimo Dutti','Silbon','Scalpers','Cortefiel','El Corte Inglés','Emidio Tucci','Easy Wear','Springfield','El Ganso','Pedro del Hierro','Sfera','Pull&Bear','Bershka','Stradivarius','Lefties','Oysho','Primark','Fórmula Joven','H&M','COS','Arket','& Other Stories','Uniqlo','Levi\'s','Lee','Wrangler','Pepe Jeans','Diesel','G-Star Raw','Jack & Jones','Selected Homme','Lacoste','Ralph Lauren','Polo Ralph Lauren','Tommy Hilfiger','Tommy Jeans','Calvin Klein','Hackett','Gant','Hugo Boss','Dockers','Carhartt WIP','Barbour','Fred Perry','Brooks Brothers','J.Crew','GAP','Abercrombie & Fitch','Hollister','Superdry','Napapijri','Harmont & Blaine','North Sails','Façonnable','Boggi Milano','Brownie','Bimba y Lola','Adolfo Domínguez','Purificación García','Roberto Verino','Loewe','Ecoalf','Desigual','Custo Barcelona','Sandro','Maje','The Kooples','Scotch & Soda','Marc O\'Polo','Paul Smith','Ted Baker','Benetton','Esprit','Guess','Armani Exchange','Emporio Armani','Michael Kors','Pikolinos','Camper','Castañer','Martinelli','Callaghan','Lottusse','Yanko','Carmina','Berwick','Magnanni','Paez','Toni Pons','Panama Jack','Mustang','Morrison','Clarks','Geox','Ecco','Mephisto','Sebago','Timberland','Dr. Martens','Converse','Vans','Veja','Birkenstock','UGG','Ray-Ban','Sin marca'];
+var SPORT_BRANDS=['Nike','Adidas','Puma','New Balance','Asics','Reebok','Under Armour','Skechers','Saucony','Brooks','Hoka','On','Mizuno','Salomon','Joma','Kelme','Kappa','Fila','Umbro','Diadora','Le Coq Sportif','Champion','Ellesse','Lululemon','Gymshark','Columbia','The North Face','Patagonia','Arc\'teryx','Helly Hansen','Decathlon','Quechua','Kalenji','Domyos','Kipsta','Artengo','Bullpadel','Head','Wilson','Babolat','Speedo','Arena','Oakley','Garmin','Castelli','Rapha'];
+var ALL_BRANDS=BRANDS.slice(0,-1).concat(SPORT_BRANDS,['Sin marca']);
 function brandList(){var mine=[],cnt={};S.items.forEach(function(i){if(i.brand){cnt[i.brand]=(cnt[i.brand]||0)+1}});Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).forEach(function(b){mine.push(b)});
-  var low=mine.map(nrm);return mine.concat(BRANDS.filter(function(b){return low.indexOf(nrm(b))<0}))}
+  var low=mine.map(nrm),sp=!!(D&&(D.sport||isSport({type:D.type,name:D.name,sport:D.sport,occ:D.occ}))),base=sp?SPORT_BRANDS.concat(BRANDS):ALL_BRANDS;return mine.concat(base.filter(function(b,ix){return low.indexOf(nrm(b))<0&&base.indexOf(b)===ix}))}
 function brandChips(q){q=nrm(q||'').trim();var L=rankOpts(brandList(),q,q?18:12);
   return L.map(function(b){return '<button type="button" class="chip" data-act="pbrand" data-v="'+esc(b)+'">'+esc(b)+'</button>'}).join('')}
 var SZL=['XXS','XS','S','M','L','XL','XXL'],SZN=['34','36','38','40','42','44','46','48','50','52'],SZS=['35','36','37','38','39','40','41','42','43','44','45','46','47'];
@@ -2431,7 +2433,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 22:55';window.APP_VER=VER;
+(function(){var VER='2026-11-29 23:00';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
