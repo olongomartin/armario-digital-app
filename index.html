@@ -754,9 +754,9 @@ function bodyAdj(items){var b=bodyP(),s=0;if(!b.h&&!b.b)return 0;
   if(b.b==='fuller'&&share(tp,bt))s+=.4;
   if(b.b==='slim'&&items.filter(function(i){return i.type==='top'}).length>1)s+=.6;
   return s}
-/* Sportswear is strict: only items marked «De deporte», or whose name clearly says so. A plain shirt, chinos or white sneakers never count. */
+/* Sportswear is strict: items marked «De deporte», whose name clearly says so, or whose ONLY occasion is Deporte. A plain shirt, chinos or white sneakers also tagged for the weekend never count. */
 var SPORT_RE=/chandal|jogger|sweatpant|legging|mallas|deport|running|trainer|\bsport|tecnic|technical|dry.?fit|dri.?fit|\bgym\b|gimnasio|ciclismo|cycling|maillot|culotte|padel|tenis\b|tennis|futbol|football|baloncesto|basket|yoga|training|entrenamiento|cortavientos|windbreaker|trail|crossfit|fitness|natacion|swim/;
-function isSport(i){if(!i||i.type==='dress')return false;if(i.sport===true)return true;if(i.sport===false)return false;return SPORT_RE.test(nrm(i.name||''))}
+function isSport(i){if(!i||i.type==='dress')return false;if(i.sport===true)return true;if(i.sport===false)return false;if(Array.isArray(i.occ)&&i.occ.length===1&&i.occ[0]==='sport')return true;return SPORT_RE.test(nrm(i.name||''))}
 function sportOK(i){return isSport(i)}
 var COLDN=/bufanda|scarf|gorro|beanie|guante|glove|abrigo|parka|plumas|puffer|anorak|\blana\b|wool|cuello alto|turtleneck/,WARMN=/sandalia|chancla|flip|bermuda|short|\bcorto|banador|swim|bikini|tirantes|\btank|alpargata|espadrille|gafas de sol|sunglass/;
 function effSeason(i){var s=ns(i.season);if(s.length)return s;var a=autoClass(i.name);return a&&a.season.length?a.season:[]}
@@ -2431,7 +2431,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 22:45';window.APP_VER=VER;
+(function(){var VER='2026-11-29 22:55';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
