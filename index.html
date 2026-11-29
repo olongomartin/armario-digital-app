@@ -277,6 +277,11 @@ button,.chip,.btn,.cat,.ibtn,[data-act]{touch-action:manipulation}
 .shh{font:700 24px/1.1 var(--display);margin:6px 0 4px}.adv{background:var(--card);border-radius:16px;padding:14px;margin:10px 0 4px;box-shadow:0 1px 3px rgba(0,0,0,.06)}.adv .label{margin:10px 0 6px}.adv p{margin:6px 0 0;font-size:13.5px;line-height:1.4}.adv .sw2{display:flex;gap:6px;flex-wrap:wrap}.adv .sw2 i{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:block}
 .pkimg{width:100%;max-height:52vh;object-fit:contain;border-radius:14px;background:var(--chip);display:block}.pkb{border:0;background:none;padding:0;flex:none}.olp .pkb img{display:block}.ola .cap{display:block;margin-top:4px;font-size:12.5px;color:var(--fg)}.ola{margin-top:8px}.ola small{display:block;color:var(--muted);margin-bottom:4px;font-size:12px}.olp.alt img{width:46px;height:56px}.olp.alt button{border:2px solid transparent;border-radius:12px;padding:0;background:none;flex:none}.olp.alt button.on{border-color:var(--fg)}
 .fbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;padding:8px 10px;border-radius:12px;background:var(--chip)}.fbar>span{font:600 12px/1 var(--body);color:var(--muted);margin-right:2px}.fbar button.fx{border:0;border-radius:999px;padding:6px 10px;background:var(--fg);color:var(--bg);font-size:13px;font-weight:600;min-height:32px}.fbar button.fx b{margin-left:6px;opacity:.7}.fbar button.fc{border:0;background:none;color:var(--fg);text-decoration:underline;font-size:13px;min-height:32px;padding:0 6px}
+
+.pcomp .px{min-width:44px;min-height:44px}.slot .sl{min-height:30px}.slot .sl::after,.slot .sx::after{content:"";position:absolute;left:-6px;right:-6px;top:-6px;bottom:-6px}.slot .sx{min-width:34px;min-height:34px}
+@supports not (height:1dvh){.sheet{max-height:calc(92vh - var(--kb,0px))}.sheet .photo{max-height:34vh}.imgprev{max-height:52vh}}
+@supports not (inset:0){.scrim{top:0;right:0;bottom:0;left:0}.slot .sbtn,.ring svg,.card .ph .ph-empty{top:0;right:0;bottom:0;left:0}}
+@supports not (aspect-ratio:1){.card .ph{height:150px}.slot{min-height:120px}.outfit .it .ph{height:90px}.pcell .ph{height:110px}}
 </style>
 
 </head><body>
@@ -1905,7 +1910,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 08:55';window.APP_VER=VER;
+(function(){var VER='2026-11-29 09:10';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
