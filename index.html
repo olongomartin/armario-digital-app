@@ -2391,6 +2391,11 @@ document.addEventListener('input',function(e){
       if(f==='name'&&!D.frag){var sb=$('#subbox');if(sb)sb.innerHTML=subsHTML(D.type,D.name);if(applyAuto())refreshAuto();else if(D.auto)refreshAuto()}}});
 /* Chips under a text field: keep the field focused on press so iOS does not close the keyboard and shift the sheet before the tap lands */
 document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('.sheet [data-act="pickname"],.sheet [data-act="pbrand"],.sheet [data-act="psize"],.sheet [data-act="pfcat"],.sheet [data-act="pfbrand"]');if(!b)return;var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))e.preventDefault()},true);
+/* iOS: pick the chip on touchend (if the finger didn't scroll) and cancel the native click, so a closing keyboard or QuickType can't move or overwrite anything in between */
+var chipT=null;
+document.addEventListener('touchstart',function(e){var b=e.target.closest&&e.target.closest('.sheet [data-act="pickname"],.sheet [data-act="pbrand"],.sheet [data-act="psize"],.sheet [data-act="pfcat"],.sheet [data-act="pfbrand"]');if(!b||e.touches.length!==1){chipT=null;return}chipT={b:b,x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true,capture:true});
+document.addEventListener('touchmove',function(e){if(chipT&&e.touches.length&&(Math.abs(e.touches[0].clientX-chipT.x)>10||Math.abs(e.touches[0].clientY-chipT.y)>10))chipT=null},{passive:true,capture:true});
+document.addEventListener('touchend',function(e){var c=chipT;chipT=null;if(!c)return;var b=e.target.closest&&e.target.closest('.sheet [data-act="pickname"],.sheet [data-act="pbrand"],.sheet [data-act="psize"],.sheet [data-act="pfcat"],.sheet [data-act="pfbrand"]');if(b!==c.b)return;e.preventDefault();var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)){try{a.blur()}catch(x){}}b.click()},{passive:false,capture:true});
 document.addEventListener('mousedown',function(e){var b=e.target.closest&&e.target.closest('.sheet [data-act="pickname"],.sheet [data-act="pbrand"],.sheet [data-act="psize"],.sheet [data-act="pfcat"],.sheet [data-act="pfbrand"]');if(!b)return;var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))e.preventDefault()},true);
 document.addEventListener('change',function(e){
   var el=e.target;
@@ -2436,7 +2441,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 23:05';window.APP_VER=VER;
+(function(){var VER='2026-11-29 23:15';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
