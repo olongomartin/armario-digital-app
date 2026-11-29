@@ -835,7 +835,7 @@ function gen0(c){
 function chip(act,val,label,on,count){return '<button class="chip'+(on?' on':'')+'" data-act="'+act+'" data-v="'+esc(val)+'">'+esc(label)+(count!=null?'<small>'+count+'</small>':'')+'</button>'}
 function card(i){
   var tl=typeLabel(i.type);
-  return '<button class="card'+(i.laundry?' dim':'')+'" data-act="edit" data-id="'+i.id+'"><div class="ph"><img src="'+i.photo+'" alt="'+esc(i.name)+'">'+(i.photo2?'<span class="flipb" role="button" aria-label="'+t('bk_both')+'" data-act="flipc" data-id="'+i.id+'">↻</span>':'')+(i.worn?'<span class="worn">×'+i.worn+'</span>':'')+(i.laundry?'<span class="worn" style="left:6px;right:auto">'+t('f_laundry')+'</span>':'')+'</div>'
+  return '<button class="card'+(i.laundry?' dim':'')+'" data-act="edit" data-id="'+i.id+'"><div class="ph"><img src="'+(i.photo2&&U.flip[i.id]?i.photo2:i.photo)+'" alt="'+esc(i.name)+'">'+(i.photo2?'<span class="flipb" role="button" aria-label="'+t('bk_flip')+'" data-act="flipc" data-id="'+i.id+'">↻</span>':'')+(i.worn?'<span class="worn">×'+i.worn+'</span>':'')+(i.laundry?'<span class="worn" style="left:6px;right:auto">'+t('f_laundry')+'</span>':'')+'</div>'
    +'<div class="meta"><div class="nm">'+esc(i.name)+'</div>'+((i.brand||i.model||i.size||i.fit)?'<div class="bs">'+esc([[i.brand,i.model].filter(Boolean).join(' '),i.size,fitLbl(i.fit)].filter(Boolean).join(' · '))+'</div>':'')+'<div class="tags">'+dotHTML(i)+'<span class="tag">'+esc(tl)+'</span>'
    +(i.condition&&i.condition!=='good'?'<span class="tag cd-'+i.condition+'">'+t('cond_'+i.condition)+'</span>':'')+(i.occ.length?'<span class="tag">'+esc(occLabel(i.occ[0]))+'</span>':'')+(i.occ.length>1?'<span class="tag">+'+(i.occ.length-1)+'</span>':'')+'</div></div></button>'}
 function pickLabels(){return '<div class="pick"><label class="btn pri" for="gal">'+t('gallery')+'</label><label class="btn" for="cam">'+t('take')+'</label></div>'}
@@ -2106,7 +2106,7 @@ document.addEventListener('click',function(e){
     case 'stype':if(D.type!==v){var nn0=nrm(D.name||'').trim();if(nn0&&subList(D.type).some(function(n){return nrm(n)===nn0||nn0.indexOf(nrm(n))===0})&&!subList(v).some(function(n){return nrm(n)===nn0}))D.name='';D.type=v;if(!D.name){D.auto=false;D.manual=false}}renderSheet();break;
     case 'sseason':D.manual=true;if(v==='all')D.season=[];else{var si=D.season.indexOf(v);if(si>-1)D.season.splice(si,1);else D.season.push(v)}renderSheet();break;
     case 'bkdel':D.photo2='';renderSheet();break;
-    case 'flipc':D={peek:true,id:id};U.sheet='peek';U.confirm='';renderSheet();break;
+    case 'flipc':U.flip[id]=!U.flip[id];var fimg=b.closest('.ph');fimg=fimg&&fimg.querySelector('img');var fit=byId()[id];if(fimg&&fit)fimg.src=U.flip[id]&&fit.photo2?fit.photo2:fit.photo;else render();break;
     case 'peekflip':U.flip[id]=!U.flip[id];renderSheet();break;
     case 'slaundry':D.laundry=!D.laundry;renderSheet();break;
     case 'ssport':D.sport=!isSport({type:D.type,name:D.name,sport:D.sport});renderSheet();break;
@@ -2373,7 +2373,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 19:10';window.APP_VER=VER;
+(function(){var VER='2026-11-29 19:25';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
