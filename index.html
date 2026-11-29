@@ -467,10 +467,11 @@ var SUBG={
 function subKey(i){var q=nrm(i.name||''),g=SUBG[i.type]||[];for(var x=0;x<g.length;x++)if(g[x][3].test(q))return g[x][0];return 'otros'}
 /* Fabric of casual shirts: picked in the editor, or read from the name */
 var FABS=[['oxford','Oxford','Oxford',/oxford/],['lino','Lino','Linen',/\blino\b|linen/],['franela','Franela','Flannel',/franela|flannel/],['vaquera','Vaquera','Denim',/vaquer|denim|chambray/],['popelin','Popelín','Poplin',/popelin|poplin/],['pana','Pana','Corduroy',/\bpana\b|corduroy/],['sarga','Sarga','Twill',/sarga|twill/]];
-function isCasualShirt(i){return i.type==='top'&&subKey(i)==='camisa'}
+function isCasualShirt(i){var k=i.type==='top'&&subKey(i);return k==='camisa'||k==='dshirt'}
+function shirtSub(){return U.fsub==='camisa'||U.fsub==='dshirt'}
 function fabricOf(i){if(i.fabric==='none')return '';if(i.fabric&&FABS.some(function(f){return f[0]===i.fabric}))return i.fabric;var q=nrm(i.name||'');for(var k=0;k<FABS.length;k++)if(FABS[k][3].test(q))return FABS[k][0];return ''}
 function fabLabel(k){var f=FABS.filter(function(x){return x[0]===k})[0];return f?(lang()==='en'?f[2]:f[1]):(lang()==='en'?'Other':'Otros')}
-function fabRow(m){if(U.fsub!=='camisa'||U.ftype.split(':')[0]!=='top')return '';var mm=m.filter(function(i){return ftMatch(i,U.ftype)&&isCasualShirt(i)}),c={};mm.forEach(function(i){var k=fabricOf(i)||'otros';c[k]=(c[k]||0)+1});
+function fabRow(m){if(!shirtSub()||U.ftype.split(':')[0]!=='top')return '';var mm=m.filter(function(i){return ftMatch(i,U.ftype)&&subKey(i)===U.fsub}),c={};mm.forEach(function(i){var k=fabricOf(i)||'otros';c[k]=(c[k]||0)+1});
   var ks=FABS.map(function(f){return f[0]}).filter(function(k){return c[k]});if(c.otros)ks.push('otros');if(!ks.length)return '';if(U.ffab!=='all'&&!c[U.ffab])U.ffab='all';
   return '<div class="chips">'+chip('ffab','all',tl('Todos los tejidos','All fabrics'),U.ffab==='all',mm.length)+ks.map(function(k){return chip('ffab',k,fabLabel(k),U.ffab===k,c[k])}).join('')+'</div>'}
 function subRow(m){var bt=U.ftype.split(':')[0];if(U.ftype==='all'||!SUBG[bt])return '';
@@ -1161,7 +1162,7 @@ function viewCloset(m){
 function filterBar(){var a=[],en=lang()==='en';
   if(U.ftype!=='all')a.push(['ftype',catLabel(U.ftype)]);
   if(U.fsub!=='all'&&U.ftype!=='all'){var g=(SUBG[U.ftype.split(':')[0]]||[]).filter(function(x){return x[0]===U.fsub})[0];a.push(['fsub',g?(en?g[2]:g[1]):(en?'Other':'Otros')])}
-  if(U.ffab!=='all'&&U.fsub==='camisa')a.push(['ffab',fabLabel(U.ffab)]);
+  if(U.ffab!=='all'&&shirtSub())a.push(['ffab',fabLabel(U.ffab)]);
   if(U.fseason!=='all')a.push(['fseason',t('season_'+U.fseason)]);
   if(U.focc!=='all')a.push(['focc',occLabel(U.focc)]);
   if(U.fbrand!=='all')a.push(['fbrand',U.fbrand]);
@@ -1527,7 +1528,7 @@ function onWishImg(el){
 function gridHTML(m){
   var q=U.q.trim().toLowerCase();
   var f=m.filter(function(i){
-    return ftMatch(i,U.ftype)&&(U.ffab==='all'||U.fsub!=='camisa'||(fabricOf(i)||'otros')===U.ffab)&&(U.ftype==='all'||U.fsub==='all'||subKey(i)===U.fsub)&&(U.fseason==='all'||!ns(i.season).length||ns(i.season).indexOf(U.fseason)>-1)&&(U.focc==='all'||i.occ.indexOf(U.focc)>-1)
+    return ftMatch(i,U.ftype)&&(U.ffab==='all'||!shirtSub()||(fabricOf(i)||'otros')===U.ffab)&&(U.ftype==='all'||U.fsub==='all'||subKey(i)===U.fsub)&&(U.fseason==='all'||!ns(i.season).length||ns(i.season).indexOf(U.fseason)>-1)&&(U.focc==='all'||i.occ.indexOf(U.focc)>-1)
       &&(U.fstat==='all'||(U.fstat==='comfy'?isComfy(i):U.fstat==='laundry'?!!i.laundry:U.fstat==='renew'?(i.condition==='worn'||i.condition==='retire'):(!i.lastWorn||daysSince(i)>30)))
       &&(U.fbrand==='all'||i.brand===U.fbrand)&&(U.fsize==='all'||i.size===U.fsize)&&(U.ffit==='all'||i.fit===U.ffit)
       &&(!q||i.name.toLowerCase().indexOf(q)>-1||(i.brand||'').toLowerCase().indexOf(q)>-1||(i.model||'').toLowerCase().indexOf(q)>-1)}).sort(function(a,b){return b.created-a.created});
@@ -2408,7 +2409,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 21:10';window.APP_VER=VER;
+(function(){var VER='2026-11-29 21:15';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
