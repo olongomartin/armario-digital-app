@@ -896,7 +896,7 @@ function evSectionHTML(m,data,mm,all){var h='<h2 class="sec">'+t('ev_ol')+'</h2>
       h+='<div class="gap" style="margin:6px 0 0"><div class="gh"><span class="dot" style="background:'+COLORS[c.color].h+'"></span><b>'+esc(c.name)+'</b></div><div class="gf"><small>'+typeLabel(c.type)+'</small>'+(c.inWish?'<span class="tag">'+t('gap_in')+'</span>':'<button class="btn sm" data-act="gapadd" data-id="'+c.id+'">'+t('gap_add')+'</button>')+'</div></div>'})}
     h+='</div>'});return h}
 function occSectionHTML(m){
-  var data=occLooksAll(m),mm=byId(),all=gaps(m,true),h='<h2 class="sec" style="margin-top:4px">'+t('ol_title')+'</h2><p class="note" style="margin:0 0 4px">'+t('ol_help')+' '+t('ol_season')+' '+(U.genSeason==='any'?t('season_all').toLowerCase():t('season_'+U.genSeason).toLowerCase())+'.</p><div class="row"><button class="btn sm" data-act="olref">'+t('ol_more')+'</button>'+(profTerms().length?chip('simprof','1',t('sp_title'),!!S.meta.simProf):'')+'</div>'+(S.meta.simProf&&profTerms().length?'<p class="note" style="margin:6px 0 0;font-size:12px">'+t('sp_with')+': '+esc(profTerms().join(', '))+'</p>':'');
+  var data=occLooksAll(m),mm=byId(),all=gaps(m,true),h='<h2 class="sec" style="margin-top:4px">'+t('ol_title')+'</h2><p class="note" style="margin:0 0 4px">'+t('ol_help')+' '+t('ol_season')+' '+(U.genSeason==='any'?t('season_all').toLowerCase():t('season_'+U.genSeason).toLowerCase())+'.</p><button class="btn pri" data-act="olref" style="width:100%;margin:6px 0 4px;min-height:48px;font-size:15px">↻ '+t('ol_more')+'</button>';
   occList().forEach(function(o){
     var ls=data[o]||[];h+='<div class="olc"><b class="oh">'+esc(occLabel(o))+'</b>';
     ls.forEach(function(l,k){h+=olLookHTML(o,l,k,mm)});
@@ -968,7 +968,7 @@ function lookQuery(items,ctx){
   var parts=ps.map(function(i){var w=String(i.name||'').trim().split(/\s+/).slice(0,2).join(' ').toLowerCase();var c=t('c_'+cols(i)[0]).toLowerCase(),stem=nrm(c).slice(0,-1);return (nrm(w).indexOf(stem)>-1?w:w+' '+c).trim()});
   return (en?'outfit ':'outfit ')+(ctx?ctx+' ':'')+(g==='m'?(en?'men ':'hombre '):g==='f'?(en?'women ':'mujer '):'')+(S.meta.simProf?profTerms().join(' ')+' ':'')+parts.join(' ')}
 function simLooksHTML(items){if(items.length<2)return '';var q=lookQuery(items),pt=profTerms();
-  return '<div class="label">'+t('sl_title')+'</div><p class="note" style="margin:0 0 6px;font-size:12px">'+t('sl_help')+'</p><div class="row" style="margin-bottom:8px">'+(pt.length?chip('simprof','1',t('sp_title'),!!S.meta.simProf):'')+'</div>'+(pt.length?'<p class="note" style="margin:0 0 8px;font-size:12px">'+(S.meta.simProf?t('sp_with')+': '+esc(pt.join(', '))+'. ':'')+t('sp_help')+'</p>':'<p class="note" style="margin:0 0 8px;font-size:12px">'+t('sp_empty')+'</p>')+'<div class="row"><a class="btn" data-sl="g" href="'+gUrl('isch',q)+'" target="_blank" rel="noopener noreferrer">'+t('sl_google')+'</a><a class="btn" data-sl="p" href="https://www.pinterest.com/search/pins/?q='+encodeURIComponent(q)+'" target="_blank" rel="noopener noreferrer">'+t('sl_pin')+'</a></div>'}
+  return '<div class="label">'+t('sl_title')+'</div><p class="note" style="margin:0 0 6px;font-size:12px">'+t('sl_help')+'</p><div class="row"><a class="btn" data-sl="g" href="'+gUrl('isch',q)+'" target="_blank" rel="noopener noreferrer">'+t('sl_google')+'</a><a class="btn" data-sl="p" href="https://www.pinterest.com/search/pins/?q='+encodeURIComponent(q)+'" target="_blank" rel="noopener noreferrer">'+t('sl_pin')+'</a></div>'}
 function wishQ(){return [D.name,(D.note||'').replace(/\s+/g,' ').slice(0,80)].filter(Boolean).join(' ').trim()}
 function wishSearchHTML(){var q=wishQ();if(!q)return '';
   return '<div class="label">'+t('ws_title')+'</div><div class="row"><a class="btn" data-gw="web" href="'+gUrl('web',q)+'" target="_blank" rel="noopener noreferrer">Google</a><a class="btn" data-gw="shop" href="'+gUrl('shop',q)+'" target="_blank" rel="noopener noreferrer">'+t('ws_shop')+'</a><a class="btn" data-gw="isch" href="'+gUrl('isch',q)+'" target="_blank" rel="noopener noreferrer">'+t('sim_img')+'</a></div><p class="note" style="margin:4px 0 0;font-size:12px">'+t('ws_help')+'</p>'}
@@ -2231,7 +2231,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 13:53';window.APP_VER=VER;
+(function(){var VER='2026-11-29 13:55';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
