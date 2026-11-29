@@ -301,13 +301,13 @@ button,.chip,.btn,.cat,.ibtn,[data-act]{touch-action:manipulation}
 (function(){
 'use strict';
 var TYPES=['top','bottom','dress','outer','shoes','acc'];
-var SUBS={es:{top:['Camisa','Camisa de vestir','Camisa de lino','Camisa oxford','Camiseta','Camiseta de manga larga','Polo','Polo de manga larga','Jersey','Jersey de cuello alto','Jersey de punto','Cárdigan','Sudadera','Sudadera con capucha','Chaleco','Top','Blusa','Body'],
+var SUBS={es:{top:['Camisa','Camisa de vestir','Camisa de lino','Camisa oxford','Camiseta','Camiseta de manga larga','Polo','Polo de manga corta','Polo de manga larga','Jersey','Jersey de cuello alto','Jersey de punto','Cárdigan','Sudadera','Sudadera con capucha','Chaleco','Top','Blusa','Body'],
 bottom:['Pantalón','Pantalón chino','Pantalón de pana','Pantalón de vestir','Pantalón corto','Bermudas','Vaqueros','Vaqueros rotos','Jogger','Pantalón de chándal','Leggins','Falda','Falda midi','Falda vaquera','Mono corto'],
 dress:['Vestido','Vestido largo','Vestido de fiesta','Vestido camisero','Mono','Traje'],
 outer:['Chaqueta','Chaqueta vaquera','Americana','Blazer','Abrigo','Gabardina','Cazadora','Cazadora de cuero','Parka','Plumas','Chubasquero','Cortavientos'],
 shoes:['Zapatillas','Zapatillas blancas','Zapatos de vestir','Zapatos Oxford','Zapatos derby','Mocasines','Botas','Botines','Sandalias','Chanclas','Náuticos','Deportivas','Tacones'],
 acc:['Cinturón','Gorra','Gorro','Bufanda','Pañuelo','Guantes','Corbata','Pajarita','Reloj','Gafas de sol','Bolso','Mochila','Cartera','Collar','Pendientes','Pulsera','Calcetines']},
-en:{top:['Shirt','Dress shirt','Linen shirt','Oxford shirt','T-shirt','Long-sleeve tee','Polo','Long-sleeve polo','Sweater','Turtleneck','Knit sweater','Cardigan','Sweatshirt','Hoodie','Vest','Top','Blouse','Bodysuit'],
+en:{top:['Shirt','Dress shirt','Linen shirt','Oxford shirt','T-shirt','Long-sleeve tee','Polo','Short-sleeve polo','Long-sleeve polo','Sweater','Turtleneck','Knit sweater','Cardigan','Sweatshirt','Hoodie','Vest','Top','Blouse','Bodysuit'],
 bottom:['Trousers','Chinos','Corduroy trousers','Dress trousers','Shorts','Bermuda shorts','Jeans','Ripped jeans','Joggers','Sweatpants','Leggings','Skirt','Midi skirt','Denim skirt'],
 dress:['Dress','Maxi dress','Party dress','Shirt dress','Jumpsuit','Suit'],
 outer:['Jacket','Denim jacket','Blazer','Coat','Trench coat','Bomber','Leather jacket','Parka','Puffer','Raincoat','Windbreaker'],
@@ -321,7 +321,7 @@ function lo(l){return (l.occs&&l.occs.length)?l.occs:(l.occ?[l.occ]:[])}
 var AUTO=[
  [/manga larga|long.sleeve/,['spring','autumn'],['weekend']],
  [/lino|linen/,['spring','summer'],['work','weekend']],
- [/bermuda|corto|short|banador|swim|bikini|tirantes|tank/,['spring','summer'],['weekend']],
+ [/bermuda|corto|manga corta|short|banador|swim|bikini|tirantes|tank/,['spring','summer'],['weekend']],
  [/sandalia|chancla|flip|alpargata|espadrille/,['spring','summer'],['weekend']],
  [/gafas de sol|sunglass/,['spring','summer'],['weekend']],
  [/chandal|sweatpant|jogger|leggins|legging|deportiv|trainer|running|sport/,[],['sport']],
@@ -1967,7 +1967,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 12:20';window.APP_VER=VER;
+(function(){var VER='2026-11-29 12:25';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
