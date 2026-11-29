@@ -780,6 +780,24 @@ function nonNeutral(items){var h={};items.forEach(function(i){cols(i).forEach(fu
    2. gen()/push(): which combinations are allowed — layering, ties, blazer vs suit, season clash.
    3. scoreOutfit(): ranking — colour/pattern harmony, weather, occasion/event fit, body & palette, freshness.
    genCtx() is the single source for season, temperature, night/dressy and sport so every step agrees. */
+/* Style guide — combinations between categories. block = never suggested; adj = ranking nudge; notes explain «combina / no combina» */
+function isSweat(i){return i.type==='top'&&/sudadera|hoodie|sweatshirt/.test(nrm(i.name||''))}
+function isHoodie(i){return i.type==='top'&&/capucha|hoodie/.test(nrm(i.name||''))}
+function isDressShoe(i){var q=nrm(i.name||'');return i.type==='shoes'&&/\bzapatos?\b|oxford|derby|brogue|dress shoe|blucher/.test(q)&&!/zapatilla|deportiv|sneaker|nautico|boat/.test(q)}
+function isLoafer(i){return i.type==='shoes'&&/mocasin|loafer/.test(nrm(i.name||''))}
+function styleCheck(items){var r={block:false,adj:0,notes:[]},sw=items.filter(isSweat),en=lang()==='en';
+  var shirts=items.filter(function(i){return i.type==='top'&&!isOver(i)&&/camisa|shirt/.test(nrm(i.name||''))&&!/camiseta|t-shirt/.test(nrm(i.name||''))});
+  if(sw.length){
+    if(items.some(isDressShoe)){r.block=true;r.notes.push(['n',en?'A sweatshirt with dress shoes clashes: wear sneakers or boots.':'Sudadera con zapatos de vestir no pega: mejor zapatillas o botines.'])}
+    else if(items.some(isLoafer)){r.adj-=1.5;r.notes.push(['n',en?'Loafers with a sweatshirt are a stretch; sneakers work better.':'Mocasines con sudadera es arriesgado; con zapatillas queda mejor.'])}
+    if(shirts.some(isDShirt)||items.some(isSuit)){r.block=true;r.notes.push(['n',en?'A dress shirt or suit does not go under a sweatshirt.':'La camisa de vestir o el traje no van con sudadera.'])}
+    else if(shirts.length){
+      if(sw.some(isHoodie)){r.adj-=3;r.notes.push(['n',en?'A collared shirt under a hoodie looks odd; use a crew-neck sweatshirt.':'Camisa bajo sudadera con capucha queda rara; mejor una sudadera de cuello redondo.'])}
+      else{var fb=shirts.map(fabricOf);if(fb.some(function(f){return f==='oxford'||f==='vaquera'||f==='franela'})){r.adj+=.8;r.notes.push(['p',en?'Oxford, denim or flannel shirt under a crew-neck sweatshirt: good smart-casual layering.':'Camisa oxford, vaquera o de franela bajo sudadera de cuello redondo: buena combinación informal arreglada.'])}
+        else if(fb.some(function(f){return f==='lino'||f==='popelin'})){r.adj-=1;r.notes.push(['n',en?'Linen or poplin is too fine under a sweatshirt; an oxford works better.':'Lino o popelín son demasiado finos bajo una sudadera; mejor oxford.'])}}}
+    if(items.some(isBlazer)){r.adj-=1.5}}
+  if(items.some(isSport)&&items.some(function(i){return !isSport(i)&&i.type!=='acc'&&i.type!=='outer'})&&items.some(function(i){return isDressShoe(i)||isDShirt(i)||isBlazer(i)}))r.block=true;
+  return r}
 function genCtx(){var ev=curEv(),sea=U.genSeason==='any'?curSeason():U.genSeason,temp=sea===curSeason()?climTemp():{summer:26,spring:17,autumn:16,winter:7}[sea];
   var dressy=U.genOcc==='formal'||U.genOcc==='evening'||!!(ev&&ev.t>=2.8),night=dressy||!!(ev&&ev.occs.indexOf('evening')>-1);
   return {ev:ev,sea:sea,temp:temp,hot:temp>=22,cold:temp<=11,dressy:dressy,night:night,sport:U.genOcc==='sport'&&!ev}}
@@ -811,6 +829,7 @@ function scoreOutfit(items){
     if(ev.blz&&(hasS||hasB))s+=2;if(tm==='yes'&&hasS)s+=hasT?3:-4;if(tm==='no'&&hasT)s-=6;if(tm==='opt'&&hasT&&hasS)s+=.5;
     if(ev.fest)items.forEach(function(i){if(cols(i).some(function(c){return c==='burgundy'||c==='green'||c==='navy'||c==='red'}))s+=.4});
     if(ev.light)items.forEach(function(i){if(cols(i).some(function(c){return c==='white'||c==='beige'||c==='blue'||c==='yellow'||c==='pink'}))s+=.4})}
+  s+=styleCheck(items).adj*2;
   s+=bodyAdj(items)*2.2+palAdj(items)*2;
   if(U.comfy)items.forEach(function(i){if(i.type!=='acc')s+=isComfy(i)?1.5:-1.5});
   var fw=U.fresh?.2:.07;items.forEach(function(i){s+=Math.min(daysSince(i),30)*fw;if(U.useWish&&i.wish)s+=.9;if(i.condition==='new')s+=.2;else if(i.condition==='worn')s-=.4;else if(i.condition==='retire')s-=.9;s+=styleHit(i)*.8});
@@ -854,6 +873,7 @@ function gen0(c){
   function push(arr){var items=arr.filter(Boolean);if(strict&&seasonClash(items))return;
     var tps=items.filter(function(i){return i.type==='top'});if(tps.length&&tps.some(needsBase)&&!tps.some(function(i){return !isOver(i)})&&!anc.top&&!anc.top2)return;
     if(items.some(isTie)&&!tieOK(items))return;
+    if(styleCheck(items).block)return;
     if(evx){var hS=items.some(isSuit),hB=items.some(isBlazer);if(hS&&hB)return;if(evx.blz&&!hS&&blz.length&&!hB)return;if(tmx==='yes'&&hS&&ac.some(isTie)&&!items.some(isTie))return;if(tmx==='no'&&items.some(isTie))return}
     var key=lookKey(items.map(function(i){return i.id}));if(seen[key])return;seen[key]=1;list.push({items:items,key:key,score:scoreOutfit(items)})}
   var total=bases.length*shoesList.length*outerList.length*accList.length;
@@ -1631,6 +1651,7 @@ function analyze(items){
   for(var s1=0;s1<n&&!sb;s1++)for(var s2=s1+1;s2<n;s2++){var qa=ns(items[s1].season),qb=ns(items[s2].season);if(qa.length&&qb.length&&!qa.some(function(k){return qb.indexOf(k)>-1})){sb=[items[s1],items[s2]];break}}
   if(sb){R.push(['n',tpl('an_season_bad',sb[0].name,sb[1].name)]);pts-=15}
   if(!items.some(function(i){return i.type==='shoes'}))R.push(['i',t('an_no_shoes')]);
+  var stc=styleCheck(items);stc.notes.forEach(function(x){if(!(stc.block&&x[0]==='p'))R.push(x)});if(stc.block)pts=Math.min(pts-45,30);else pts+=Math.max(-12,Math.min(6,stc.adj*6));
   if(!clashL.length&&!dark.length&&nn.length<=2&&pbad===0)pts+=8;
   var score=Math.max(3,Math.min(98,Math.round(pts)));
   var band=score<25?0:score<45?1:score<65?2:score<83?3:4;
@@ -2409,7 +2430,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 21:30';window.APP_VER=VER;
+(function(){var VER='2026-11-29 21:40';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
