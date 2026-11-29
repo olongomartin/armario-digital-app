@@ -125,6 +125,7 @@ textarea{min-height:60px;resize:vertical}
 .slot .sx{position:absolute;right:4px;top:4px;width:34px;height:34px;border-radius:50%;border:0;background:var(--bg);color:var(--fg);font-size:20px;line-height:1;padding:0;opacity:.95}
 .slot .nm2{position:absolute;left:0;right:0;bottom:0;background:var(--bg);opacity:.94;font-size:11px;padding:5px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
 .bar{position:sticky;bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px) + 40px);z-index:4;display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:14px;box-shadow:0 4px 16px rgba(0,0,0,.14)}
+.bart{top:calc(env(safe-area-inset-top,0px) + var(--hdrh,64px));bottom:auto;margin:0 0 14px;box-shadow:0 6px 14px rgba(0,0,0,.10)}
 .bar .dots{display:flex;gap:4px}
 .bar .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .bar .btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1219,14 +1220,88 @@ function viewFrags(){var fr=myFrags();
     return '<button class="fgc" data-act="fgedit" data-id="'+f.id+'">'+(f.photo?'<img class="fgi" src="'+f.photo+'" alt="">':'')+'<span class="fgt"><b>'+esc(f.name)+'</b>'+(f.brand?'<small>'+esc(f.brand)+'</small>':'')+(ft?'<span class="tag" style="margin-top:6px">'+esc(ft)+'</span>':'')+(f.notes?'<p>'+esc(f.notes)+'</p>':'<p>'+t('fg_notes_hint')+'</p>')+'</span></button>'}).join('')}
 function openFrag(id){var f=id?(S.meta.frags||[]).filter(function(x){return x.id===id})[0]:null;
   D={frag:true,id:f?f.id:null,name:f?f.name:'',brand:f?(f.brand||''):'',notes:f?(f.notes||''):'',photo:f?(f.photo||''):'',season:f?(f.season||[]).slice():[],occs:f?(f.occs||[]).slice():[],created:f?f.created:null};U.sheet='frag';U.confirm='';renderSheet()}
+var FCAT=[
+['Sauvage','Dior','m','Bergamota, pimienta, lavanda, ambroxan, cedro. Fresca y especiada.'],
+['Eau Sauvage','Dior','m','Limón, bergamota, romero, lavanda, vetiver. Cítrica clásica.'],
+['Fahrenheit','Dior','m','Violeta, nuez moscada, cuero, madera, bergamota.'],
+['Dior Homme Intense','Dior','m','Iris, lavanda, pera, ámbar, cedro. Elegante y polvorienta.'],
+['Bleu de Chanel','Chanel','m','Pomelo, limón, menta, jengibre, incienso, cedro, sándalo.'],
+['Allure Homme Sport','Chanel','m','Naranja, notas marinas, almizcle, haba tonka, vainilla.'],
+['Égoïste Platinum','Chanel','m','Lavanda, romero, geranio, vetiver, musgo de roble.'],
+['Acqua di Giò','Giorgio Armani','m','Bergamota, notas marinas, romero, jazmín, pachulí, cedro. Fresca y acuática.'],
+['Acqua di Giò Profumo','Giorgio Armani','m','Notas marinas, bergamota, salvia, incienso, pachulí.'],
+['Terre d\'Hermès','Hermès','m','Naranja, pomelo, pimienta, vetiver, cedro, mineral.'],
+['Eau d\'Orange Verte','Hermès','u','Naranja, limón, mandarina, menta, musgo de roble.'],
+['Aventus','Creed','m','Piña, bergamota, abedul ahumado, pachulí, almizcle, musgo de roble.'],
+['Green Irish Tweed','Creed','m','Verbena, limón, iris, violeta, sándalo, ámbar gris.'],
+['Le Male','Jean Paul Gaultier','m','Lavanda, menta, cardamomo, vainilla, haba tonka, ámbar.'],
+['Eternity for Men','Calvin Klein','m','Lavanda, limón, mandarina, salvia, sándalo, vetiver.'],
+['CK One','Calvin Klein','u','Bergamota, limón, té verde, jazmín, almizcle. Fresca unisex.'],
+['Cool Water','Davidoff','m','Notas marinas, menta, lavanda, sándalo, almizcle.'],
+['L\'Eau d\'Issey pour Homme','Issey Miyake','m','Yuzu, limón, nuez moscada, sándalo, vetiver.'],
+['Polo','Ralph Lauren','m','Pino, albahaca, tabaco, cuero, musgo de roble.'],
+['Polo Blue','Ralph Lauren','m','Melón, pepino, notas marinas, albahaca, gamuza, almizcle.'],
+['Boss Bottled','Hugo Boss','m','Manzana, canela, clavo, vainilla, sándalo, cedro.'],
+['1 Million','Paco Rabanne','m','Pomelo, menta, canela, rosa, cuero, ámbar. Dulce y especiada.'],
+['Invictus','Paco Rabanne','m','Pomelo, notas marinas, laurel, guayaco, ámbar gris.'],
+['La Nuit de L\'Homme','Yves Saint Laurent','m','Cardamomo, lavanda, bergamota, cedro, vetiver.'],
+['Y Eau de Parfum','Yves Saint Laurent','m','Manzana, jengibre, bergamota, salvia, ámbar, haba tonka.'],
+['Eros','Versace','m','Menta, manzana verde, limón, haba tonka, vainilla, cedro.'],
+['Dylan Blue','Versace','m','Bergamota, pomelo, higo, incienso, pachulí, almizcle.'],
+['Light Blue pour Homme','Dolce & Gabbana','m','Pomelo, bergamota, enebro, romero, incienso, almizcle.'],
+['The One for Men','Dolce & Gabbana','m','Pomelo, cardamomo, jengibre, tabaco, ámbar.'],
+['Spicebomb','Viktor & Rolf','m','Pimienta, canela, azafrán, tabaco, cuero.'],
+['Wanted','Azzaro','m','Limón, jengibre, cardamomo, haba tonka, vetiver.'],
+['Chrome','Azzaro','m','Limón, bergamota, notas marinas, almizcle, cedro.'],
+['Gentleman','Givenchy','m','Pera, iris, pachulí, vainilla negra.'],
+['Legend','Montblanc','m','Lavanda, piña, bergamota, haba tonka, sándalo.'],
+['Explorer','Montblanc','m','Bergamota, pimienta rosa, vetiver, pachulí, ambroxan, cuero.'],
+['Luna Rossa Carbon','Prada','m','Bergamota, pimienta, lavanda, ambroxan, pachulí.'],
+['L\'Homme','Prada','m','Iris, neroli, cardamomo, ámbar, cedro.'],
+['212 Men','Carolina Herrera','m','Pomelo, jengibre, especias, sándalo, almizcle.'],
+['Bad Boy','Carolina Herrera','m','Pimienta, salvia, cedro, cacao, haba tonka.'],
+['Solo Loewe','Loewe','m','Bergamota, limón, lavanda, cedro, almizcle.'],
+['Loewe 7','Loewe','m','Bergamota, cardamomo, pimienta, cedro, vetiver.'],
+['Agua Fresca','Adolfo Domínguez','m','Bergamota, limón, lavanda, salvia, cedro.'],
+['Agua Brava','Puig','m','Limón, lavanda, pino, musgo de roble.'],
+['Varon Dandy','Parera','m','Lavanda, cítricos, especias, cuero.'],
+['Agua de Colonia Concentrada','Álvarez Gómez','u','Limón, bergamota, naranja, lavanda, romero.'],
+['Colonia','Acqua di Parma','u','Limón, bergamota, lavanda, rosa, vetiver, sándalo.'],
+['Wood Sage & Sea Salt','Jo Malone','u','Sal marina, salvia, ambreta, madera.'],
+['Lime Basil & Mandarin','Jo Malone','u','Lima, albahaca, mandarina, tomillo, vetiver.'],
+['Nº5','Chanel','f','Aldehídos, rosa, jazmín, ylang-ylang, sándalo, vainilla.'],
+['Coco Mademoiselle','Chanel','f','Naranja, rosa, jazmín, pachulí, vainilla, almizcle.'],
+['J\'adore','Dior','f','Pera, jazmín, rosa, ylang-ylang, almizcle.'],
+['Miss Dior','Dior','f','Rosa, mandarina, pachulí, almizcle.'],
+['La Vie Est Belle','Lancôme','f','Iris, praliné, vainilla, pachulí. Dulce.'],
+['Black Opium','Yves Saint Laurent','f','Café, vainilla, azahar, pachulí.'],
+['Good Girl','Carolina Herrera','f','Almendra, café, jazmín, nardo, cacao, haba tonka.'],
+['Light Blue','Dolce & Gabbana','f','Limón, manzana, cedro, jazmín, almizcle.'],
+['Daisy','Marc Jacobs','f','Fresa, violeta, jazmín, almizcle, madera.'],
+['Flowerbomb','Viktor & Rolf','f','Jazmín, rosa, orquídea, pachulí, praliné.'],
+['Sì','Giorgio Armani','f','Casis, rosa, vainilla, pachulí, ámbar.'],
+['Shalimar','Guerlain','f','Bergamota, iris, vainilla, incienso, cuero.'],
+['Angel','Mugler','f','Pachulí, caramelo, vainilla, chocolate.'],
+['For Her','Narciso Rodriguez','f','Almizcle, rosa, melocotón, pachulí, ámbar.'],
+['Tous','Tous','f','Rosa, violeta, almizcle, madera.'],
+['Aire de Loewe','Loewe','f','Notas verdes, cítricos, rosa, almizcle. Fresca floral.']];
+function fcatList(q){q=nrm(q||'').trim();var g=G();
+  var L=FCAT.filter(function(c){return !q||nrm(c[0]+' '+c[1]).indexOf(q)>-1||nrm(c[1]).indexOf(q)>-1});
+  L.sort(function(a,b){function sc(c){return c[2]==='u'?1:(g&&c[2]===g)?0:(g?2:1)}return sc(a)-sc(b)});
+  return L.slice(0,q?12:10)}
+function fcatChips(){var q=((D&&D.name)||'')+' ';q=q.trim();var L=fcatList(q);if(q&&L.length===1&&nrm(L[0][0])===nrm(q)&&nrm(L[0][1])===nrm(D.brand||''))return '';
+  return L.map(function(c){var i=FCAT.indexOf(c);return '<button type="button" class="chip" data-act="pfcat" data-v="'+i+'">'+esc(c[0])+' · <small>'+esc(c[1])+'</small></button>'}).join('')}
+function fbrandList(){var mine=[],cnt={};(S.meta.frags||[]).forEach(function(f){if(f.brand)cnt[f.brand]=(cnt[f.brand]||0)+1});Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]}).forEach(function(b){mine.push(b)});
+  var seen=mine.map(nrm);FCAT.forEach(function(c){if(seen.indexOf(nrm(c[1]))<0){seen.push(nrm(c[1]));mine.push(c[1])}});return mine}
+function fbrandChips(q){q=nrm(q||'').trim();return fbrandList().filter(function(b){return (!q||nrm(b).indexOf(q)>-1)&&nrm(b)!==q}).slice(0,12).map(function(b){return '<button type="button" class="chip" data-act="pfbrand" data-v="'+esc(b)+'">'+esc(b)+'</button>'}).join('')}
 function fragWebHTML(){var q=((D.name||'')+' '+(D.brand||'')).trim();if(!q)return '';
   return '<a class="btn" data-gf="fr" href="https://www.fragrantica.es/buscar/?query='+encodeURIComponent(q)+'" target="_blank" rel="noopener noreferrer">'+t('fg_frag')+'</a><a class="btn" data-gf="g" href="'+gUrl('web',q+' fragrantica notas')+'" target="_blank" rel="noopener noreferrer">Google</a>'}
 function fragSheetHTML(){
   var h='<div class="scrim" data-act="close"></div><section class="sheet" role="dialog" aria-modal="true"><h3>'+(D.id?t('fg_edit'):t('fg_new'))+'</h3>';
   h+='<label class="wph" for="fimg">'+(D.photo?'<img class="photo" src="'+D.photo+'" alt="">':'<span>'+t('fg_photo')+'</span>')+'</label>';
   if(D.photo)h+='<div class="row" style="margin-top:8px"><label class="btn sm" for="fimg">'+t('wish_photo_change')+'</label><button class="btn sm bad" data-act="fgphotodel">'+t('clear')+'</button></div>';
-  h+='<div class="label">'+t('fg_name')+'</div><input type="text" data-f="name" maxlength="80" autocomplete="off" value="'+esc(D.name)+'" placeholder="'+esc(t('fg_name_ph'))+'">';
-  h+='<div class="label">'+t('fg_brand')+'</div><input type="text" data-f="brand" maxlength="60" autocomplete="off" value="'+esc(D.brand)+'" placeholder="'+esc(t('fg_brand_ph'))+'">';
+  h+='<div class="label">'+t('fg_name')+'</div><input type="text" data-f="name" maxlength="80" autocomplete="off" value="'+esc(D.name)+'" placeholder="'+esc(t('fg_name_ph'))+'"><p class="note" style="margin:6px 0 4px;font-size:12px">'+tl('Clásicas: toca una y relleno marca y notas.','Classics: tap one to fill in brand and notes.')+'</p><div class="chips" id="fcatbox">'+fcatChips()+'</div>';
+  h+='<div class="label">'+t('fg_brand')+'</div><input type="text" data-f="brand" maxlength="60" autocomplete="off" value="'+esc(D.brand)+'" placeholder="'+esc(t('fg_brand_ph'))+'"><div class="chips" id="fbrandbox" style="margin-top:6px">'+fbrandChips(D.brand)+'</div>';
   h+='<div class="label">'+t('fg_web')+'</div><div class="row" id="fgweb">'+fragWebHTML()+'</div><p class="note" style="margin:4px 0 0;font-size:12px">'+t('fg_web_h')+'</p>';
   h+='<div class="label">'+t('fg_notes')+'</div><textarea data-f="notes" placeholder="'+esc(t('fg_notes_ph'))+'">'+esc(D.notes)+'</textarea><div id="fgdet">'+fragDetHTML()+'</div>';
   h+='<div class="label">'+t('fg_season')+'</div><div class="row">'+SEASONS.map(function(k){return chip('fgs',k,t('season_'+k),D.season.indexOf(k)>-1)}).join('')+'</div>';
@@ -1609,11 +1684,11 @@ function viewCreate(m){fixTopOrder();
   if(an)h+=analysisHTML(items,an);
   h+=fragSugHTML();
   h+=simLooksHTML(items);
-  h+='<div class="bar"><div class="hd">'+(an?bandTag(an):'<span class="note" style="margin:0">'+t('min_two')+'</span>')
+  var bar='<div class="bar bart"><div class="hd">'+(an?bandTag(an):'<span class="note" style="margin:0">'+t('min_two')+'</span>')
    +'<div class="dots">'+items.map(dotHTML).join('')+'</div>'
    +(items.length?'<span class="acts">'+(items.length>1?'<button class="btn sm" data-act="lookimg">'+t('look_img')+'</button>':'')+'<button class="btn sm" data-act="buildclear">'+t('clear_all')+'</button></span>':'')+'</div>'
    +'<div class="btns"><button class="btn pri" data-act="suggest">'+(SLOTS.some(function(k){return U.pins[k]&&U.build[k]})?tl('Cambiar el resto','Change the rest'):t('sug'))+'</button><button class="btn'+(U.editLook?' pri':'')+'" data-act="savesheet"'+(ok?'':' disabled')+'>'+(U.editLook?t('save_changes'):(fav?t('fav_in'):t('fav_short')))+'</button><button class="btn" data-act="wearbuild"'+(ok?'':' disabled')+'>'+t('wear')+'</button></div></div>';
-  return h;
+  return bar+h;
 }
 function viewEditFav(){
   var ef=U.ef,mm=byId();if(!ef)return viewFavs();
@@ -1747,7 +1822,8 @@ function render(){
   if(U.tab==='closet')h+=tipHTML();
   h+=bkBanner();
   h+=U.tab==='closet'?viewCloset(mine()):U.tab==='create'?viewCreate(mine()):U.tab==='favs'?viewFavs():U.tab==='editfav'?viewEditFav():U.tab==='shop'?viewShop():viewMore();
-  h+='<nav class="tabs"><button class="'+(U.tab==='closet'?'on':'')+'" data-act="tab" data-v="closet">'+IC.closet+t('closet')+'</button><button class="'+(U.tab==='create'?'on':'')+'" data-act="tab" data-v="create">'+IC.spark+t('create')+'</button><button class="plus" data-act="'+(U.tab==='closet'&&U.cview==='want'?'addwish':U.tab==='closet'&&U.cview==='trip'?'tripnew':'addsheet')+'" aria-label="'+t('add')+'">'+IC.plus+'</button><button class="'+(U.tab==='favs'||U.tab==='editfav'?'on':'')+'" data-act="tab" data-v="favs">'+IC.heart+t('nav_fav')+'</button><button class="'+(U.tab==='shop'?'on':'')+'" data-act="tab" data-v="shop">'+IC.chart+t('nav_shop')+'</button></nav>';
+  h+='<nav class="tabs"><button class="'+(U.tab==='closet'?'on':'')+'" data-act="tab" data-v="closet">'+IC.closet+t('closet')+'</button><button class="'+(U.tab==='create'?'on':'')+'" data-act="tab" data-v="create">'+IC.spark+t('create')+'</button><button class="plus" data-act="'+(U.tab==='closet'&&U.cview==='want'?'addwish':U.tab==='closet'&&U.cview==='trip'?'tripnew':U.tab==='closet'&&U.cview==='frag'?'addfrag':'addsheet')+'" aria-label="'+t('add')+'">'+IC.plus+'</button><button class="'+(U.tab==='favs'||U.tab==='editfav'?'on':'')+'" data-act="tab" data-v="favs">'+IC.heart+t('nav_fav')+'</button><button class="'+(U.tab==='shop'?'on':'')+'" data-act="tab" data-v="shop">'+IC.chart+t('nav_shop')+'</button></nav>';
+  requestAnimationFrame(function(){var tp=document.querySelector('.top');if(tp)document.documentElement.style.setProperty('--hdrh',tp.offsetHeight+'px')});
   var y=window.scrollY;if(U._scroll!=null){y=U._scroll;U._scroll=null}$('#app').innerHTML=h;pinOn();window.scrollTo(0,y);
   if(U.tbox&&U.tbox.mode==='copy'){var tb=$('#tbox');if(tb){tb.focus();tb.select()}}
 }
@@ -2093,6 +2169,8 @@ document.addEventListener('click',function(e){
     case 'cview':U.cview=v;U.tripId=null;render();window.scrollTo(0,0);break;
     case 'addwish':openWish(null);break;
     case 'addfrag':openFrag(null);break;
+    case 'pfcat':var fc=FCAT[+v];if(fc&&D&&D.frag){D.name=fc[0];D.brand=fc[1];if(!(D.notes||'').trim())D.notes=fc[3];renderSheet()}break;
+    case 'pfbrand':if(D&&D.frag){D.brand=v;var fbi=$('.sheet input[data-f="brand"]');if(fbi)fbi.value=v;var fbb2=$('#fbrandbox');if(fbb2)fbb2.innerHTML=fbrandChips(v);var fw2=$('#fgweb');if(fw2)fw2.innerHTML=fragWebHTML();var fd2=$('#fgdet');if(fd2)fd2.innerHTML=fragDetHTML()}break;
     case 'fgedit':openFrag(id);break;
     case 'fgsave':saveFrag();break;
     case 'fgphotodel':D.photo='';renderSheet();break;
@@ -2187,7 +2265,7 @@ document.addEventListener('input',function(e){
   if(e.target.id==='q'){U.q=e.target.value;var g=$('#gridbox');if(g)g.innerHTML=gridHTML(mine());return}
   if(e.target.id==='tbox'){if(U.tbox)U.tbox.text=e.target.value;return}
   var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(f&&D){D[f]=e.target.value;if(D.wish&&(f==='name'||f==='note')){var ws=document.getElementById('wsrch');if(ws)ws.innerHTML=wishSearchHTML()}if(f==='sq'){[].forEach.call(document.querySelectorAll('[data-gs]'),function(a){a.href=gUrl(a.getAttribute('data-gs'),D.sq)})}
-      if(D.frag&&(f==='name'||f==='brand')){var fw=document.getElementById('fgweb');if(fw)fw.innerHTML=fragWebHTML()}if(D.frag){var fdt=document.getElementById('fgdet');if(fdt)fdt.innerHTML=fragDetHTML()}
+      if(D.frag&&(f==='name'||f==='brand')){var fw=document.getElementById('fgweb');if(fw)fw.innerHTML=fragWebHTML();var fcb=document.getElementById('fcatbox');if(fcb&&f==='name')fcb.innerHTML=fcatChips();var fbb=document.getElementById('fbrandbox');if(fbb&&f==='brand')fbb.innerHTML=fbrandChips(D.brand)}if(D.frag){var fdt=document.getElementById('fgdet');if(fdt)fdt.innerHTML=fragDetHTML()}
       if(f==='brand'&&!D.frag){var bb2=$('#brandbox');if(bb2)bb2.innerHTML=brandChips(D.brand)}
       if(f==='waist'||f==='leg'){D.waist=(D.waist||'').replace(/\D/g,'');D.leg=(D.leg||'').replace(/\D/g,'');D.size=D.waist?D.waist+(D.leg?'×'+D.leg:''):'';var zi2=$('.sheet input[data-f="size"]');if(zi2)zi2.value=D.size;var zb3=$('#sizebox');if(zb3)zb3.innerHTML=sizeChips(D.type,D.size)}
       if(f==='size'){D.waist='';D.leg='';var wi=$('.sheet input[data-f="waist"]'),li=$('.sheet input[data-f="leg"]');if(wi)wi.value='';if(li)li.value='';var zb2=$('#sizebox');if(zb2)zb2.innerHTML=sizeChips(D.type,D.size)}
@@ -2236,7 +2314,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 14:00';window.APP_VER=VER;
+(function(){var VER='2026-11-29 17:20';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
