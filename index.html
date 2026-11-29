@@ -1952,6 +1952,9 @@ function openEdit(id){
   U.sheet='edit';U.confirm='';renderSheet();
 }
 function closeSheet(){U.sheet=null;D=null;U.confirm='';renderSheet()}
+/* No iOS autocorrect on short name fields: it turns «Asics» into «Así», «Barbour» into «Barbour's»… and fights the chips */
+function noAutocorrect(){var sh=document.getElementById('sheet');if(!sh)return;sh.querySelectorAll('input[type="text"],input:not([type])').forEach(function(el){el.setAttribute('autocorrect','off');el.setAttribute('spellcheck','false');el.setAttribute('autocomplete','off');if(/brand|model/.test(el.getAttribute('data-f')||''))el.setAttribute('autocapitalize','words')})}
+new MutationObserver(function(){noAutocorrect()}).observe(document.documentElement,{childList:true,subtree:true});
 function renderSheet(){
   var el=$('#sheet');
   if(!U.sheet){el.hidden=true;el.innerHTML='';document.body.classList.remove('lock');return}
@@ -2441,7 +2444,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 23:15';window.APP_VER=VER;
+(function(){var VER='2026-11-29 23:20';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
