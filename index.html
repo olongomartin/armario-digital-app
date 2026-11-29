@@ -398,13 +398,13 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov){e.stopP
 (function(){
 'use strict';
 var TYPES=['top','bottom','dress','outer','shoes','acc'];
-var SUBS={es:{top:['Camisa','Camisa de vestir','Camisa de lino','Camisa oxford','Camiseta','Camiseta de manga larga','Polo','Polo de manga corta','Polo de manga larga','Jersey','Jersey de cuello redondo','Jersey de pico','Jersey de cremallera','Jersey de cuello alto','Jersey de punto','Cárdigan','Sudadera','Sudadera con capucha','Chaleco','Top','Blusa','Body'],
+var SUBS={es:{top:['Camisa','Camisa de vestir','Camisa de lino','Camisa oxford','Camiseta','Camiseta de manga larga','Polo','Polo de manga corta','Polo de manga larga','Jersey','Jersey de cuello redondo','Jersey de pico','Jersey de cremallera','Jersey de cuello con botones','Jersey de cuello alto','Jersey de punto','Cárdigan','Sudadera','Sudadera con capucha','Chaleco','Top','Blusa','Body'],
 bottom:['Pantalón','Pantalón chino','Pantalón de pana','Pantalón de vestir','Pantalón corto','Bermudas','Vaqueros','Vaqueros rotos','Jogger','Pantalón de chándal','Leggins','Falda','Falda midi','Falda vaquera','Mono corto'],
 dress:['Vestido','Vestido largo','Vestido de fiesta','Vestido camisero','Mono','Traje'],
 outer:['Chaqueta','Chaqueta vaquera','Americana','Blazer','Abrigo','Gabardina','Cazadora','Cazadora de cuero','Parka','Plumas','Chubasquero','Cortavientos'],
 shoes:['Zapatillas','Zapatillas blancas','Zapatos de vestir','Zapatos de cuero','Zapatos de ante','Zapatos Oxford','Zapatos derby','Mocasines','Mocasines de ante','Botas','Botines','Botines de ante','Sandalias','Chanclas','Náuticos','Deportivas','Tacones'],
 acc:['Cinturón','Gorra','Gorro','Bufanda','Pañuelo','Guantes','Corbata','Pajarita','Reloj','Gafas de sol','Bolso','Mochila','Cartera','Collar','Pendientes','Pulsera','Calcetines']},
-en:{top:['Shirt','Dress shirt','Linen shirt','Oxford shirt','T-shirt','Long-sleeve tee','Polo','Short-sleeve polo','Long-sleeve polo','Sweater','Crew-neck sweater','V-neck sweater','Half-zip sweater','Turtleneck','Knit sweater','Cardigan','Sweatshirt','Hoodie','Vest','Top','Blouse','Bodysuit'],
+en:{top:['Shirt','Dress shirt','Linen shirt','Oxford shirt','T-shirt','Long-sleeve tee','Polo','Short-sleeve polo','Long-sleeve polo','Sweater','Crew-neck sweater','V-neck sweater','Half-zip sweater','Button-neck sweater','Turtleneck','Knit sweater','Cardigan','Sweatshirt','Hoodie','Vest','Top','Blouse','Bodysuit'],
 bottom:['Trousers','Chinos','Corduroy trousers','Dress trousers','Shorts','Bermuda shorts','Jeans','Ripped jeans','Joggers','Sweatpants','Leggings','Skirt','Midi skirt','Denim skirt'],
 dress:['Dress','Maxi dress','Party dress','Shirt dress','Jumpsuit','Suit'],
 outer:['Jacket','Denim jacket','Blazer','Coat','Trench coat','Bomber','Leather jacket','Parka','Puffer','Raincoat','Windbreaker'],
@@ -456,7 +456,7 @@ var CATS=['top:base','top:mid','bottom','dress','outer','shoes','acc'];
 function needsBase(i){if(i.type==='top'&&i.layer==='base')return false;var q=nrm(i.name||'');return /jersey|sweater|cardigan|chaleco|\bvest\b|pullover|punto|knit|cuello alto|turtleneck|cremallera|zip\b|half.zip|quarter/.test(q)&&!/camisa|shirt|polo\b/.test(q)}
 function layerOK(a,b){return isOver(a)!==isOver(b)}
 var SUBG={
- top:[['jpico','Jerséis de pico','V-neck sweaters',/(jersey|sweater|punto).*pico|v.neck/],['jzip','Jerséis de cremallera','Half-zip sweaters',/(jersey|sweater|punto).*(cremallera|zip)|half.zip|quarter.zip/],['jalto','Cuello alto','Turtlenecks',/cuello alto|cuello vuelto|turtleneck|roll.neck/],['jersey','Jerséis','Sweaters',/jersey|sweater|cuello alto|turtleneck|punto|knit|pullover/],['cardigan','Cárdigans','Cardigans',/cardigan|chaleco|\bvest\b/],['sudadera','Sudaderas','Sweatshirts',/sudadera|hoodie|sweatshirt/],['polo','Polos','Polos',/polo/],['camiseta','Camisetas','T-shirts',/camiseta|t-shirt|\btee\b|body|top\b/],['dshirt','Camisas de vestir','Dress shirts',/vestir|dress shirt/],['camisa','Camisas','Shirts',/camisa|shirt|blusa|blouse/]],
+ top:[['jpico','Jerséis de pico','V-neck sweaters',/(jersey|sweater|punto).*pico|v.neck/],['jzip','Jerséis de cremallera','Half-zip sweaters',/(jersey|sweater|punto).*(cremallera|zip)|half.zip|quarter.zip/],['jbot','Cuello con botones','Button-neck sweaters',/(jersey|sweater|punto).*(boton|button)|button.neck|henley/],['jalto','Cuello alto','Turtlenecks',/cuello alto|cuello vuelto|turtleneck|roll.neck/],['jersey','Jerséis','Sweaters',/jersey|sweater|cuello alto|turtleneck|punto|knit|pullover/],['cardigan','Cárdigans','Cardigans',/cardigan|chaleco|\bvest\b/],['sudadera','Sudaderas','Sweatshirts',/sudadera|hoodie|sweatshirt/],['polo','Polos','Polos',/polo/],['camiseta','Camisetas','T-shirts',/camiseta|t-shirt|\btee\b|body|top\b/],['dshirt','Camisas de vestir','Dress shirts',/vestir|dress shirt/],['camisa','Camisas','Shirts',/camisa|shirt|blusa|blouse/]],
  bottom:[['vaquero','Vaqueros','Jeans',/vaquero|jean|denim/],['chino','Chinos','Chinos',/chino/],['corto','Cortos','Shorts',/corto|short|bermuda/],['falda','Faldas','Skirts',/falda|skirt/],['jogger','Deportivos','Joggers',/jogger|chandal|sweatpant|legging/],['pantalon','Pantalones','Trousers',/pantalon|trouser|pana|corduroy/]],
  outer:[['abrigo','Abrigos','Coats',/abrigo|parka|plumas|puffer|trench|gabardina|coat/],['americana','Americanas','Blazers',/americana|blazer/],['chaqueta','Chaquetas','Jackets',/chaqueta|cazadora|jacket|bomber|cortavientos|chubasquero/]],
  shoes:[['zapatilla','Zapatillas','Sneakers',/zapatilla|sneaker|deportiv|trainer/],['vestir','Zapatos','Dress shoes',/zapato|mocasin|loafer|oxford|nautico|tacon|heel|shoe/],['bota','Botas','Boots',/bota|boot|botin/],['sandalia','Sandalias','Sandals',/sandalia|chancla|flip|sandal/]],
@@ -2394,7 +2394,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 20:40';window.APP_VER=VER;
+(function(){var VER='2026-11-29 20:45';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
