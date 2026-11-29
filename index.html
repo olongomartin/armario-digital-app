@@ -1116,7 +1116,7 @@ function headerHTML(p){
   return '<header class="top ahd"><button class="aring'+(U.tab==='more'?' on':'')+'" data-act="settings" aria-label="'+t('more')+' · '+esc(p.name)+'"><svg viewBox="0 0 44 44" fill="none" stroke-width="3"><circle class="rb" cx="22" cy="22" r="20"/><circle class="rf" cx="22" cy="22" r="20" stroke-dasharray="'+(C*pct/100).toFixed(1)+' '+C.toFixed(1)+'"/></svg><span class="av"'+avStyle(p)+'>'+(p.photo?'':esc((p.name||'?').charAt(0).toUpperCase()))+'</span></button>'
    +'<div class="aht"><b>'+esc(T)+'</b><small>'+esc(p.name)+(pct<100?' · '+tl('perfil','profile')+' '+pct+'%':'')+'</small></div>'
    +(S.meta.profiles.length>1?'<div class="seg">'+S.meta.profiles.map(function(q){return '<button class="'+(q.id===p.id?'on':'')+'" data-act="profile" data-id="'+q.id+'">'+esc(q.name)+'</button>'}).join('')+'</div>':'')
-   +'<button class="aic'+(U.tab==='more'?' on':'')+'" data-act="settings" aria-label="'+t('more')+'">'+IC.gear+'</button></header>'}
+   +'</header>'}
 function heroHTML(p){
   var m=mine(),pct=profilePct(),C=2*Math.PI*45,st=(p.styles||[]).map(function(k){return t('st_'+k)}).join(' · ');
   return '<header class="hero"><div class="ban"></div><div class="pcard">'
@@ -2231,7 +2231,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 13:52';window.APP_VER=VER;
+(function(){var VER='2026-11-29 13:53';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
