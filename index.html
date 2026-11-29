@@ -1520,7 +1520,8 @@ function gridHTML(m){
       &&(U.fstat==='all'||(U.fstat==='comfy'?isComfy(i):U.fstat==='laundry'?!!i.laundry:U.fstat==='renew'?(i.condition==='worn'||i.condition==='retire'):(!i.lastWorn||daysSince(i)>30)))
       &&(U.fbrand==='all'||i.brand===U.fbrand)&&(U.fsize==='all'||i.size===U.fsize)&&(U.ffit==='all'||i.fit===U.ffit)
       &&(!q||i.name.toLowerCase().indexOf(q)>-1||(i.brand||'').toLowerCase().indexOf(q)>-1||(i.model||'').toLowerCase().indexOf(q)>-1)}).sort(function(a,b){return b.created-a.created});
-  return f.length?'<div class="grid">'+f.map(card).join('')+'</div>':'<p class="note">'+t('none_filter')+'</p>';
+  var cnt='<p class="note" style="margin:0 0 8px;font-size:13px"><b>'+f.length+'</b> '+(f.length<m.length?tl('de '+m.length+' prendas con estos filtros','of '+m.length+' items with these filters'):(f.length===1?tl('prenda','item'):tl('prendas','items')))+'</p>';
+  return f.length?cnt+'<div class="grid">'+f.map(card).join('')+'</div>':'<p class="note">'+t('none_filter')+'</p>';
 }
 function byId(){var m={};S.items.forEach(function(i){m[i.id]=i});wishItems().forEach(function(i){m[i.id]=i});return m}
 function buildItems(){var m=byId(),out=[],pid=P().id;SLOTS.forEach(function(k){var it=U.build[k]&&m[U.build[k]];if(it&&it.profile===pid)out.push(it)});return out}
@@ -2394,7 +2395,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 20:45';window.APP_VER=VER;
+(function(){var VER='2026-11-29 20:50';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
