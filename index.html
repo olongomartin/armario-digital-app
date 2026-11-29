@@ -2171,10 +2171,10 @@ document.addEventListener('click',function(e){
     case 'sfab':D.fabric=(fabricOf({name:D.name,fabric:D.fabric})===v?'none':v);renderSheet();break;
     case 'ssport':D.sport=!isSport({type:D.type,name:D.name,sport:D.sport});renderSheet();break;
     case 'scomfy':D.comfy=!isComfy({name:D.name,comfy:D.comfy});renderSheet();break;
-    case 'pbrand':D.brand=v;var bi=$('.sheet input[data-f="brand"]');if(bi)bi.value=v;var bb=$('#brandbox');if(bb)bb.innerHTML=brandChips(v);break;
+    case 'pbrand':fillField('brand',v);var bb=$('#brandbox');if(bb)bb.innerHTML=brandChips(v);break;
     case 'sfit':D.fit=(D.fit===v?'':v);renderSheet();break;
     case 'psize':D.size=(D.size===v?'':v);D.waist='';D.leg='';var wi2=$('.sheet input[data-f="waist"]'),li2=$('.sheet input[data-f="leg"]');if(wi2)wi2.value='';if(li2)li2.value='';var zi=$('.sheet input[data-f="size"]');if(zi)zi.value=D.size;var zb=$('#sizebox');if(zb)zb.innerHTML=sizeChips(D.type,D.size);break;
-    case 'pickname':D.name=v;if(D.type==='top'&&!D.layerSet&&D.layer!==autoLayer(v)){D.layer=autoLayer(v);renderSheet();break}var ni=$('.sheet input[data-f="name"]');if(ni){ni.value=v;try{ni.blur()}catch(e){}}var sb2=$('#subbox');if(sb2)sb2.innerHTML=subsHTML(D.type,v);applyAuto();refreshAuto();break;
+    case 'pickname':fillField('name',v);if(D.type==='top'&&!D.layerSet&&D.layer!==autoLayer(v)){D.layer=autoLayer(v);renderSheet();break}var sb2=$('#subbox');if(sb2)sb2.innerHTML=subsHTML(D.type,v);applyAuto();refreshAuto();break;
     case 'scolor':var ci=D.colors.indexOf(v);if(ci>-1){if(D.colors.length>1)D.colors.splice(ci,1)}else{if(D.colors.length>=2){toast(t('color_max'),1800);break}D.colors.push(v)}D.color=D.colors[0];renderSheet();break;
     case 'tocc':D.manual=true;var ix=D.occ.indexOf(v);if(ix>-1)D.occ.splice(ix,1);else D.occ.push(v);renderSheet();break;
     case 'addocc':D.manual=true;var k=addOcc('newocc');if(k){if(D.occ.indexOf(k)<0)D.occ.push(k);renderSheet()}break;
@@ -2285,8 +2285,8 @@ document.addEventListener('click',function(e){
     case 'addwish':openWish(null);break;
     case 'addfrag':openFrag(null);break;
     case 'suittie':U.suitTie=!U.suitTie;U.olc=null;render();break;
-    case 'pfcat':var fc=FCAT[+v];if(fc&&D&&D.frag){D.name=fc[0];D.brand=fc[1];if(!(D.notes||'').trim())D.notes=fc[3];renderSheet()}break;
-    case 'pfbrand':if(D&&D.frag){D.brand=v;var fbi=$('.sheet input[data-f="brand"]');if(fbi)fbi.value=v;var fbb2=$('#fbrandbox');if(fbb2)fbb2.innerHTML=fbrandChips(v);var fw2=$('#fgweb');if(fw2)fw2.innerHTML=fragWebHTML();var fd2=$('#fgdet');if(fd2)fd2.innerHTML=fragDetHTML()}break;
+    case 'pfcat':var fc=FCAT[+v];if(fc&&D&&D.frag){try{document.activeElement&&document.activeElement.blur()}catch(e){}U._pick={f:'name',v:fc[0],until:Date.now()+800};D.name=fc[0];D.brand=fc[1];if(!(D.notes||'').trim())D.notes=fc[3];renderSheet()}break;
+    case 'pfbrand':if(D&&D.frag){fillField('brand',v);var fbb2=$('#fbrandbox');if(fbb2)fbb2.innerHTML=fbrandChips(v);var fw2=$('#fgweb');if(fw2)fw2.innerHTML=fragWebHTML();var fd2=$('#fgdet');if(fd2)fd2.innerHTML=fragDetHTML()}break;
     case 'fgedit':openFrag(id);break;
     case 'fgsave':saveFrag();break;
     case 'fgphotodel':D.photo='';renderSheet();break;
@@ -2368,7 +2368,10 @@ document.addEventListener('click',function(e){
     case 'tboxclose':U.tbox=null;render();break;
   }
 });
+/* Picking a chip under a text field: iOS may still be composing the typed word (QuickType) and re-send it after our tap, overwriting the pick. Close the keyboard first and hold the picked value for a moment. */
+function fillField(f,v){var el=$('.sheet input[data-f="'+f+'"]');if(D)D[f]=v;U._pick={f:f,v:v,until:Date.now()+800};if(!el)return;try{el.blur()}catch(e){}el.value=v;setTimeout(function(){if(el.value!==v)el.value=v;if(D&&D[f]!==v)D[f]=v},60);setTimeout(function(){if(el.value!==v)el.value=v;if(D&&D[f]!==v)D[f]=v},350)}
 document.addEventListener('input',function(e){
+  var pk=U._pick,pf=e.target&&e.target.getAttribute&&e.target.getAttribute('data-f');if(pk&&pf===pk.f&&Date.now()<pk.until&&e.target.value!==pk.v){e.target.value=pk.v;if(D)D[pk.f]=pk.v;return}
   if(e.target.id==='tripname'){var tn=tripById(U.tripId);if(tn){tn.name=e.target.value;saveMeta()}return}
   if(e.target.id==='wname'){U.wname=e.target.value;return}
   if(e.target.id==='efname'){if(U.ef)U.ef.name=e.target.value;return}
@@ -2433,7 +2436,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 23:00';window.APP_VER=VER;
+(function(){var VER='2026-11-29 23:05';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
