@@ -2064,7 +2064,7 @@ document.addEventListener('click',function(e){
     case 'pbrand':D.brand=v;var bi=$('.sheet input[data-f="brand"]');if(bi)bi.value=v;var bb=$('#brandbox');if(bb)bb.innerHTML=brandChips(v);break;
     case 'sfit':D.fit=(D.fit===v?'':v);renderSheet();break;
     case 'psize':D.size=(D.size===v?'':v);D.waist='';D.leg='';var wi2=$('.sheet input[data-f="waist"]'),li2=$('.sheet input[data-f="leg"]');if(wi2)wi2.value='';if(li2)li2.value='';var zi=$('.sheet input[data-f="size"]');if(zi)zi.value=D.size;var zb=$('#sizebox');if(zb)zb.innerHTML=sizeChips(D.type,D.size);break;
-    case 'pickname':D.name=v;var ni=$('.sheet input[data-f="name"]');if(ni)ni.value=v;var sb2=$('#subbox');if(sb2)sb2.innerHTML=subsHTML(D.type,v);applyAuto();refreshAuto();break;
+    case 'pickname':D.name=v;var ni=$('.sheet input[data-f="name"]');if(ni){ni.value=v;try{ni.blur()}catch(e){}}var sb2=$('#subbox');if(sb2)sb2.innerHTML=subsHTML(D.type,v);applyAuto();refreshAuto();break;
     case 'scolor':var ci=D.colors.indexOf(v);if(ci>-1){if(D.colors.length>1)D.colors.splice(ci,1)}else{if(D.colors.length>=2){toast(t('color_max'),1800);break}D.colors.push(v)}D.color=D.colors[0];renderSheet();break;
     case 'tocc':D.manual=true;var ix=D.occ.indexOf(v);if(ix>-1)D.occ.splice(ix,1);else D.occ.push(v);renderSheet();break;
     case 'addocc':D.manual=true;var k=addOcc('newocc');if(k){if(D.occ.indexOf(k)<0)D.occ.push(k);renderSheet()}break;
@@ -2275,6 +2275,9 @@ document.addEventListener('input',function(e){
       if(f==='waist'||f==='leg'){D.waist=(D.waist||'').replace(/\D/g,'');D.leg=(D.leg||'').replace(/\D/g,'');D.size=D.waist?D.waist+(D.leg?'×'+D.leg:''):'';var zi2=$('.sheet input[data-f="size"]');if(zi2)zi2.value=D.size;var zb3=$('#sizebox');if(zb3)zb3.innerHTML=sizeChips(D.type,D.size)}
       if(f==='size'){D.waist='';D.leg='';var wi=$('.sheet input[data-f="waist"]'),li=$('.sheet input[data-f="leg"]');if(wi)wi.value='';if(li)li.value='';var zb2=$('#sizebox');if(zb2)zb2.innerHTML=sizeChips(D.type,D.size)}
       if(f==='name'&&!D.frag){var sb=$('#subbox');if(sb)sb.innerHTML=subsHTML(D.type,D.name);if(applyAuto())refreshAuto();else if(D.auto)refreshAuto()}}});
+/* Chips under a text field: keep the field focused on press so iOS does not close the keyboard and shift the sheet before the tap lands */
+document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('.sheet [data-act="pickname"],.sheet [data-act="pbrand"],.sheet [data-act="psize"],.sheet [data-act="pfcat"],.sheet [data-act="pfbrand"]');if(!b)return;var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))e.preventDefault()},true);
+document.addEventListener('mousedown',function(e){var b=e.target.closest&&e.target.closest('.sheet [data-act="pickname"],.sheet [data-act="pbrand"],.sheet [data-act="psize"],.sheet [data-act="pfcat"],.sheet [data-act="pfbrand"]');if(!b)return;var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))e.preventDefault()},true);
 document.addEventListener('change',function(e){
   var el=e.target;
   if(el.id==='cam'||el.id==='gal'){onPickFiles(el);return}
@@ -2319,7 +2322,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 18:00';window.APP_VER=VER;
+(function(){var VER='2026-11-29 18:05';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
