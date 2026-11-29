@@ -393,13 +393,13 @@ var SUBS={es:{top:['Camisa','Camisa de vestir','Camisa de lino','Camisa oxford',
 bottom:['Pantalón','Pantalón chino','Pantalón de pana','Pantalón de vestir','Pantalón corto','Bermudas','Vaqueros','Vaqueros rotos','Jogger','Pantalón de chándal','Leggins','Falda','Falda midi','Falda vaquera','Mono corto'],
 dress:['Vestido','Vestido largo','Vestido de fiesta','Vestido camisero','Mono','Traje'],
 outer:['Chaqueta','Chaqueta vaquera','Americana','Blazer','Abrigo','Gabardina','Cazadora','Cazadora de cuero','Parka','Plumas','Chubasquero','Cortavientos'],
-shoes:['Zapatillas','Zapatillas blancas','Zapatos de vestir','Zapatos Oxford','Zapatos derby','Mocasines','Botas','Botines','Sandalias','Chanclas','Náuticos','Deportivas','Tacones'],
+shoes:['Zapatillas','Zapatillas blancas','Zapatos de vestir','Zapatos de cuero','Zapatos de ante','Zapatos Oxford','Zapatos derby','Mocasines','Mocasines de ante','Botas','Botines','Botines de ante','Sandalias','Chanclas','Náuticos','Deportivas','Tacones'],
 acc:['Cinturón','Gorra','Gorro','Bufanda','Pañuelo','Guantes','Corbata','Pajarita','Reloj','Gafas de sol','Bolso','Mochila','Cartera','Collar','Pendientes','Pulsera','Calcetines']},
 en:{top:['Shirt','Dress shirt','Linen shirt','Oxford shirt','T-shirt','Long-sleeve tee','Polo','Short-sleeve polo','Long-sleeve polo','Sweater','Turtleneck','Knit sweater','Cardigan','Sweatshirt','Hoodie','Vest','Top','Blouse','Bodysuit'],
 bottom:['Trousers','Chinos','Corduroy trousers','Dress trousers','Shorts','Bermuda shorts','Jeans','Ripped jeans','Joggers','Sweatpants','Leggings','Skirt','Midi skirt','Denim skirt'],
 dress:['Dress','Maxi dress','Party dress','Shirt dress','Jumpsuit','Suit'],
 outer:['Jacket','Denim jacket','Blazer','Coat','Trench coat','Bomber','Leather jacket','Parka','Puffer','Raincoat','Windbreaker'],
-shoes:['Sneakers','White sneakers','Dress shoes','Oxford shoes','Derby shoes','Loafers','Boots','Ankle boots','Sandals','Flip-flops','Boat shoes','Trainers','Heels'],
+shoes:['Sneakers','White sneakers','Dress shoes','Leather shoes','Suede shoes','Oxford shoes','Derby shoes','Loafers','Suede loafers','Boots','Ankle boots','Suede ankle boots','Sandals','Flip-flops','Boat shoes','Trainers','Heels'],
 acc:['Belt','Cap','Beanie','Scarf','Bandana','Gloves','Tie','Bow tie','Watch','Sunglasses','Bag','Backpack','Wallet','Necklace','Earrings','Bracelet','Socks']}};
 var MSUIT={es:['Traje','Traje de chaqueta','Esmoquin'],en:['Suit','Two-piece suit','Tuxedo']};
 function subList(ty){var en=lang()==='en',L=SUBS[en?'en':'es'],r=ty&&L[ty]?L[ty]:[].concat.apply([],TYPES.map(function(k){return L[k]}));
@@ -442,7 +442,7 @@ var SUBG={
  top:[['jersey','Jerséis','Sweaters',/jersey|sweater|cuello alto|turtleneck|punto|knit|pullover/],['cardigan','Cárdigans','Cardigans',/cardigan|chaleco|\bvest\b/],['sudadera','Sudaderas','Sweatshirts',/sudadera|hoodie|sweatshirt/],['polo','Polos','Polos',/polo/],['camiseta','Camisetas','T-shirts',/camiseta|t-shirt|\btee\b|body|top\b/],['dshirt','Camisas de vestir','Dress shirts',/vestir|dress shirt/],['camisa','Camisas','Shirts',/camisa|shirt|blusa|blouse/]],
  bottom:[['vaquero','Vaqueros','Jeans',/vaquero|jean|denim/],['chino','Chinos','Chinos',/chino/],['corto','Cortos','Shorts',/corto|short|bermuda/],['falda','Faldas','Skirts',/falda|skirt/],['jogger','Deportivos','Joggers',/jogger|chandal|sweatpant|legging/],['pantalon','Pantalones','Trousers',/pantalon|trouser|pana|corduroy/]],
  outer:[['abrigo','Abrigos','Coats',/abrigo|parka|plumas|puffer|trench|gabardina|coat/],['americana','Americanas','Blazers',/americana|blazer/],['chaqueta','Chaquetas','Jackets',/chaqueta|cazadora|jacket|bomber|cortavientos|chubasquero/]],
- shoes:[['zapatilla','Zapatillas','Sneakers',/zapatilla|sneaker|deportiv|trainer/],['vestir','Zapatos','Dress shoes',/zapato|mocasin|loafer|oxford|nautico|tacon|heel/],['bota','Botas','Boots',/bota|boot|botin/],['sandalia','Sandalias','Sandals',/sandalia|chancla|flip|sandal/]],
+ shoes:[['zapatilla','Zapatillas','Sneakers',/zapatilla|sneaker|deportiv|trainer/],['vestir','Zapatos','Dress shoes',/zapato|mocasin|loafer|oxford|nautico|tacon|heel|shoe/],['bota','Botas','Boots',/bota|boot|botin/],['sandalia','Sandalias','Sandals',/sandalia|chancla|flip|sandal/]],
  dress:[['vestido','Vestidos','Dresses',/vestido|dress/],['traje','Trajes','Suits',/traje|suit|mono|jumpsuit/]],
  acc:[['corbata','Corbatas','Ties',/corbata|\btie\b|pajarita|bow tie/],['cinturon','Cinturones','Belts',/cinturon|belt/],['gorro','Gorras y gorros','Hats',/gorra|gorro|cap\b|beanie/],['bufanda','Bufandas y guantes','Scarves',/bufanda|scarf|guante|glove|panuelo/],['bolso','Bolsos','Bags',/bolso|bag|mochila|backpack|cartera|wallet/],['reloj','Relojes y gafas','Watches',/reloj|watch|gafas|sunglass/]]
 };
@@ -2314,7 +2314,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 17:35';window.APP_VER=VER;
+(function(){var VER='2026-11-29 17:40';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
