@@ -497,7 +497,13 @@ function slotType(k){return k==='top2'?'top':k==='acc2'?'acc':k}
 function accKind(x){var k=subKey(x);return k==='otros'?x.id:k}
 var SEASONS=['spring','summer','autumn','winter'];
 function ns(x){if(Array.isArray(x))return x.filter(function(k){return SEASONS.indexOf(k)>-1});if(x==='warm')return['spring','summer'];if(x==='cold')return['autumn','winter'];return[]}
-function curSeason(){var m=new Date().getMonth();return m>=2&&m<=4?'spring':m>=5&&m<=7?'summer':m>=8&&m<=10?'autumn':'winter'}
+function climTZ(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}}
+function climSouth(){return /^(Australia|Antarctica)\/|Pacific\/(Auckland|Chatham|Fiji|Noumea)|America\/(Santiago|Argentina|Buenos_Aires|Sao_Paulo|Montevideo|Asuncion|Punta_Arenas)|Africa\/(Johannesburg|Maputo|Windhoek|Harare|Gaborone)/.test(climTZ())}
+function climCity(){var z=climTZ().split('/');return z.length>1?z[z.length-1].replace(/_/g,' '):''}
+/* Rough monthly mean temperature (°C) for where the phone is, from its time zone: Madrid-like inland Spain by default, mild for the Canaries, generic temperate elsewhere; southern hemisphere shifted six months */
+function climTemp(d){d=d||new Date();var z=climTZ(),T=/Atlantic\/(Canary|Madeira)/.test(z)?[18,18,19,19,20,22,24,25,25,23,21,19]:/Europe\/(Madrid|Lisbon)|Africa\/Ceuta/.test(z)?[6,7.5,10.5,13,17,22.5,26,25.5,21,15,9.5,6.5]:/Europe\/(Rome|Athens|Malta)|Asia\/Nicosia/.test(z)?[9,10,12,15,19,24,27,27,23,18,14,10]:[3,4,7,11,15,19,21,21,17,12,7,4];
+  var mo=d.getMonth()+(climSouth()?6:0),f=(d.getDate()-15)/30,a=((mo%12)+12)%12,b=(((mo+(f<0?-1:1))%12)+12)%12;return T[a]+(T[b]-T[a])*Math.abs(f)}
+function curSeason(){var t=climTemp(),m=(new Date().getMonth()+(climSouth()?6:0))%12;if(t>=21)return 'summer';if(t<=10)return 'winter';return m>=1&&m<=6?'spring':'autumn'}
 var DEF_OCC=['work','weekend','formal','sport','evening'];
 var COLORS={
   black:{h:'#1B1B1B',n:1},white:{h:'#F2F2EF',n:1},grey:{h:'#8B8F94',n:1},beige:{h:'#CDB99A',n:1},brown:{h:'#6B4A32',n:1},navy:{h:'#1D2A4A',n:1},
@@ -754,6 +760,7 @@ function scoreOutfit(items){
       var lng=/manga larga|long.sleeve/.test(q),shortS=!lng&&/camiseta|t-shirt|\btee\b|polo|manga corta|short.sleeve|tirantes|tank|\btop\b/.test(q),lino=/lino|linen/.test(q),shirt=/camisa|shirt/.test(q)&&!/camiseta|t-shirt/.test(q);
       if(nite){if(shirt)s+=1;else if(shortS)s+=.3;else if(lng)s+=.2}
       else{if(shortS)s+=2.5;else if(lino)s+=1;else if(lng||shirt)s-=1.5}})}
+  var tC=climTemp(),sea0=U.genSeason==='any'?curSeason():U.genSeason;if(sea0===curSeason()){if(tC<=11){if(items.some(function(i){return i.type==='outer'}))s+=1.5;items.forEach(function(i){if(i.type==='top'&&isOver(i))s+=.8;if(i.type==='bottom'&&/corto|short|bermuda/.test(nrm(i.name||'')))s-=4})}else if(tC>=24)items.forEach(function(i){if(i.type==='outer')s-=2})}
   if(U.genOcc==='sport'&&!U.genEvt)items.forEach(function(i){var q=nrm(i.name||'');if(/chandal|jogger|legging|short|bermuda|deportiv|running|trainer|sport|tecnic|technical|dry|sudadera|hoodie|camiseta|t-shirt/.test(q))s+=.8;if(/vaquero|jean|denim/.test(q))s-=1.5});
   var ev=curEv();if(ev){var fs=items.filter(function(i){return i.type!=='acc'}),av=0;fs.forEach(function(i){var f=fm(i);av+=f;if(f<ev.min||f>ev.max)s-=2.5});av=fs.length?av/fs.length:ev.t;s-=Math.abs(av-ev.t)*3;
     var hasS=items.some(isSuit),hasB=items.some(isBlazer),hasT=items.some(isTie),tm=tieMode(ev);
@@ -895,7 +902,7 @@ function olLookHTML(key,l,k,mm){var its=l.ids.map(function(id){return mm[id]}).f
   return h+'<div class="olt"><b>'+esc(lookTitle(its))+'</b><span class="olb"><button class="btn sm" data-act="olprobar" data-id="'+esc(key)+'" data-v="'+k+'">'+t('ol_try')+'</button><button class="btn sm" data-act="olsave" data-id="'+esc(key)+'" data-v="'+k+'">'+t('ol_save')+'</button></span></div></div>'}
 function occLooks(o,skip){
   var isE=o.indexOf('ev:')===0,sv={g:U.genOcc,b:U.build,p:U.pins,o:U.outfits,m:U.msg,w:U.useWish,e:U.genEvt,s:U.genSeason,ti:U.tie},res=[];
-  U.genOcc=isE?'any':o;U.genEvt=isE?o.slice(3):'';U.tie=(o==='ev:suit'&&U.suitTie)?'yes':'auto';if(isE&&evById(o.slice(3)).season&&U.genSeason==='any')U.genSeason=evById(o.slice(3)).season;U.build={};U.pins={};U.useWish=false;
+  U.genOcc=isE?'any':o;U.genEvt=isE?o.slice(3):'';if(U.genSeason==='any')U.genSeason=curSeason();U.tie=(o==='ev:suit'&&U.suitTie)?'yes':'auto';if(isE&&evById(o.slice(3)).season&&U.genSeason==='any')U.genSeason=evById(o.slice(3)).season;U.build={};U.pins={};U.useWish=false;
   try{gen();var al=U.outAll||U.outfits,sk=skip||{},fl=al.filter(function(x){return !sk[x.key]});res=groupLooks(fl.length?fl:al,2)}catch(e){}
   U.genOcc=sv.g;U.build=sv.b;U.pins=sv.p;U.outfits=sv.o;U.msg=sv.m;U.useWish=sv.w;U.genEvt=sv.e;U.genSeason=sv.s;U.tie=sv.ti;return res}
 function occLooksAll(m){var key=[m.length,U.genSeason,U.tie,U.suitTie?1:0,(S.meta.looks||[]).length,P().id,P().gender,[P().height,P().weight,P().hair,P().eyes,P().skin,P().tone].join(),occList().join()].join('|');
@@ -910,7 +917,7 @@ function evSectionHTML(m,data,mm,all){var h='<h2 class="sec">'+t('ev_ol')+'</h2>
       h+='<div class="gap" style="margin:6px 0 0"><div class="gh"><span class="dot" style="background:'+COLORS[c.color].h+'"></span><b>'+esc(c.name)+'</b></div><div class="gf"><small>'+typeLabel(c.type)+'</small>'+(c.inWish?'<span class="tag">'+t('gap_in')+'</span>':'<button class="btn sm" data-act="gapadd" data-id="'+c.id+'">'+t('gap_add')+'</button>')+'</div></div>'})}
     h+='</div>'});return h}
 function occSectionHTML(m){
-  var data=occLooksAll(m),mm=byId(),all=gaps(m,true),h='<h2 class="sec" style="margin-top:4px">'+t('ol_title')+'</h2><p class="note" style="margin:0 0 4px">'+t('ol_help')+' '+t('ol_season')+' '+(U.genSeason==='any'?t('season_all').toLowerCase():t('season_'+U.genSeason).toLowerCase())+'.</p>';
+  var data=occLooksAll(m),mm=byId(),all=gaps(m,true),h='<h2 class="sec" style="margin-top:4px">'+t('ol_title')+'</h2><p class="note" style="margin:0 0 4px">'+t('ol_help')+' '+t('ol_season')+' '+t('season_'+(U.genSeason==='any'?curSeason():U.genSeason)).toLowerCase()+(climCity()?' · '+esc(climCity())+tl(', unos ',', about ')+Math.round(climTemp())+' °C '+tl('de media estos días','on average these days'):'')+'.</p>';
   occList().forEach(function(o){
     var ls=data[o]||[];h+='<div class="olc"><b class="oh">'+esc(occLabel(o))+'</b>';
     ls.forEach(function(l,k){h+=olLookHTML(o,l,k,mm)});if(ls.length)h+='<button class="btn pri olr" data-act="olref1" data-id="'+esc(o)+'">↻ '+t('ol_more')+'</button>';
@@ -921,7 +928,29 @@ function occSectionHTML(m){
         h+='<div class="gap" style="margin:6px 0 0"><div class="gh"><span class="dot" style="background:'+COLORS[c.color].h+'"></span><b>'+esc(c.name)+'</b></div><div class="gf"><small>'+typeLabel(ty)+'</small>'+(c.inWish?'<span class="tag">'+t('gap_in')+'</span>':'<button class="btn sm" data-act="gapadd" data-id="'+c.id+'">'+t('gap_add')+'</button>')+'</div></div>'})}
     h+='</div>'});
   return h+evSectionHTML(m,data,mm,all)}
-function viewShop(){return '<p class="note" style="margin:0 0 6px">'+t('shop_sub')+'</p>'+viewInsights(mine())}
+function viewShop(){var st=U.sview==='stats';
+  var tg='<div class="togc"><div class="tog" style="grid-template-columns:1fr 1fr"><button class="'+(st?'':'on')+'" data-act="sview" data-v="shop">'+IC.spark.replace('<svg','<svg style="width:20px;height:20px;flex:none"')+t('insights')+'</button><button class="'+(st?'on':'')+'" data-act="sview" data-v="stats">'+IC.chart.replace('<svg','<svg style="width:20px;height:20px;flex:none"')+tl('Estadísticas','Stats')+'</button></div></div>';
+  return tg+(st?viewStats(mine()):'<p class="note" style="margin:0 0 6px">'+t('shop_sub')+'</p>'+viewInsights(mine()))}
+function agoTxt(ts){if(!ts)return '';var d=Math.floor((Date.now()-ts)/864e5);return d<=0?tl('hoy','today'):d===1?tl('ayer','yesterday'):tl('hace '+d+' días',d+' days ago')}
+function viewStats(m){
+  if(!m.length)return '<div class="empty"><h2>'+tl('Estadísticas','Stats')+'</h2><p>'+tl('Añade prendas y marca «Me lo pongo» para ver aquí lo que más usas.','Add items and tap «Wear today» to see what you use most.')+'</p></div>';
+  var worn=m.filter(function(i){return i.worn>0}).sort(function(a,b){return b.worn-a.worn||(b.lastWorn||0)-(a.lastWorn||0)}),tot=m.reduce(function(a,i){return a+(i.worn||0)},0),un=m.filter(function(i){return !i.worn}),looks=(S.meta.looks||[]).filter(function(l){return l.profile===P().id});
+  var lw=looks.filter(function(l){return l.worn>0}).sort(function(a,b){return b.worn-a.worn}),mm=byId();
+  function tile(n,l){return '<div style="flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center"><b style="display:block;font:600 22px/1.1 var(--display)">'+n+'</b><small class="note" style="font-size:11px">'+l+'</small></div>'}
+  var h='<div style="display:flex;gap:8px;margin:0 0 6px">'+tile(m.length,tl('prendas','items'))+tile(tot,tl('veces puesto','times worn'))+tile(un.length,tl('sin estrenar','never worn'))+tile(lw.length,tl('looks usados','outfits worn'))+'</div>';
+  if(!worn.length)return h+'<p class="note" style="margin-top:12px">'+tl('Aún no has marcado nada como puesto. Usa «Me lo pongo» en Crear o en Favoritos y aquí verás lo que más te pones.','Nothing marked as worn yet. Use «Wear today» in Create or Favourites and your most worn items will show here.')+'</p>';
+  var mx=worn[0].worn;
+  function row(i,k){return '<div class="rk"><span class="n">#'+(k+1)+'</span><img src="'+i.photo+'" alt=""><div class="t"><b>'+esc(i.name)+'</b><div class="vb"><i style="width:'+Math.max(4,Math.round(i.worn/mx*100))+'%"></i></div><small>×'+i.worn+(i.lastWorn?' · '+tl('última vez ','last ')+agoTxt(i.lastWorn):'')+'</small></div></div>'}
+  h+='<h2 class="sec">'+tl('Lo que más te pones','What you wear most')+'</h2>'+worn.slice(0,10).map(row).join('');
+  var rec=m.map(function(i){var c=(i.wl||[]).filter(function(x){return Date.now()-x<30*864e5}).length;return {i:i,c:c}}).filter(function(x){return x.c>0}).sort(function(a,b){return b.c-a.c}).slice(0,5);
+  if(rec.length)h+='<h2 class="sec">'+tl('Últimos 30 días','Last 30 days')+'</h2>'+rec.map(function(x,k){return '<div class="rk"><span class="n">#'+(k+1)+'</span><img src="'+x.i.photo+'" alt=""><div class="t"><b>'+esc(x.i.name)+'</b><small>×'+x.c+'</small></div></div>'}).join('');
+  var bt=TYPES.map(function(ty){var w=worn.filter(function(i){return i.type===ty});return w.length?{ty:ty,i:w[0],n:w.reduce(function(a,i){return a+i.worn},0)}:null}).filter(Boolean);
+  if(bt.length)h+='<h2 class="sec">'+tl('La favorita de cada tipo','Top pick per type')+'</h2>'+bt.map(function(x){return '<div class="rk"><img src="'+x.i.photo+'" alt=""><div class="t"><small>'+esc(typeLabel(x.ty))+' · '+x.n+' '+tl('usos en total','wears in total')+'</small><b>'+esc(x.i.name)+'</b><small>×'+x.i.worn+'</small></div></div>'}).join('');
+  if(lw.length)h+='<h2 class="sec">'+tl('Looks que más repites','Outfits you repeat most')+'</h2>'+lw.slice(0,5).map(function(l,k){var its=l.items.map(function(x){return mm[x]}).filter(Boolean);return '<div class="rk"><span class="n">#'+(k+1)+'</span>'+(its[0]?'<img src="'+its[0].photo+'" alt="">':'')+'<div class="t"><b>'+esc(l.name||its.map(function(i){return i.name}).join(' + '))+'</b><small>×'+l.worn+(l.lastWorn?' · '+agoTxt(l.lastWorn):'')+'</small></div></div>'}).join('');
+  var old=worn.filter(function(i){return i.lastWorn&&Date.now()-i.lastWorn>60*864e5}).sort(function(a,b){return a.lastWorn-b.lastWorn}).slice(0,5);
+  if(old.length)h+='<h2 class="sec">'+tl('Hace tiempo que no te pones','Not worn in a while')+'</h2>'+old.map(function(i){return '<div class="rk"><img src="'+i.photo+'" alt=""><div class="t"><b>'+esc(i.name)+'</b><small>'+tl('última vez ','last ')+agoTxt(i.lastWorn)+'</small></div></div>'}).join('');
+  if(un.length)h+='<h2 class="sec">'+tl('Sin estrenar','Never worn')+' ('+un.length+')</h2><div style="display:flex;flex-wrap:wrap;gap:6px">'+un.slice(0,12).map(function(i){return '<img src="'+i.photo+'" alt="'+esc(i.name)+'" title="'+esc(i.name)+'" style="width:52px;height:66px;object-fit:cover;border-radius:6px;background:var(--chip)">'}).join('')+'</div>';
+  return h}
 function viewInsights(m){
   if(m.length<3)return '<div class="empty"><h2>'+t('insights')+'</h2><p>'+t('in_need')+'</p></div>';
   var rk=m.filter(function(i){return (PARTNERS[i.type]||[]).length}).map(function(i){var p=partnersOf(i,m);return {i:i,ok:p.ok,tot:p.tot,pct:p.tot?p.ok/p.tot:0}}).filter(function(r){return r.tot>0});
@@ -930,8 +959,6 @@ function viewInsights(m){
   var h=advisorHTML(m)+occSectionHTML(m)+'<h2 class="sec">'+t('in_rank')+'</h2><p class="note" style="margin:0 0 4px">'+t('in_rank_h')+'</p>'+rk.slice(0,5).map(function(r,k){return row(r,k+1)}).join('');
   if(rk.length>=8){h+='<h2 class="sec">'+t('in_low')+'</h2>'+rk.slice(-3).reverse().map(function(r){return row(r,0)}).join('')}
   var used=m.filter(function(i){return i.worn>0}).sort(function(a,b){return b.worn-a.worn}).slice(0,3),un=m.filter(function(i){return !i.worn}).length;
-  if(used.length){h+='<h2 class="sec">'+t('in_used')+'</h2>'+used.map(function(i,k){return '<div class="rk"><span class="n">#'+(k+1)+'</span><img src="'+i.photo+'" alt=""><div class="t"><b>'+esc(i.name)+'</b><small>×'+i.worn+'</small></div></div>'}).join('')}
-  if(un)h+='<p class="note" style="margin-top:10px">'+un+' '+t('in_unusedn')+'</p>';
   var rn=m.filter(function(i){return i.condition==='worn'||i.condition==='retire'}).sort(function(a,b){return (b.condition==='retire'?1:0)-(a.condition==='retire'?1:0)});
   if(rn.length){h+='<h2 class="sec">'+t('in_renew')+'</h2><p class="note" style="margin:0 0 4px">'+t('in_renew_h')+'</p>'+rn.map(function(i){return '<div class="rk"><img src="'+i.photo+'" alt=""><div class="t"><b>'+esc(i.name)+'</b><span class="tag cd-'+i.condition+'">'+t('cond_'+i.condition)+'</span></div><button class="btn sm" data-act="simil" data-id="'+i.id+'">'+t('sim_btn')+'</button></div>'}).join('')}
   var gp=gaps(m);
@@ -1126,7 +1153,7 @@ var IC={
  gear:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>'};
 function profilePct(){var a=P(),n=0;if(a.photo)n++;if(a.gender)n++;if(a.year)n++;if(a.height&&a.weight)n++;if(a.hair&&a.eyes&&a.skin)n++;if((a.styles||[]).length)n++;if(mine().length>=5)n++;if((S.meta.looks||[]).some(function(l){return l.profile===a.id}))n++;return Math.round(n*100/8)}
 function headerHTML(p){
-  var T={closet:t('closet'),create:t('create'),favs:t('favs'),editfav:t('favs'),shop:t('insights'),more:t('more')}[U.tab]||t('app'),pct=profilePct(),C=2*Math.PI*20;
+  var T={closet:t('closet'),create:t('create'),favs:t('favs'),editfav:t('favs'),shop:(U.sview==='stats'?tl('Estadísticas','Stats'):t('insights')),more:t('more')}[U.tab]||t('app'),pct=profilePct(),C=2*Math.PI*20;
   return '<header class="top ahd"><button class="aring'+(U.tab==='more'?' on':'')+'" data-act="settings" aria-label="'+t('more')+' · '+esc(p.name)+'"><svg viewBox="0 0 44 44" fill="none" stroke-width="3"><circle class="rb" cx="22" cy="22" r="20"/><circle class="rf" cx="22" cy="22" r="20" stroke-dasharray="'+(C*pct/100).toFixed(1)+' '+C.toFixed(1)+'"/></svg><span class="av"'+avStyle(p)+'>'+(p.photo?'':esc((p.name||'?').charAt(0).toUpperCase()))+'</span></button>'
    +'<div class="aht"><b>'+esc(T)+'</b><small>'+esc(p.name)+(pct<100?' · '+tl('perfil','profile')+' '+pct+'%':'')+'</small></div>'
    +(S.meta.profiles.length>1?'<div class="seg">'+S.meta.profiles.map(function(q){return '<button class="'+(q.id===p.id?'on':'')+'" data-act="profile" data-id="'+q.id+'">'+esc(q.name)+'</button>'}).join('')+'</div>':'')
@@ -1915,8 +1942,8 @@ function undoToast(msg,fn){var el=$('#toast');el.innerHTML='<span>'+esc(msg)+'</
 function sameDay(ts){return !!ts&&new Date(ts).toDateString()===new Date().toDateString()}
 function doWear(look,items,created){
   var now=Date.now(),prev=items.filter(function(i){return !i.wish}).map(function(i){return [i,i.worn||0,i.lastWorn||null]}),lp=[look.worn||0,look.lastWorn||null];
-  prev.forEach(function(p){p[0].worn=p[1]+1;p[0].lastWorn=now;saveItem(p[0])});look.worn=lp[0]+1;look.lastWorn=now;saveMeta();render();
-  undoToast(created?t('worn_saved'):t('worn_ok'),function(){prev.forEach(function(p){p[0].worn=p[1];p[0].lastWorn=p[2];saveItem(p[0])});if(created)S.meta.looks=S.meta.looks.filter(function(l){return l!==look});else{look.worn=lp[0];look.lastWorn=lp[1]}saveMeta();render()})}
+  prev.forEach(function(p){p[0].worn=p[1]+1;p[0].lastWorn=now;p[0].wl=(Array.isArray(p[0].wl)?p[0].wl:[]).concat(now).slice(-200);saveItem(p[0])});look.worn=lp[0]+1;look.lastWorn=now;saveMeta();render();
+  undoToast(created?t('worn_saved'):t('worn_ok'),function(){prev.forEach(function(p){p[0].worn=p[1];p[0].lastWorn=p[2];if(Array.isArray(p[0].wl))p[0].wl=p[0].wl.filter(function(x){return x!==now});saveItem(p[0])});if(created)S.meta.looks=S.meta.looks.filter(function(l){return l!==look});else{look.worn=lp[0];look.lastWorn=lp[1]}saveMeta();render()})}
 function toast(msg,ms){UNDO=null;var el=$('#toast');if(!msg){el.hidden=true;return}el.textContent=msg;el.hidden=false;clearTimeout(tt);tt=setTimeout(function(){el.hidden=true},ms===0?40000:(ms||2000))}
 /* ---------- backup format (versioned, forward/backward tolerant) ---------- */
 var SCHEMA=3;
@@ -2155,11 +2182,11 @@ document.addEventListener('click',function(e){
       var np={id:'p'+uid(),name:nm};S.meta.profiles.push(np);saveMeta();render();break;
     case 'resetworn':
       if(U.confirm!=='rw'){U.confirm='rw';render();break}
-      S.items.forEach(function(i){if(i.profile===P().id&&(i.worn||i.lastWorn)){i.worn=0;i.lastWorn=null;saveItem(i)}});
+      S.items.forEach(function(i){if(i.profile===P().id&&(i.worn||i.lastWorn||i.wl)){i.worn=0;i.lastWorn=null;delete i.wl;saveItem(i)}});
       (S.meta.looks||[]).forEach(function(l){if(l.profile===P().id){l.worn=0;l.lastWorn=null}});
       U.confirm='';saveMeta();render();toast(t('rw_done'),1800);break;
     case 'resetlook':var rl=lookById(id);if(rl){rl.worn=0;rl.lastWorn=null;saveMeta();render();toast(t('rw_done'),1500)}break;
-    case 'resetitem':var ri=S.items.filter(function(x){return x.id===D.id})[0];if(ri){ri.worn=0;ri.lastWorn=null;saveItem(ri);renderSheet();render();toast(t('rw_done'),1500)}break;
+    case 'resetitem':var ri=S.items.filter(function(x){return x.id===D.id})[0];if(ri){ri.worn=0;ri.lastWorn=null;delete ri.wl;saveItem(ri);renderSheet();render();toast(t('rw_done'),1500)}break;
     case 'delprofile':
       if(U.confirm!=='p'+id){U.confirm='p'+id;render();break}
       S.items.filter(function(i){return i.profile===id}).forEach(function(i){delItem(i.id)});
@@ -2176,6 +2203,7 @@ document.addEventListener('click',function(e){
       if(U.focc===v)U.focc='all';if(U.genOcc===v)U.genOcc='any';saveMeta();render();break;
     case 'lang':S.meta.lang=v;saveMeta();render();if(U.sheet)renderSheet();break;
     case 'export':exportData();break;
+    case 'sview':U.sview=v;render();window.scrollTo(0,0);break;
     case 'cview':U.cview=v;U.tripId=null;render();window.scrollTo(0,0);break;
     case 'addwish':openWish(null);break;
     case 'addfrag':openFrag(null);break;
@@ -2328,7 +2356,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-29 18:20';window.APP_VER=VER;
+(function(){var VER='2026-11-29 18:40';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
