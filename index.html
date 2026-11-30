@@ -701,7 +701,11 @@ function pairScore(a,b){var A=COLORS[a],B=COLORS[b];if(!A||!B)return 0;
   if(A.n||B.n)return 2;
   var d=Math.abs(A.a-B.a);d=Math.min(d,360-d);if(d<35)return 1.5;if(d>150)return 1.5;return -1.5}
 function daysSince(i){return i.lastWorn?(Date.now()-i.lastWorn)/864e5:30}
-function seasonOK(i){var g=U.genSeason;if(g==='any')return true;var s=ns(i.season);if(s.length)return s.indexOf(g)>-1||(g==='summer'&&i.type==='top'&&s.indexOf('spring')>-1&&!isOver(i));
+/* Create allows several occasions / seasons at once (e.g. Trabajo + Formal, Otoño + Invierno). U.genOcc / U.genSeason stay the first pick for older code; the lists apply only while they agree. */
+function occSel(){var a=Array.isArray(U.occSel)?U.occSel:null;if(a&&a.length&&a[0]===U.genOcc)return a.slice();return U.genOcc&&U.genOcc!=='any'?[U.genOcc]:[]}
+function seaSel(){var a=Array.isArray(U.seaSel)?U.seaSel:null;if(a&&a.length&&a[0]===U.genSeason)return a.slice();return U.genSeason&&U.genSeason!=='any'?[U.genSeason]:[]}
+function seasonOK(i){var gs=seaSel();if(!gs.length)return true;if(gs.length>1)return gs.some(function(g){return seasonOK1(i,g)});return seasonOK1(i,gs[0])}
+function seasonOK1(i,g){var s=ns(i.season);if(s.length)return s.indexOf(g)>-1||(g==='summer'&&i.type==='top'&&s.indexOf('spring')>-1&&!isOver(i));
   var q=nrm(i.name||'');if(/camiseta|t-shirt|\btee\b|body|\btop\b|polo|camisa|shirt/.test(q))return true;
   var a=autoClass(i.name);if(a&&a.season.length){if(a.season.indexOf(g)>-1)return true;if(g==='spring'&&a.season.indexOf('autumn')>-1)return true;return false}return true}
 var EV=[
@@ -781,7 +785,7 @@ function seasonClash(items){var cold=false,warm=false;
 function isComfy(i){if(i.comfy===true)return true;if(i.comfy===false)return false;
   return /sudadera|hoodie|jogger|chandal|sweatpant|legging|cardigan|punto|\bknit|jersey|sweater|camiseta|t-shirt|\btee\b|pana|corduroy|polar|fleece|oversize|zapatilla|sneaker|bermuda|short|\bpolo\b|lino|linen|elastic|stretch/.test(nrm(i.name||''))}
 function suitAllowed(){var ev=curEv();return !!ev&&(ev.id==='suit'||ev.id==='wedding')}
-function pool(type){return mine().concat(U.useWish?wishItems():[]).filter(function(i){return i.type===type&&!i.laundry&&(type!=='dress'||!isSuit(i)||suitAllowed())&&(type!=='top'||!isDShirt(i)||suitAllowed())&&((U.genOcc==='sport'&&!U.genEvt&&isSport(i))||seasonOK(i))&&genderOK(i)&&(U.genEvt?evOK(i):U.genOcc==='sport'?isSport(i):(i.wish||U.genOcc==='any'||i.occ.indexOf(U.genOcc)>-1))})}
+function pool(type){return mine().concat(U.useWish?wishItems():[]).filter(function(i){return i.type===type&&!i.laundry&&(type!=='dress'||!isSuit(i)||suitAllowed())&&(type!=='top'||!isDShirt(i)||suitAllowed())&&((U.genOcc==='sport'&&!U.genEvt&&isSport(i))||seasonOK(i))&&genderOK(i)&&(U.genEvt?evOK(i):U.genOcc==='sport'?isSport(i):(function(){var os=occSel();return i.wish||!os.length||os.some(function(o){return i.occ.indexOf(o)>-1})})())})}
 function isDShirt(i){return i.type==='top'&&!isOver(i)&&/camisa de vestir|dress shirt/.test(nrm(i.name||''))}
 function isOxf(i){var q=nrm(i.name||'');return i.type==='shoes'&&/oxford/.test(q)&&!/derby/.test(q)}
 function suitOK(i,ev){return i.type==='dress'?isSuit(i):i.type==='top'?isDShirt(i):i.type==='shoes'?isOxf(i):i.type==='acc'?(isTie(i)&&tieMode(ev)==='yes'):false}
@@ -812,9 +816,9 @@ function styleCheck(items){var r={block:false,adj:0,notes:[]},sw=items.filter(is
     if(items.some(isBlazer)){r.adj-=1.5}}
   if(items.some(isSport)&&items.some(function(i){return !isSport(i)&&i.type!=='acc'&&i.type!=='outer'})&&items.some(function(i){return isDressShoe(i)||isDShirt(i)||isBlazer(i)}))r.block=true;
   return r}
-function genCtx(){var ev=curEv(),sea=U.genSeason==='any'?curSeason():U.genSeason,temp=sea===curSeason()?climTemp():{summer:26,spring:17,autumn:16,winter:7}[sea];
-  var dressy=U.genOcc==='formal'||U.genOcc==='evening'||!!(ev&&ev.t>=2.8),night=dressy||!!(ev&&ev.occs.indexOf('evening')>-1);
-  return {ev:ev,sea:sea,temp:temp,hot:temp>=22,cold:temp<=11,dressy:dressy,night:night,sport:U.genOcc==='sport'&&!ev}}
+function genCtx(){var ev=curEv(),ss=seaSel(),sea=ss.length?ss[0]:curSeason(),TT={summer:26,spring:17,autumn:16,winter:7},temp=(ss.length?ss:[curSeason()]).reduce(function(a,g){return a+(g===curSeason()?climTemp():TT[g])},0)/Math.max(1,ss.length||1),os=occSel();
+  var dressy=os.indexOf('formal')>-1||os.indexOf('evening')>-1||!!(ev&&ev.t>=2.8),night=dressy||!!(ev&&ev.occs.indexOf('evening')>-1);
+  return {ev:ev,sea:sea,temp:temp,formal:os.indexOf('formal')>-1||!!(ev&&ev.blz),occs:os,hot:temp>=22,cold:temp<=11,dressy:dressy,night:night,sport:U.genOcc==='sport'&&!ev}}
 function weatherScore(items,c){var s=0;
   if(c.hot){
     items.forEach(function(i){var q=nrm(i.name||'');
@@ -843,6 +847,7 @@ function scoreOutfit(items){
     if(ev.blz&&(hasS||hasB))s+=2;if(tm==='yes'&&hasS)s+=hasT?3:-4;if(tm==='no'&&hasT)s-=6;if(tm==='opt'&&hasT&&hasS)s+=.5;
     if(ev.fest)items.forEach(function(i){if(cols(i).some(function(c){return c==='burgundy'||c==='green'||c==='navy'||c==='red'}))s+=.4});
     if(ev.light)items.forEach(function(i){if(cols(i).some(function(c){return c==='white'||c==='beige'||c==='blue'||c==='yellow'||c==='pink'}))s+=.4})}
+  if(c.occs&&c.occs.length>1&&!c.ev)items.forEach(function(i){var k=c.occs.filter(function(o){return (i.occ||[]).indexOf(o)>-1}).length;s+=.7*(k-1)});
   s+=styleCheck(items).adj*2;
   s+=bodyAdj(items)*2.2+palAdj(items)*2;
   if(U.comfy)items.forEach(function(i){if(i.type!=='acc')s+=isComfy(i)?1.5:-1.5});
@@ -865,7 +870,9 @@ function gen0(c){
   if(allowPair&&allowDress&&Math.random()<.25)allowPair=false;
   var evx=c.ev,blz=ou.filter(isBlazer),useOuter=anc.outer?true:(evx&&evx.blz&&ou.length)?true:(ou.length>0&&!c.hot&&(c.cold||c.temp<=16||Math.random()<.4));
   var pinA=[anc.acc,anc.acc2].filter(Boolean),tmx=tieMode(evx),useAcc=anc.acc?true:(ac.length>0&&(Math.random()<.3||(evx&&ac.some(isTie)&&tmx!=='no')));
-  var shoesList=sh.length?sh:[null],outerList=useOuter?ou:[null],accList=[[]];
+  if(!anc.outer&&blz.length&&c.formal){useOuter=true}
+  var ouF=anc.outer?ou:c.formal&&blz.length?blz:ou.filter(function(x){return !isBlazer(x)});
+  var shoesList=sh.length?sh:[null],outerList=useOuter&&ouF.length?ouF:[null],accList=[[]];
   var apool=pool('acc');
   if(pinA.length){if(pinA.length===2)accList=[pinA];else{accList=[pinA.slice()];apool.filter(function(x){return x.id!==pinA[0].id&&accKind(x)!==accKind(pinA[0])}).sort(function(){return Math.random()-.5}).slice(0,6).forEach(function(x){accList.push([pinA[0],x])})}}
   else if(useAcc){accList=ac.map(function(x){return [x]});if(ac.length>=2){var prs=[];ac.forEach(function(a){ac.forEach(function(b){if(a.id<b.id&&accKind(a)!==accKind(b))prs.push([a,b])})});prs.sort(function(){return Math.random()-.5}).slice(0,8).forEach(function(x){accList.push(x)})}}
@@ -989,10 +996,10 @@ function olLookHTML(key,l,k,mm){var its=l.ids.map(function(id){return mm[id]}).f
   var fev=key.indexOf('ev:')===0?evById(key.slice(3)):null;h+=fragLine(fev&&fev.season?fev.season:ctxSeason(),fev?[fev.id].concat(fev.occs):[key],its);
   return h+'<div class="olt"><b>'+esc(lookTitle(its))+'</b><span class="olb"><button class="btn sm" data-act="olprobar" data-id="'+esc(key)+'" data-v="'+k+'">'+t('ol_try')+'</button><button class="btn sm" data-act="olsave" data-id="'+esc(key)+'" data-v="'+k+'">'+t('ol_save')+'</button></span></div></div>'}
 function occLooks(o,skip){
-  var isE=o.indexOf('ev:')===0,sv={g:U.genOcc,b:U.build,p:U.pins,o:U.outfits,m:U.msg,w:U.useWish,e:U.genEvt,s:U.genSeason,ti:U.tie},res=[];
-  U.genOcc=isE?'any':o;U.genEvt=isE?o.slice(3):'';if(U.genSeason==='any')U.genSeason=curSeason();U.tie=(o==='ev:suit'&&U.suitTie)?'yes':'auto';if(isE&&evById(o.slice(3)).season&&U.genSeason==='any')U.genSeason=evById(o.slice(3)).season;U.build={};U.pins={};U.useWish=false;
+  var isE=o.indexOf('ev:')===0,sv={os:U.occSel,ss:U.seaSel,g:U.genOcc,b:U.build,p:U.pins,o:U.outfits,m:U.msg,w:U.useWish,e:U.genEvt,s:U.genSeason,ti:U.tie},res=[];
+  U.occSel=null;U.seaSel=null;U.genOcc=isE?'any':o;U.genEvt=isE?o.slice(3):'';if(U.genSeason==='any')U.genSeason=curSeason();U.tie=(o==='ev:suit'&&U.suitTie)?'yes':'auto';if(isE&&evById(o.slice(3)).season&&U.genSeason==='any')U.genSeason=evById(o.slice(3)).season;U.build={};U.pins={};U.useWish=false;
   try{gen();var al=U.outAll||U.outfits,sk=skip||{},fl=al.filter(function(x){return !sk[x.key]});res=groupLooks(fl.length?fl:al,1)}catch(e){}
-  U.genOcc=sv.g;U.build=sv.b;U.pins=sv.p;U.outfits=sv.o;U.msg=sv.m;U.useWish=sv.w;U.genEvt=sv.e;U.genSeason=sv.s;U.tie=sv.ti;return res}
+  U.occSel=sv.os;U.seaSel=sv.ss;U.genOcc=sv.g;U.build=sv.b;U.pins=sv.p;U.outfits=sv.o;U.msg=sv.m;U.useWish=sv.w;U.genEvt=sv.e;U.genSeason=sv.s;U.tie=sv.ti;return res}
 function occLooksAll(m){var key=[m.length,U.genSeason,U.tie,U.suitTie?1:0,(S.meta.looks||[]).length,P().id,P().gender,[P().height,P().weight,P().hair,P().eyes,P().skin,P().tone].join(),occList().join()].join('|');
   if(!U.olc||U.olc.key!==key){var d={};occList().forEach(function(o){d[o]=occLooks(o)});EV.forEach(function(e){d['ev:'+e.id]=occLooks('ev:'+e.id)});U.olc={key:key,data:d}}return U.olc.data}
 function evHas(k,m){return m.some(function(i){return k==='bs'?(isSuit(i)||isBlazer(i)):k==='suit'?isSuit(i):k==='tie'?isTie(i):k==='dshirt'?(i.type==='top'&&!isOver(i)&&fm(i)>=3.5):k==='dshoes'?(i.type==='shoes'&&fm(i)>=3.5):k==='oxf'?isOxf(i):false})}
@@ -1140,7 +1147,7 @@ function myTrips(){var id=P().id;return (S.meta.trips||[]).filter(function(x){re
 function myTpls(){var id=P().id;return (S.meta.tripTpls||[]).filter(function(x){return x.profile===id})}
 function tripById(id){return (S.meta.trips||[]).filter(function(x){return x.id===id})[0]}
 function packSuggest(days,season,plans){
-  var sv=U.genSeason,pick={},order=[],mm=byId();U.genSeason=season||curSeason();
+  var sv=U.genSeason,svS=U.seaSel,pick={},order=[],mm=byId();U.seaSel=null;U.genSeason=season||curSeason();
   var add=function(i){if(i&&!pick[i.id]&&!i.wish&&i.profile===P().id){pick[i.id]=i;order.push(i)}};
   try{
     plans.forEach(function(p){occLooks(p).slice(0,days>3?2:1).forEach(function(l){l.ids.forEach(function(id){add(mm[id])})})});
@@ -1152,7 +1159,7 @@ function packSuggest(days,season,plans){
       var cand=m.filter(function(i){return i.type===k&&!pick[i.id]}).map(function(i){var c=0;order.forEach(function(o){if(compat(i,o))c++});return {i:i,s:c+(i.occ.some(function(o){return occs.indexOf(o)>-1})?3:0)+styleHit(i)}}).sort(function(a,b){return b.s-a.s});
       for(var j=0;j<cand.length&&need>0;j++){var it=cand[j].i;if(k==='acc'){if(kinds[accKind(it)])continue;kinds[accKind(it)]=1}add(it);need--}});
   }catch(e){}
-  U.genSeason=sv;return order.map(function(i){return i.id})}
+  U.genSeason=sv;U.seaSel=svS;return order.map(function(i){return i.id})}
 function tripLooksN(its){var tp=its.filter(function(i){return i.type==='top'}),bt=its.filter(function(i){return i.type==='bottom'}),n=its.filter(function(i){return i.type==='dress'}).length;
   tp.forEach(function(a){bt.forEach(function(b){if(itemPair(a,b)+pairPattern(a,b)>=1)n++})});return n}
 function viewTrips(){
@@ -1334,7 +1341,7 @@ function fragScoreV1(f,season,toks){var fams=fragFams(f),sc=0;
   return sc}
 function fragFor(season,toks,n,items){return myFrags().map(function(f){var r=fragScore(f,season,toks||[],items);return {f:f,s:r.s+Math.random()*.05,why:r.why}}).sort(function(a,b){return b.s-a.s}).slice(0,n||2)}
 function famText(f){var p=fragProf(f),s=p.fams.map(function(k){return t('fam_'+k)});if(p.int>=.8)s.push(tl('intensa','intense'));else if(p.int<=-.6)s.push(tl('ligera','light'));return s.join(', ')}
-function ctxToks(){var e=curEv();return e?[e.id].concat(e.occs):(U.genOcc!=='any'?[U.genOcc]:[])}
+function ctxToks(){var e=curEv();return e?[e.id].concat(e.occs):occSel()}
 function ctxSeason(){return U.genSeason==='any'?curSeason():U.genSeason}
 function fragSugHTML(){var fr=myFrags();if(!fr.length)return '<p class="note" style="font-size:12px">'+t('fg_none')+'</p>';
   var bi=buildItems(),r=fragFor(ctxSeason(),ctxToks(),2,bi.length?bi:null);
@@ -1611,7 +1618,7 @@ function assignSlots(items,anc){
   }
   return b;
 }
-function curOccs(){var e=curEv();return e?e.occs.slice():(U.genOcc!=='any'?[U.genOcc]:[])}
+function curOccs(){var e=curEv();return e?e.occs.slice():occSel()}
 function suggest(){
   gen();if(!U.outfits.length){U.why='';return}
   /* Variety: every piece shown in the last suggestions loses points (more for recent ones), so the same sweatshirt can't win every time. History survives closing the app. */
@@ -1800,8 +1807,8 @@ function viewCreate(m){fixTopOrder();
   h+='<div class="label" style="margin-top:0">'+t('ev_title')+'</div><div class="chips">'+chip('genevt','',t('ev_none'),!U.genEvt)+EV.map(function(e){return chip('genevt',e.id,t('ev_'+e.id),U.genEvt===e.id)}).join('')+'</div>';
   var cev=curEv();if(cev){h+='<p class="evd">'+t('evd_'+cev.id)+'</p>';if(cev.tie!=='none')h+='<div class="label">'+t('tie_title')+'</div><div class="chips">'+chip('gentie','auto',t('tie_auto'),U.tie==='auto')+chip('gentie','yes',t('tie_yes'),U.tie==='yes')+chip('gentie','no',t('tie_no'),U.tie==='no')+'</div>'}
   else h+='<p class="evd">'+t('ev_help')+'</p>';
-  h+='<div class="label"'+(cev?'':' style="margin-top:14px"')+'>'+t('occasions')+'</div><p class="note" style="margin:0 0 6px;font-size:12px">'+t('occ_help_gen')+'</p><div class="chips">'+chip('genocc','any',t('occ_any'),U.genOcc==='any'&&!U.genEvt)+occList().map(function(o){return chip('genocc',o,occLabel(o),U.genOcc===o&&!U.genEvt)}).join('')+'</div>';
-  h+='<div class="label">'+t('season')+'</div><div class="chips" style="padding-bottom:12px;flex-wrap:wrap;overflow:visible">'+chip('genseason','any',t('season_all'),U.genSeason==='any')+SEASONS.map(function(k){return chip('genseason',k,t('season_'+k),U.genSeason===k)}).join('')+chip('gencomfy','1',t('comfy_mode'),U.comfy)+chip('fresh','1',t('fresh'),U.fresh)+chip('uselayer','1',t('layer'),U.layer)+chip('usewish','1',t('use_wish'),U.useWish,wishItems().length)+'</div>';
+  h+='<div class="label"'+(cev?'':' style="margin-top:14px"')+'>'+t('occasions')+'</div><p class="note" style="margin:0 0 6px;font-size:12px">'+t('occ_help_gen')+'</p><div class="chips">'+chip('genocc','any',t('occ_any'),!occSel().length&&!U.genEvt)+occList().map(function(o){return chip('genocc',o,occLabel(o),occSel().indexOf(o)>-1&&!U.genEvt)}).join('')+'</div>'+(occSel().indexOf('formal')>-1&&!U.genEvt&&!mine().some(isBlazer)?'<p class="note" style="margin:4px 0 0;font-size:12px">'+tl('No tienes americana: cuando la añadas, la pondré en los looks formales.','No blazer yet: once you add one, formal looks will include it.')+'</p>':'');
+  h+='<div class="label">'+t('season')+'</div><div class="chips" style="padding-bottom:12px;flex-wrap:wrap;overflow:visible">'+chip('genseason','any',t('season_all'),!seaSel().length)+SEASONS.map(function(k){return chip('genseason',k,t('season_'+k),seaSel().indexOf(k)>-1)}).join('')+chip('gencomfy','1',t('comfy_mode'),U.comfy)+chip('fresh','1',t('fresh'),U.fresh)+chip('uselayer','1',t('layer'),U.layer)+chip('usewish','1',t('use_wish'),U.useWish,wishItems().length)+'</div>';
   h+='<div class="slots">'+SLOTS.map(function(k){
     var it=U.build[k]&&mm[U.build[k]];if(it&&it.profile!==P().id)it=null;
     var pin=it&&U.pins[k];
@@ -2175,7 +2182,7 @@ document.addEventListener('click',function(e){
     case 'olref1':if(!U.olc)break;U.olSeen=U.olSeen||{};var osk=U.olSeen[id]=U.olSeen[id]||{},ocur=U.olc.data[id]||[];ocur.forEach(function(l){(l.variants||[{ids:l.ids}]).forEach(function(vv){osk[lookKey(vv.ids)]=1})});
       var onl=occLooks(id,osk),okey=function(a){return a.map(function(l){return lookKey(l.ids)}).join('/')};if(!onl.length||okey(onl)===okey(ocur)){U.olSeen[id]={};onl=occLooks(id,{})}U.olc.data[id]=onl;render();toast(tl('Nuevas ideas para ','New ideas for ')+(id.indexOf('ev:')===0?t('ev_'+id.slice(3)):occLabel(id)),1400);break;
     case 'olprobar':var od=U.olc&&U.olc.data[id],ol0=od&&od[+v];if(!ol0)break;var omm=byId(),oit=ol0.ids.map(function(x){return omm[x]}).filter(Boolean);
-      U.build=assignSlots(oit,{});U.pins={};if(id.indexOf('ev:')===0){U.genEvt=id.slice(3);U.genOcc='any';var ee=evById(U.genEvt);if(ee&&ee.season&&U.genSeason==='any')U.genSeason=ee.season}else{U.genOcc=id;U.genEvt=''};U.editLook=null;U.why=explain(oit);U.tab='create';render();window.scrollTo(0,0);break;
+      U.build=assignSlots(oit,{});U.pins={};U.occSel=null;if(id.indexOf('ev:')===0){U.genEvt=id.slice(3);U.genOcc='any';var ee=evById(U.genEvt);if(ee&&ee.season&&U.genSeason==='any')U.genSeason=ee.season}else{U.genOcc=id;U.genEvt=''};U.editLook=null;U.why=explain(oit);U.tab='create';render();window.scrollTo(0,0);break;
     case 'olsave':var od2=U.olc&&U.olc.data[id],ol1=od2&&od2[+v];if(!ol1)break;var omm2=byId(),oit2=ol1.ids.map(function(x){return omm2[x]}).filter(Boolean);
       if(findFav(oit2)){toast(t('look_saved'),1500);break}
       S.meta.looks=S.meta.looks||[];S.meta.looks.push({id:uid(),profile:P().id,items:oit2.map(function(x){return x.id}),name:lookTitle(oit2),occ:(id.indexOf('ev:')===0?evById(id.slice(3)).occs[0]:id),occs:(id.indexOf('ev:')===0?evById(id.slice(3)).occs.slice():[id]),rating:0,created:Date.now(),worn:0});saveMeta();toast(t('look_saved'),1500);break;
@@ -2209,10 +2216,10 @@ document.addEventListener('click',function(e){
     case 'del':
       if(U.confirm!=='del'){U.confirm='del';renderSheet();break}
       var dIt=S.items.filter(function(i){return i.id===D.id})[0];S.items=S.items.filter(function(i){return i.id!==D.id});delItem(D.id);closeSheet();render();if(dIt)undoToast(t('removed'),function(){S.items.push(dIt);saveItem(dIt);render()});break;
-    case 'genocc':U.genOcc=v;U.genEvt='';render();break;
-    case 'genevt':U.genEvt=v;U.genOcc='any';if(v){var e1=evById(v);if(e1&&e1.season)U.genSeason=e1.season;else if(v==='tardeo'&&(U.genSeason==='winter'||U.genSeason==='autumn'))U.genSeason='spring';U.pins={};U.build={};suggest()}render();break;
+    case 'genocc':U.genEvt='';if(v==='any'){U.occSel=[];U.genOcc='any'}else{var oS=occSel();if(v==='sport'||oS.indexOf('sport')>-1&&v!=='sport')oS=oS.indexOf(v)>-1?[]:[v];else if(oS.indexOf(v)>-1)oS=oS.filter(function(x){return x!==v});else oS.push(v);U.occSel=oS;U.genOcc=oS[0]||'any'}render();break;
+    case 'genevt':U.genEvt=v;U.genOcc='any';U.occSel=null;if(v){var e1=evById(v);if(e1&&e1.season)U.genSeason=e1.season;else if(v==='tardeo'&&(U.genSeason==='winter'||U.genSeason==='autumn'))U.genSeason='spring';U.pins={};U.build={};suggest()}render();break;
     case 'gentie':U.tie=v;if(U.genEvt){U.build={};U.pins={};suggest()}render();break;
-    case 'genseason':U.genSeason=v;render();break;
+    case 'genseason':if(v==='any'){U.seaSel=[];U.genSeason='any'}else{var sS=seaSel();if(sS.indexOf(v)>-1)sS=sS.filter(function(x){return x!==v});else sS.push(v);U.seaSel=sS;U.genSeason=sS[0]||'any'}render();break;
     case 'slot':U.sheet='pick';U.pickType=v;renderSheet();break;
     case 'slotclear':delete U.build[v];delete U.pins[v];U.why='';render();break;
     case 'pin':if(U.build[v]){U.pins[v]=!U.pins[v];render()}break;
@@ -2451,8 +2458,8 @@ document.addEventListener('paste',function(e){
   window.addEventListener('unhandledrejection',oops);
 })();
 (function(){var K='armario_ui';
-  try{var r=JSON.parse(sessionStorage.getItem(K)||'null');if(r&&typeof r==='object'){['tab','cview','ftype','fsub','fseason','focc','fstat','q','showF','ffilter','ffseason','comfy','fbrand','fsize','ffit','fsort','genOcc','genSeason','genEvt','tie'].forEach(function(k){if(r[k]!=null)U[k]=r[k]});if(U.tab==='more')U.tab='closet';if(U.cview==='insights')U.cview='have';U._scroll=r.scroll||0;render()}}catch(e){}
-  function save(){try{sessionStorage.setItem(K,JSON.stringify({tab:U.tab,cview:U.cview,ftype:U.ftype,fsub:U.fsub,fseason:U.fseason,focc:U.focc,fstat:U.fstat,q:U.q,showF:U.showF,ffilter:U.ffilter,ffseason:U.ffseason,comfy:U.comfy,fbrand:U.fbrand,fsize:U.fsize,ffit:U.ffit,fsort:U.fsort,genOcc:U.genOcc,genSeason:U.genSeason,genEvt:U.genEvt,tie:U.tie,scroll:window.scrollY}))}catch(e){}}
+  try{var r=JSON.parse(sessionStorage.getItem(K)||'null');if(r&&typeof r==='object'){['tab','cview','ftype','fsub','fseason','focc','fstat','q','showF','ffilter','ffseason','comfy','fbrand','fsize','ffit','fsort','genOcc','genSeason','occSel','seaSel','genEvt','tie'].forEach(function(k){if(r[k]!=null)U[k]=r[k]});if(U.tab==='more')U.tab='closet';if(U.cview==='insights')U.cview='have';U._scroll=r.scroll||0;render()}}catch(e){}
+  function save(){try{sessionStorage.setItem(K,JSON.stringify({tab:U.tab,cview:U.cview,ftype:U.ftype,fsub:U.fsub,fseason:U.fseason,focc:U.focc,fstat:U.fstat,q:U.q,showF:U.showF,ffilter:U.ffilter,ffseason:U.ffseason,comfy:U.comfy,fbrand:U.fbrand,fsize:U.fsize,ffit:U.ffit,fsort:U.fsort,genOcc:U.genOcc,genSeason:U.genSeason,occSel:U.occSel,seaSel:U.seaSel,genEvt:U.genEvt,tie:U.tie,scroll:window.scrollY}))}catch(e){}}
   document.addEventListener('visibilitychange',function(){if(document.hidden)save();else if(!document.getElementById('app').innerHTML.trim())render()});
   window.addEventListener('pagehide',save);
   window.addEventListener('pageshow',function(e){if(e.persisted||!document.getElementById('app').innerHTML.trim())render()});
@@ -2468,7 +2475,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-30 08:40';window.APP_VER=VER;
+(function(){var VER='2026-11-30 08:55';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
