@@ -267,7 +267,10 @@ h2.sec{font:700 18px/1.2 var(--display);margin:22px 0 4px}
 button,.chip,.btn,.cat,.ibtn,[data-act]{touch-action:manipulation}
 
 .olc{background:var(--card);border-radius:16px;padding:12px 12px 10px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.olc>b.oh{display:block;font:800 26px/1.1 var(--display);letter-spacing:-.01em;margin:0 0 10px;padding:2px 0 8px 12px;border-left:5px solid var(--accent);border-bottom:1px solid var(--line)}.olc .evd{font-size:13px}
+.olc>.oh{display:flex;align-items:center;justify-content:space-between;gap:10px;font:800 26px/1.1 var(--display);letter-spacing:-.01em;margin:0 0 10px;padding:2px 0 8px 12px;border-left:5px solid var(--accent);border-bottom:1px solid var(--line)}.olc .evd{font-size:13px}
+.olc>.oh>b{font:inherit;min-width:0}
+.olrb{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-fg);font:700 22px/1 var(--body);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.olrb:active{transform:rotate(-90deg);transition:transform .2s}
 .olk{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:12px}.oln{display:inline-block;font:700 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-fg);border-radius:999px;padding:6px 10px;margin:0 0 8px}
 .olp{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .ofit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
@@ -993,8 +996,8 @@ function occLooksAll(m){var key=[m.length,U.genSeason,U.tie,U.suitTie?1:0,(S.met
   if(!U.olc||U.olc.key!==key){var d={};occList().forEach(function(o){d[o]=occLooks(o)});EV.forEach(function(e){d['ev:'+e.id]=occLooks('ev:'+e.id)});U.olc={key:key,data:d}}return U.olc.data}
 function evHas(k,m){return m.some(function(i){return k==='bs'?(isSuit(i)||isBlazer(i)):k==='suit'?isSuit(i):k==='tie'?isTie(i):k==='dshirt'?(i.type==='top'&&!isOver(i)&&fm(i)>=3.5):k==='dshoes'?(i.type==='shoes'&&fm(i)>=3.5):k==='oxf'?isOxf(i):false})}
 function evSectionHTML(m,data,mm,all){var h='<h2 class="sec">'+t('ev_ol')+'</h2>',f=G()==='f';
-  EV.forEach(function(e){var key='ev:'+e.id,ls=data[key]||[];h+='<div class="olc"><b class="oh">'+t('ev_'+e.id)+'</b><p class="evd" style="margin:0 0 8px">'+t('evd_'+e.id)+'</p>'+(e.id==='suit'&&!f&&m.some(isTie)?'<label class="row" style="gap:8px;align-items:center;margin:0 0 8px;font-size:14px"><input type="checkbox" data-act="suittie"'+(U.suitTie?' checked':'')+'> '+t('tie_yes')+'</label>':'')+(function(){var fr=myFrags().length?fragFor(e.season||curSeason(),[e.id].concat(e.occs),1)[0]:null;return fr?'<p class="evd" style="margin:0 0 8px"><b>'+t('fg_tip')+':</b> '+esc(fr.f.name)+'</p>':''})();
-    ls.forEach(function(l,k){h+=olLookHTML(key,l,k,mm)});if(ls.length)h+='<button class="btn pri olr" data-act="olref1" data-id="'+esc(key)+'">↻ '+t('ol_more')+'</button>';
+  EV.forEach(function(e){var key='ev:'+e.id,ls=data[key]||[];h+='<div class="olc"><div class="oh"><b>'+t('ev_'+e.id)+'</b>'+(ls.length?'<button class="olrb" data-act="olref1" data-id="'+esc(key)+'" aria-label="'+esc(t('ol_more'))+'" title="'+esc(t('ol_more'))+'">↻</button>':'')+'</div><p class="evd" style="margin:0 0 8px">'+t('evd_'+e.id)+'</p>'+(e.id==='suit'&&!f&&m.some(isTie)?'<label class="row" style="gap:8px;align-items:center;margin:0 0 8px;font-size:14px"><input type="checkbox" data-act="suittie"'+(U.suitTie?' checked':'')+'> '+t('tie_yes')+'</label>':'')+(function(){var fr=myFrags().length?fragFor(e.season||curSeason(),[e.id].concat(e.occs),1)[0]:null;return fr?'<p class="evd" style="margin:0 0 8px"><b>'+t('fg_tip')+':</b> '+esc(fr.f.name)+'</p>':''})();
+    ls.forEach(function(l,k){h+=olLookHTML(key,l,k,mm)});
     if(!ls.length)h+='<p class="olm" style="margin-top:0">'+t('ol_none')+'</p>';
     var ms=e.need.filter(function(k){return !evHas(k,m)&&!(f&&(k==='suit'||k==='tie'))});
     if(ms.length){h+='<p class="olm">'+t('ev_need')+':</p>';ms.forEach(function(k){var gid=k==='bs'?(f?'bl':'gbs'):k==='oxf'?'gdshoes':'g'+k,c=all.filter(function(x){return x.id===gid})[0];if(!c)return;
@@ -1003,8 +1006,8 @@ function evSectionHTML(m,data,mm,all){var h='<h2 class="sec">'+t('ev_ol')+'</h2>
 function occSectionHTML(m){
   var data=occLooksAll(m),mm=byId(),all=gaps(m,true),h='<h2 class="sec" style="margin-top:4px">'+t('ol_title')+'</h2><p class="note" style="margin:0 0 4px">'+t('ol_help')+' '+t('ol_season')+' '+t('season_'+(U.genSeason==='any'?curSeason():U.genSeason)).toLowerCase()+(climCity()?' · '+esc(climCity())+tl(', unos ',', about ')+Math.round(climTemp())+' °C '+tl('de media estos días','on average these days'):'')+'.</p>';
   occList().forEach(function(o){
-    var ls=data[o]||[];h+='<div class="olc"><b class="oh">'+esc(occLabel(o))+'</b>'+(o==='sport'&&!ls.length?'<p class="olm" style="margin-top:0">'+(m.some(isSport)?tl('Te faltan prendas de deporte para montar un look completo.','Not enough sportswear for a full outfit.'):tl('No tienes prendas de deporte.','You have no sportswear.'))+' '+tl('Marca «De deporte» en las que uses para entrenar.','Tick «Sportswear» on the items you train in.')+'</p>':'');
-    ls.forEach(function(l,k){h+=olLookHTML(o,l,k,mm)});if(ls.length)h+='<button class="btn pri olr" data-act="olref1" data-id="'+esc(o)+'">↻ '+t('ol_more')+'</button>';
+    var ls=data[o]||[];h+='<div class="olc"><div class="oh"><b>'+esc(occLabel(o))+'</b>'+(ls.length?'<button class="olrb" data-act="olref1" data-id="'+esc(o)+'" aria-label="'+esc(t('ol_more'))+'" title="'+esc(t('ol_more'))+'">↻</button>':'')+'</div>'+(o==='sport'&&!ls.length?'<p class="olm" style="margin-top:0">'+(m.some(isSport)?tl('Te faltan prendas de deporte para montar un look completo.','Not enough sportswear for a full outfit.'):tl('No tienes prendas de deporte.','You have no sportswear.'))+' '+tl('Marca «De deporte» en las que uses para entrenar.','Tick «Sportswear» on the items you train in.')+'</p>':'');
+    ls.forEach(function(l,k){h+=olLookHTML(o,l,k,mm)});
     if(!ls.length&&o!=='sport')h+='<p class="olm" style="margin-top:0">'+t('ol_none')+'</p>';
     var ms=occMissing(o,m).miss;
     if(ms.length&&KIT[o]){h+='<p class="olm">'+t('ol_miss')+':</p>';
@@ -2461,7 +2464,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-30 07:10';window.APP_VER=VER;
+(function(){var VER='2026-11-30 07:15';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
