@@ -871,6 +871,7 @@ function gen0(c){
   var evx=c.ev,blz=ou.filter(isBlazer),useOuter=anc.outer?true:(evx&&evx.blz&&ou.length)?true:(ou.length>0&&!c.hot&&(c.cold||c.temp<=16||Math.random()<.4));
   var pinA=[anc.acc,anc.acc2].filter(Boolean),tmx=tieMode(evx),useAcc=anc.acc?true:(ac.length>0&&(Math.random()<.3||(evx&&ac.some(isTie)&&tmx!=='no')));
   if(!anc.outer&&blz.length&&c.formal){useOuter=true}
+  if(!anc.outer&&U.coatPref===false)useOuter=false;else if(!anc.outer&&U.coatPref===true&&ou.length)useOuter=true;
   var ouF=anc.outer?ou:c.formal&&blz.length?blz:ou.filter(function(x){return !isBlazer(x)});
   var shoesList=sh.length?sh:[null],outerList=useOuter&&ouF.length?ouF:[null],accList=[[]];
   var apool=pool('acc');
@@ -999,7 +1000,7 @@ function lookAlts(key,l,role){var ck=role+'|'+l.ids.join(',');if(l._alt&&l._alt.
   l._alt={k:ck,list:list};return list}
 function olLookHTML(key,l,k,mm){var its=l.ids.map(function(id){return mm[id]}).filter(Boolean);if(its.length<2)return '';
   var h='<div class="olk">'+outfitGrid(its,true);
-  if(l.role===undefined){var v0=l.variants&&l.variants.length>1&&mm[l.variants[0].v];l.role=v0?roleOf(v0):''}
+  if(l.role===undefined&&S.meta.olRole&&S.meta.olRole[key]!==undefined)l.role=S.meta.olRole[key];if(l.role===undefined){var v0=l.variants&&l.variants.length>1&&mm[l.variants[0].v];l.role=v0?roleOf(v0):''}
   var hasOut=its.some(function(i){return i.type==='outer'}),roles=OL_ROLES.filter(function(r){return r!=='dress'||its.some(function(i){return i.type==='dress'})}).filter(function(r){return r!=='outer'||hasOut});
   h+='<div class="ola"><small>'+tl('Cambiar','Swap')+'</small><div class="row" style="gap:6px">'+roles.map(function(r){var lb=r.indexOf('top:')===0?catLabel(r):r==='dress'?(its.some(isSuit)?tl('Traje','Suit'):t('s_dress')):t('s_'+r);return chip('olrole',k+'|'+r,lb,l.role===r).replace('data-act="olrole"','data-act="olrole" data-id="'+esc(key)+'"')}).join('')+'</div>'
    +'<div class="row" style="gap:6px;margin-top:6px">'+chip('olcoat',k+'|1',tl('Con abrigo','With coat'),hasOut).replace('data-act="olcoat"','data-act="olcoat" data-id="'+esc(key)+'"')+chip('olcoat',k+'|0',tl('Sin abrigo','No coat'),!hasOut).replace('data-act="olcoat"','data-act="olcoat" data-id="'+esc(key)+'"')+'</div>';
@@ -1013,10 +1014,10 @@ function olLookHTML(key,l,k,mm){var its=l.ids.map(function(id){return mm[id]}).f
   return h+'<div class="olt"><b>'+esc(lookTitle(its))+'</b><span class="olb"><button class="btn sm" data-act="olprobar" data-id="'+esc(key)+'" data-v="'+k+'">'+t('ol_try')+'</button><button class="btn sm" data-act="olsave" data-id="'+esc(key)+'" data-v="'+k+'">'+t('ol_save')+'</button></span></div></div>'}
 function occLooks(o,skip){
   var isE=o.indexOf('ev:')===0,sv={os:U.occSel,ss:U.seaSel,g:U.genOcc,b:U.build,p:U.pins,o:U.outfits,m:U.msg,w:U.useWish,e:U.genEvt,s:U.genSeason,ti:U.tie},res=[];
-  U.occSel=null;U.seaSel=null;U.genOcc=isE?'any':o;U.genEvt=isE?o.slice(3):'';if(U.genSeason==='any')U.genSeason=curSeason();U.tie=(o==='ev:suit'&&U.suitTie)?'yes':'auto';if(isE&&evById(o.slice(3)).season&&U.genSeason==='any')U.genSeason=evById(o.slice(3)).season;U.build={};U.pins={};U.useWish=false;
+  U.coatPref=(S.meta.olCoat||{})[o];U.occSel=null;U.seaSel=null;U.genOcc=isE?'any':o;U.genEvt=isE?o.slice(3):'';if(U.genSeason==='any')U.genSeason=curSeason();U.tie=(o==='ev:suit'&&U.suitTie)?'yes':'auto';if(isE&&evById(o.slice(3)).season&&U.genSeason==='any')U.genSeason=evById(o.slice(3)).season;U.build={};U.pins={};U.useWish=false;
   try{gen();var al=U.outAll||U.outfits,sk=skip||{},fl=al.filter(function(x){return !sk[x.key]});res=groupLooks(fl.length?fl:al,1)}catch(e){}
-  U.occSel=sv.os;U.seaSel=sv.ss;U.genOcc=sv.g;U.build=sv.b;U.pins=sv.p;U.outfits=sv.o;U.msg=sv.m;U.useWish=sv.w;U.genEvt=sv.e;U.genSeason=sv.s;U.tie=sv.ti;return res}
-function occLooksAll(m){var key=[m.length,U.genSeason,U.tie,U.suitTie?1:0,(S.meta.looks||[]).length,P().id,P().gender,[P().height,P().weight,P().hair,P().eyes,P().skin,P().tone].join(),occList().join()].join('|');
+  U.coatPref=undefined;U.occSel=sv.os;U.seaSel=sv.ss;U.genOcc=sv.g;U.build=sv.b;U.pins=sv.p;U.outfits=sv.o;U.msg=sv.m;U.useWish=sv.w;U.genEvt=sv.e;U.genSeason=sv.s;U.tie=sv.ti;return res}
+function occLooksAll(m){var key=[JSON.stringify(S.meta.olCoat||{}),m.length,U.genSeason,U.tie,U.suitTie?1:0,(S.meta.looks||[]).length,P().id,P().gender,[P().height,P().weight,P().hair,P().eyes,P().skin,P().tone].join(),occList().join()].join('|');
   if(!U.olc||U.olc.key!==key){var d={};occList().forEach(function(o){d[o]=occLooks(o)});EV.forEach(function(e){d['ev:'+e.id]=occLooks('ev:'+e.id)});U.olc={key:key,data:d}}return U.olc.data}
 function evHas(k,m){return m.some(function(i){return k==='bs'?(isSuit(i)||isBlazer(i)):k==='suit'?isSuit(i):k==='tie'?isTie(i):k==='dshirt'?(i.type==='top'&&!isOver(i)&&fm(i)>=3.5):k==='dshoes'?(i.type==='shoes'&&fm(i)>=3.5):k==='oxf'?isOxf(i):false})}
 function evSectionHTML(m,data,mm,all){var h='<h2 class="sec">'+t('ev_ol')+'</h2>',f=G()==='f';
@@ -2192,9 +2193,9 @@ document.addEventListener('click',function(e){
     case 'fseason':U.fseason=(U.fseason===v?'all':v);render();break;
     case 'olpeek':D={peek:true,id:id};U.sheet='peek';renderSheet();break;
     case 'pkedit':closeSheet();openEdit(id);break;
-    case 'olrole':var rp=v.split('|'),rl=U.olc&&U.olc.data[id]&&U.olc.data[id][+rp[0]];if(rl){rl.role=rl.role===rp[1]?'':rp[1];render()}break;
+    case 'olrole':var rp=v.split('|'),rl=U.olc&&U.olc.data[id]&&U.olc.data[id][+rp[0]];if(rl){rl.role=rl.role===rp[1]?'':rp[1];S.meta.olRole=S.meta.olRole||{};S.meta.olRole[id]=rl.role;saveMeta();render()}break;
     case 'olpick':var pp=v.split('|'),pl=U.olc&&U.olc.data[id]&&U.olc.data[id][+pp[0]],pmm=byId(),pit=pmm[pp[1]];if(pl&&pit){var prl=roleOf(pit),pr=pl.ids.filter(function(x){return pmm[x]&&roleOf(pmm[x])===prl});if(pr.length)pl.ids[pl.ids.indexOf(pr[0])]=pit.id;else pl.ids.push(pit.id);if(prl==='dress'&&isSuit(pit))pl.ids=pl.ids.filter(function(x){return !pmm[x]||(pmm[x].type!=='bottom'&&!(pmm[x].type==='top'&&!isDShirt(pmm[x])))});pl._alt=null;render()}break;
-    case 'olcoat':var cp=v.split('|'),cl=U.olc&&U.olc.data[id]&&U.olc.data[id][+cp[0]],cmm=byId();if(cl){if(cp[1]==='0'){cl.ids=cl.ids.filter(function(x){return !cmm[x]||cmm[x].type!=='outer'});if(cl.role==='outer')cl.role=''}else if(!cl.ids.some(function(x){return cmm[x]&&cmm[x].type==='outer'})){var bo=lookAlts(id,cl,'outer')[0];if(bo){cl.ids.push(bo.id);cl._alt=null}else toast(tl('No tienes abrigo para esta ocasión','No coat for this occasion'),2000)}render()}break;
+    case 'olcoat':var cp=v.split('|'),cl=U.olc&&U.olc.data[id]&&U.olc.data[id][+cp[0]],cmm=byId();S.meta.olCoat=S.meta.olCoat||{};S.meta.olCoat[id]=cp[1]==='1';saveMeta();if(cl){if(cp[1]==='0'){cl.ids=cl.ids.filter(function(x){return !cmm[x]||cmm[x].type!=='outer'});if(cl.role==='outer')cl.role=''}else if(!cl.ids.some(function(x){return cmm[x]&&cmm[x].type==='outer'})){var bo=lookAlts(id,cl,'outer')[0];if(bo){cl.ids.push(bo.id);cl._alt=null}else toast(tl('No tienes abrigo para esta ocasión','No coat for this occasion'),2000)}render()}break;
     case 'olalt':var oa=v.split('.'),olx=U.olc&&U.olc.data[id],oll=olx&&olx[+oa[0]];if(oll&&oll.variants[+oa[1]]){oll.sel=+oa[1];oll.ids=oll.variants[oll.sel].ids.slice();render()}break;
     case 'simprof':S.meta.simProf=!S.meta.simProf;saveMeta();render();break;
     case 'olref':U.olc=null;render();break;
@@ -2494,7 +2495,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-30 09:10';window.APP_VER=VER;
+(function(){var VER='2026-11-30 09:20';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
