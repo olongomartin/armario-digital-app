@@ -534,6 +534,10 @@ function G(){var a=P();return (a&&a.gender)||''}
 function genderOK(i){return G()!=='m'||!MALE_NO.test(nrm(i.name||''))}
 function typeLabel(k){if(k==='dress'){var g=G();if(g==='m')return t('type_suit');if(g==='f')return t('type_dress_f')}return t('type_'+k)}
 function slotLabel(k){return (k==='dress'&&G()==='m')?t('s_suit'):t('s_'+k)}
+/* Atrevimiento 0 (muy clásico) … 4 (arriesgado); 2 = equilibrado. */
+function boldOf(b){b=Math.round(+b);return b>=0&&b<=4?b:2}
+function boldLv(){var a=P();return boldOf(a&&a.bold)}
+function boldName(b){return [tl('Muy clásico','Very classic'),tl('Clásico','Classic'),tl('Equilibrado','Balanced'),tl('Atrevido','Daring'),tl('Arriesgado','Bold')][b]}
 function styleHit(i){var st=(P()&&P().styles)||[];if(!st.length)return 0;var q=nrm(i.name||''),c=0;
   st.forEach(function(k){if(k==='minimal'){if(cols(i).every(function(x){return COLORS[x]&&COLORS[x].n})&&!i.pattern)c++}
    else if((STYLE_KW[k]&&STYLE_KW[k].test(q))||(k==='sporty'&&(i.occ||[]).indexOf('sport')>-1)||(k==='elegant'&&(i.occ||[]).indexOf('formal')>-1))c++});
@@ -816,7 +820,21 @@ function styleCheck(items){var r={block:false,adj:0,notes:[]},sw=items.filter(is
         else if(fb.some(function(f){return f==='lino'||f==='popelin'})){r.adj-=1;r.notes.push(['n',en?'Linen or poplin is too fine under a sweatshirt; an oxford works better.':'Lino o popelín son demasiado finos bajo una sudadera; mejor oxford.'])}}}
     if(items.some(isBlazer)){r.adj-=1.5}}
   if(items.some(isSport)&&items.some(function(i){return !isSport(i)&&i.type!=='acc'&&i.type!=='outer'})&&items.some(function(i){return isDressShoe(i)||isDShirt(i)||isBlazer(i)}))r.block=true;
+  /* Pantalón de vestir: solo con prendas arregladas arriba y zapato de piel/ante. */
+  if(items.some(isDressPant)){var no=function(m){r.block=true;r.notes.push(['n',m])};
+    if(items.some(isSneaker))no(en?'Dress trousers with sneakers do not work: wear leather shoes, loafers or boots.':'Pantalón de vestir con zapatillas no: mejor zapatos, mocasines o botines.');
+    var cz=items.filter(function(i){return i.type==='top'&&!isOver(i)}).concat(items.filter(isSweat));
+    cz.forEach(function(i){var q=nrm(i.name||'');
+      if(isSweat(i))no(en?'A sweatshirt does not go with dress trousers.':'Sudadera con pantalón de vestir no pega.');
+      else if(/polo|rugby/.test(q)&&!/manga corta|short.sleeve/.test(q))no(en?'A long-sleeve polo is too casual for dress trousers: use a shirt or a knit.':'Polo de manga larga con pantalón de vestir no: mejor camisa o punto.');
+      else if(/polo/.test(q)){r.adj-=1.5;r.notes.push(['n',en?'A short-sleeve polo with dress trousers is a stretch.':'Polo de manga corta con pantalón de vestir es forzado.'])}
+      else if(/camiseta|t-shirt|\btee\b|tirantes|tank/.test(q))no(en?'A T-shirt does not go with dress trousers.':'Camiseta con pantalón de vestir no pega.')});
+    if(items.some(function(i){return isSport(i)&&i.type!=='acc'}))no(en?'Sportswear does not go with dress trousers.':'Ropa de deporte con pantalón de vestir no.')}
+  var bl=boldLv();if((bl===0&&r.adj<=-1)||(bl===1&&r.adj<=-1.5))r.block=true;else if(bl>=3&&r.adj<0)r.adj*=bl===4?.4:.7;
+  var seen={};r.notes=r.notes.filter(function(x){if(seen[x[1]])return false;return seen[x[1]]=1});
   return r}
+function isDressPant(i){return i.type==='bottom'&&!isSport(i)&&/pantalon(es)? de (vestir|traje|pinzas)|de pinzas|dress (trouser|pant)|suit (trouser|pant)|lana fria/.test(nrm(i.name||''))}
+function isSneaker(i){return i.type==='shoes'&&(isSport(i)||/zapatilla|sneaker|deportiv|trainer|running|tenis/.test(nrm(i.name||'')))&&!/bota|boot|botin/.test(nrm(i.name||''))}
 function genCtx(){var ev=curEv(),ss=seaSel(),sea=ss.length?ss[0]:curSeason(),TT={summer:26,spring:17,autumn:16,winter:7},temp=(ss.length?ss:[curSeason()]).reduce(function(a,g){return a+(g===curSeason()?climTemp():TT[g])},0)/Math.max(1,ss.length||1),os=occSel();
   var dressy=os.indexOf('formal')>-1||os.indexOf('evening')>-1||!!(ev&&ev.t>=2.8),night=dressy||!!(ev&&ev.occs.indexOf('evening')>-1);
   return {ev:ev,sea:sea,temp:temp,formal:os.indexOf('formal')>-1||!!(ev&&ev.blz),occs:os,hot:temp>=22,cold:temp<=11,dressy:dressy,night:night,sport:U.genOcc==='sport'&&!ev}}
@@ -841,7 +859,9 @@ function scoreOutfit(items){
     var sa=ns(A.season),sb=ns(B.season);if(sa.length&&sb.length&&!sa.some(function(k){return sb.indexOf(k)>-1}))v-=1.5;
     s+=v;n++}
   if(n)s=s/n*2;
-  var nh=nonNeutral(items).length;if(nh>2)s-=(nh-2)*2;
+  var bl=boldLv(),nh=nonNeutral(items).length,cap=[1,1,2,3,3][bl];if(nh>cap)s-=(nh-cap)*[3.5,2.5,2,1.5,1][bl];
+  /* Coherencia de formalidad: el clásico no mezcla niveles; el arriesgado tolera más contraste. */
+  var fz=items.filter(function(i){return i.type!=='acc'}).map(fm);if(fz.length>1){var sp=Math.max.apply(0,fz)-Math.min.apply(0,fz);s-=Math.max(0,sp-[.8,1.1,1.5,2,2.5][bl])*[3.5,2.8,2,1.5,1][bl]}
   s+=weatherScore(items,c);
   var ev=c.ev;if(ev){var fs=items.filter(function(i){return i.type!=='acc'}),av=0;fs.forEach(function(i){var f=fm(i);av+=f;if(f<ev.min||f>ev.max)s-=2.5});av=fs.length?av/fs.length:ev.t;s-=Math.abs(av-ev.t)*3;
     var hasS=items.some(isSuit),hasB=items.some(isBlazer),hasT=items.some(isTie),tm=tieMode(ev);
@@ -852,7 +872,7 @@ function scoreOutfit(items){
   s+=styleCheck(items).adj*2;
   s+=bodyAdj(items)*2.2+palAdj(items)*2;
   if(U.comfy)items.forEach(function(i){if(i.type!=='acc')s+=isComfy(i)?1.5:-1.5});
-  var fw=U.fresh?.2:.07;items.forEach(function(i){s+=Math.min(daysSince(i),30)*fw;if(U.useWish&&i.wish)s+=.9;if(i.condition==='new')s+=.2;else if(i.condition==='worn')s-=.4;else if(i.condition==='retire')s-=.9;s+=styleHit(i)*.8});
+  var fw=U.fresh?.2:.07;items.forEach(function(i){s+=Math.min(daysSince(i),30)*fw;if(U.useWish&&i.wish)s+=.9;if(i.condition==='new')s+=.2;else if(i.condition==='worn')s-=.4;else if(i.condition==='retire')s-=.9;s+=styleHit(i)*.8});if(bl>=3&&nh>=1&&nh<=3)s+=bl===4?.8:.4;else if(bl<=1&&nh===0)s+=.5;
   return s+Math.random()*.8;
 }
 function anchors(){var m=byId(),a={};SLOTS.forEach(function(k){if(U.pins[k]&&U.build[k]&&m[U.build[k]])a[k]=m[U.build[k]]});return a}
@@ -1942,8 +1962,8 @@ function tboxHTML(){
   var ro=U.tbox.mode==='copy';
   return '<div style="margin-top:10px"><textarea id="tbox" '+(ro?'readonly ':'')+'placeholder="'+esc(t('paste_ph'))+'" style="min-height:110px;font:12px/1.3 var(--mono)">'+esc(U.tbox.text)+'</textarea><div class="actions" style="border:0;padding:8px 0 0;margin:0">'+(ro?'':'<button class="btn pri" data-act="importtext">'+t('import')+'</button>')+'<button class="btn" data-act="tboxclose">'+t('cancel')+'</button></div></div>';
 }
-function pdraft(){var a=P();if(!U.pd||U.pd.id!==a.id)U.pd={id:a.id,name:a.name||'',photo:a.photo||'',gender:a.gender||'',hair:a.hair||'',eyes:a.eyes||'',skin:a.skin||'',tone:a.tone||'',year:a.year||'',height:a.height||'',weight:a.weight||'',styles:(a.styles||[]).slice()};return U.pd}
-function pdDirty(){var a=P(),d=pdraft();return (d.photo||'')!==(a.photo||'')||(d.gender||'')!==(a.gender||'')||String(d.year||'')!==String(a.year||'')||['hair','eyes','skin','tone'].some(function(k){return (d[k]||'')!==(a[k]||'')})||String(d.height||'')!==String(a.height||'')||String(d.weight||'')!==String(a.weight||'')||JSON.stringify(d.styles)!==JSON.stringify(a.styles||[])}
+function pdraft(){var a=P();if(!U.pd||U.pd.id!==a.id)U.pd={id:a.id,name:a.name||'',photo:a.photo||'',gender:a.gender||'',hair:a.hair||'',eyes:a.eyes||'',skin:a.skin||'',tone:a.tone||'',year:a.year||'',height:a.height||'',weight:a.weight||'',styles:(a.styles||[]).slice(),bold:boldOf(a.bold)};return U.pd}
+function pdDirty(){var a=P(),d=pdraft();return (d.photo||'')!==(a.photo||'')||(d.gender||'')!==(a.gender||'')||String(d.year||'')!==String(a.year||'')||['hair','eyes','skin','tone'].some(function(k){return (d[k]||'')!==(a[k]||'')})||String(d.height||'')!==String(a.height||'')||String(d.weight||'')!==String(a.weight||'')||JSON.stringify(d.styles)!==JSON.stringify(a.styles||[])||d.bold!==boldOf(a.bold)}
 function viewMore(){
   var ap=pdraft();
   var h='<h2 class="sec" style="margin-top:0">'+t('av_title')+'</h2><div class="avrow"><span class="avatar big"'+avStyle(ap)+'>'+(ap.photo?'':esc((ap.name||'?').charAt(0).toUpperCase()))+'</span><label class="btn sm" for="avimg">'+t('av_set')+'</label>'+(ap.photo?'<button class="btn sm bad" data-act="avrm">'+t('av_rm')+'</button>':'')+'</div>';
@@ -1953,7 +1973,7 @@ function viewMore(){
   var po=function(k,L,arr){return '<div class="label">'+t('pf_'+k)+'</div><div class="chips" style="flex-wrap:wrap;overflow:visible">'+arr.map(function(x){return chip('pfield',k+'.'+x,t(L+x),ap[k]===x)}).join('')+'</div>'};
   h+='<h2 class="sec">'+t('pf_title')+'</h2><p class="note" style="margin:0 0 4px;font-size:12px">'+t('pf_help')+'</p>'+po('hair','ph_',['black','dkbrown','ltbrown','blond','red','grey'])+po('eyes','pe_',['brown','hazel','green','blue','grey'])+po('skin','ps_',['fair','light','medium','olive','tan','deep'])+po('tone','pt_',['warm','cool','neutral'])+'<p class="note" style="margin:6px 0 0;font-size:12px">'+t('pf_tone_h')+'</p>';
   h+='<h2 class="sec">'+t('sp_pf_title')+'</h2><p class="note" style="margin:0 0 8px;font-size:12px">'+t('sp_pf_help')+'</p><div class="row">'+chip('simprof','1',(S.meta.simProf?'✓ ':'')+(S.meta.simProf?t('sp_on'):t('sp_off')),!!S.meta.simProf)+'</div>';
-  h+='<h2 class="sec">'+t('st_title')+'</h2><p class="note" style="margin:0 0 8px;font-size:12px">'+t('st_help')+'</p><div class="chips" style="flex-wrap:wrap;overflow:visible">'+STYLES.map(function(k){return chip('pstyle',k,t('st_'+k),ap.styles.indexOf(k)>-1)}).join('')+'</div>';
+  h+='<h2 class="sec">'+t('st_title')+'</h2><p class="note" style="margin:0 0 8px;font-size:12px">'+t('st_help')+'</p><div class="chips" style="flex-wrap:wrap;overflow:visible">'+STYLES.map(function(k){return chip('pstyle',k,t('st_'+k),ap.styles.indexOf(k)>-1)}).join('')+'</div>'+'<h2 class="sec" style="margin-top:14px">'+tl('Atrevimiento','Boldness')+'</h2><p class="note" style="margin:0 0 8px;font-size:12px">'+tl('Clásico: reglas estrictas, pocos colores y formalidad coherente. Arriesgado: más color y contraste. Las reglas básicas (p. ej. pantalón de vestir con zapatillas) se aplican siempre en cualquier nivel.','Classic: strict rules, few colours, consistent formality. Bold: more colour and contrast. Core rules always apply.')+'</p><div style="display:flex;justify-content:space-between;font-size:12px;opacity:.75"><span>'+tl('Clásico','Classic')+'</span><b id="pboldl" style="opacity:1">'+boldName(ap.bold)+'</b><span>'+tl('Arriesgado','Bold')+'</span></div><input id="pbold" type="range" min="0" max="4" step="1" value="'+ap.bold+'" style="width:100%;accent-color:var(--accent);margin:6px 0 4px">';
   h+=(pdDirty()?'<p class="note" style="margin:12px 0 0;color:var(--accent)">'+t('pd_dirty')+'</p>':'')+'<div class="row" style="margin-top:10px"><button class="btn pri" data-act="pdsave">'+t('pd_save')+'</button><button class="btn" data-act="pddiscard">'+t('pd_discard')+'</button></div>';
   h+='<h2 class="sec">'+t('profiles')+'</h2><div class="list">';
   S.meta.profiles.forEach(function(p){
@@ -2100,7 +2120,7 @@ function normLook(l){
 function normMeta(m){
   m=(m&&typeof m==='object')?m:{};var d=defaultMeta();
   m.lang=(m.lang==='es'||m.lang==='en')?m.lang:d.lang;
-  m.profiles=(Array.isArray(m.profiles)?m.profiles:[]).filter(function(p){return p&&p.id}).map(function(p){p.name=String(p.name||'');var y=Math.round(+p.year);p.year=(y>=1900&&y<=2100)?y:'';p.styles=(Array.isArray(p.styles)?p.styles:[]).filter(function(k,x,a){return STYLES.indexOf(k)>-1&&a.indexOf(k)===x});return p});
+  m.profiles=(Array.isArray(m.profiles)?m.profiles:[]).filter(function(p){return p&&p.id}).map(function(p){p.name=String(p.name||'');var y=Math.round(+p.year);p.year=(y>=1900&&y<=2100)?y:'';p.styles=(Array.isArray(p.styles)?p.styles:[]).filter(function(k,x,a){return STYLES.indexOf(k)>-1&&a.indexOf(k)===x});p.bold=boldOf(p.bold);return p});
   m.customOcc=Array.isArray(m.customOcc)?m.customOcc.filter(function(o){return typeof o==='string'}):[];
   m.looks=(Array.isArray(m.looks)?m.looks:[]).map(normLook).filter(Boolean);
   if(!m.profiles.some(function(p){return p.id===m.active}))m.active=m.profiles.length?m.profiles[0].id:'';
@@ -2284,7 +2304,7 @@ document.addEventListener('click',function(e){
     case 'pdsave':var pd=pdraft(),pa=P(),yi=$('#pyear');if(yi)pd.year=yi.value.replace(/\D/g,'');var yy=+pd.year,hi=$('#pheight'),wi2=$('#pweight');if(hi)pd.height=hi.value.replace(/\D/g,'');if(wi2)pd.weight=wi2.value.replace(/\D/g,'');var hh=+pd.height,ww=+pd.weight;
       if((pd.height&&(hh<100||hh>230))||(pd.weight&&(ww<30||ww>250))){toast(t('bd_bad'),1800);break}
       if(pd.year&&(yy<1900||yy>new Date().getFullYear())){toast(t('py_bad'),1800);break}
-      if(pd.photo)pa.photo=pd.photo;else delete pa.photo;pa.gender=pd.gender;pa.year=pd.year?yy:'';pa.height=pd.height?hh:'';['hair','eyes','skin','tone'].forEach(function(k){if(pd[k])pa[k]=pd[k];else delete pa[k]});U._pal=null;pa.weight=pd.weight?ww:'';pa.styles=pd.styles.slice();
+      if(pd.photo)pa.photo=pd.photo;else delete pa.photo;pa.gender=pd.gender;pa.year=pd.year?yy:'';pa.height=pd.height?hh:'';['hair','eyes','skin','tone'].forEach(function(k){if(pd[k])pa[k]=pd[k];else delete pa[k]});U._pal=null;pa.weight=pd.weight?ww:'';pa.styles=pd.styles.slice();pa.bold=pd.bold;
       saveMeta();U.pd=null;U.outfits=[];toast(t('pd_saved'),1500);render();break;
     case 'wgender':U.wgender=v;render();break;
     case 'usewish':if(!wishItems().length){toast(t('wish_need_type'),4000);break}U.useWish=!U.useWish;render();break;
@@ -2446,6 +2466,7 @@ document.addEventListener('input',function(e){
   if(e.target.id==='wname'){U.wname=e.target.value;return}
   if(e.target.id==='efname'){if(U.ef)U.ef.name=e.target.value;return}
   if(e.target.id==='pheight'||e.target.id==='pweight'){pdraft()[e.target.id==='pheight'?'height':'weight']=e.target.value.replace(/\D/g,'').slice(0,3);return}
+  if(e.target.id==='pbold'){pdraft().bold=boldOf(e.target.value);var bn=document.getElementById('pboldl');if(bn)bn.textContent=boldName(pdraft().bold);return}
   if(e.target.id==='pyear'){pdraft().year=e.target.value.replace(/\D/g,'').slice(0,4);return}
   if(e.target.id==='cam'||e.target.id==='gal'){onPickFiles(e.target);return}
   if(e.target.id==='wimg'){onWishImg(e.target);return}
@@ -2468,6 +2489,7 @@ document.addEventListener('touchmove',function(e){if(chipT&&e.touches.length&&(M
 document.addEventListener('touchend',function(e){var c=chipT;chipT=null;if(!c)return;var b=e.target.closest&&e.target.closest('.sheet [data-act="pickname"],.sheet [data-act="pbrand"],.sheet [data-act="psize"],.sheet [data-act="pfcat"],.sheet [data-act="pfbrand"]');if(b!==c.b)return;e.preventDefault();var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)){try{a.blur()}catch(x){}}b.click()},{passive:false,capture:true});
 document.addEventListener('mousedown',function(e){var b=e.target.closest&&e.target.closest('.sheet [data-act="pickname"],.sheet [data-act="pbrand"],.sheet [data-act="psize"],.sheet [data-act="pfcat"],.sheet [data-act="pfbrand"]');if(!b)return;var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))e.preventDefault()},true);
 document.addEventListener('change',function(e){
+  if(e.target.id==='pbold'){pdraft().bold=boldOf(e.target.value);render();return}
   var el=e.target;
   if(el.id==='cam'||el.id==='gal'){onPickFiles(el);return}
   if(el.id==='bimg'){var bf=el.files&&el.files[0];if(!bf)return;processFile(bf).then(function(r){if(D&&!D.frag&&!D.wish){D.photo2=r.photo;renderSheet()}}).catch(function(){toast(t('photo_err'),3000)});try{el.value=''}catch(e){}return}
@@ -2511,7 +2533,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-30 20:05';window.APP_VER=VER;
+(function(){var VER='2026-11-30 20:25';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
