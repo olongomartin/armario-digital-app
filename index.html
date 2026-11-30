@@ -322,6 +322,20 @@ button,.chip,.btn,.cat,.ibtn,[data-act]{touch-action:manipulation}
 <input id="avimg" class="vh" type="file" accept="image/*" tabindex="-1">
 <input id="imp" class="vh" type="file" accept="application/json,.json" tabindex="-1">
 <style>
+.phero{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin:4px 0 10px}
+.phav{position:relative;cursor:pointer;flex:0 0 auto}.phav i{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:600 10px/1 var(--mono);font-style:normal;background:var(--fg);color:var(--bg);padding:3px 6px;border-radius:999px;white-space:nowrap}
+.phi{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.phi>b{font:700 20px/1.1 var(--display)}.phi>span{font-size:12px;color:var(--muted)}
+.pbar{height:6px;border-radius:3px;background:var(--chip);overflow:hidden}.pbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.pmiss{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:2px}.pmiss button{border:1px dashed var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:3px 9px;font:600 11px/1.2 var(--mono)}.pmiss.ok{color:var(--accent)}
+h3.pgrp{font:700 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:20px 2px 8px;display:flex;flex-direction:column;gap:2px}h3.pgrp small{font:400 12px/1.3 inherit;text-transform:none;letter-spacing:0;font-family:inherit}
+.scard{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden;text-align:left}
+.phd{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;background:transparent;border:0;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.sic{width:34px;height:34px;border-radius:10px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:17px;flex:0 0 auto}
+.ptx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ptx b{font-size:15px}.ptx small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pch{font:400 22px/1 var(--mono);color:var(--muted);width:20px;text-align:center}
+.scard.open .phd{border-bottom:1px solid var(--line)}.pbd{padding:4px 14px 14px}.pbd .label:first-child{margin-top:8px}
+.pdbar{position:fixed;left:12px;right:12px;bottom:calc(var(--tabh) + 16px + env(safe-area-inset-bottom,0px));z-index:31;display:flex;align-items:center;gap:8px;background:var(--fg);color:var(--bg);border-radius:14px;padding:10px 10px 10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:640px;margin:0 auto}.pdbar span{flex:1;font-size:13px;font-weight:600}.pdbar[hidden]{display:none}
+.pdbar .btn:not(.pri){background:transparent;color:var(--bg);border-color:rgba(127,127,127,.5)}
 .csw{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:4px 9px 4px 4px;border-radius:999px;border:1px solid var(--line,rgba(127,127,127,.3));background:transparent;color:inherit;font:500 11px/1 var(--mono)}
 .csw i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(127,127,127,.45)}
 .csw.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
@@ -1978,31 +1992,68 @@ function tboxHTML(){
 }
 function pdraft(){var a=P();if(!U.pd||U.pd.id!==a.id)U.pd={id:a.id,name:a.name||'',photo:a.photo||'',gender:a.gender||'',hair:a.hair||'',eyes:a.eyes||'',skin:a.skin||'',tone:a.tone||'',year:a.year||'',height:a.height||'',weight:a.weight||'',styles:(a.styles||[]).slice(),bold:boldOf(a.bold)};return U.pd}
 function pdDirty(){var a=P(),d=pdraft();return (d.photo||'')!==(a.photo||'')||(d.gender||'')!==(a.gender||'')||String(d.year||'')!==String(a.year||'')||['hair','eyes','skin','tone'].some(function(k){return (d[k]||'')!==(a[k]||'')})||String(d.height||'')!==String(a.height||'')||String(d.weight||'')!==String(a.weight||'')||JSON.stringify(d.styles)!==JSON.stringify(a.styles||[])||d.bold!==boldOf(a.bold)}
+/* ---------- Ajustes / perfil: secciones plegables con resumen ---------- */
+function pSum(k){var a=pdraft(),en=lang()==='en',x=[];
+  if(k==='about'){if(a.gender)x.push(t('g_'+a.gender));if(a.year)x.push(a.year);if(a.height)x.push(a.height+' cm');if(a.weight)x.push(a.weight+' kg');return x.join(' · ')||tl('Sin completar','Not filled in')}
+  if(k==='looks'){if(a.hair)x.push(tl('Pelo ','Hair ')+t('ph_'+a.hair).toLowerCase());if(a.eyes)x.push(tl('ojos ','eyes ')+t('pe_'+a.eyes).toLowerCase());if(a.skin)x.push(tl('piel ','skin ')+t('ps_'+a.skin).toLowerCase());if(a.tone)x.push(t('pt_'+a.tone).toLowerCase());return x.join(' · ')||tl('Sin completar','Not filled in')}
+  if(k==='style'){var st=a.styles.map(function(z){return t('st_'+z)});return (st.length?(st.length>3?st.slice(0,3).join(', ')+' +'+(st.length-3):st.join(', ')):tl('Sin estilos','No styles'))+' · '+boldName(a.bold)}
+  if(k==='occ'){var n=(S.meta.customOcc||[]).length;return n?(S.meta.customOcc||[]).map(occLabel).join(', '):tl('Ninguna todavía','None yet')}
+  if(k==='profs')return S.meta.profiles.map(function(p){return p.name}).join(', ');
+  if(k==='lang')return lang()==='en'?'English':'Español';
+  if(k==='search')return S.meta.simProf?t('sp_on'):t('sp_off');
+  if(k==='backup')return S.meta.lastBackup?tl('Última hace ','Last ')+Math.max(0,Math.floor((Date.now()-S.meta.lastBackup)/864e5))+' '+t('days')+(en?' ago':''):tl('Nunca','Never');
+  if(k==='adv')return tl('Reiniciar contador de puestas','Reset wear counter');return ''}
+function pCard(k,icon,title,inner){var op=!!(U.pOpen&&U.pOpen[k]);
+  return '<div class="scard'+(op?' open':'')+'" id="pc-'+k+'"><button class="phd" data-act="psec" data-v="'+k+'" aria-expanded="'+op+'"><span class="sic">'+icon+'</span><span class="ptx"><b>'+esc(title)+'</b><small>'+esc(pSum(k))+'</small></span><span class="pch">'+(op?'−':'+')+'</span></button>'+(op?'<div class="pbd">'+inner+'</div>':'')+'</div>'}
+function pMissing(){var a=pdraft(),m=[];if(!a.photo)m.push(['about',tl('foto','photo')]);if(!a.gender||!a.year)m.push(['about',tl('datos básicos','basics')]);if(!a.height||!a.weight)m.push(['about',tl('altura y peso','height & weight')]);if(!a.hair||!a.eyes||!a.skin)m.push(['looks',tl('rasgos','features')]);if(!a.styles.length)m.push(['style',tl('estilo','style')]);return m}
+function updDirty(){var b=document.getElementById('pdbar');if(b)b.hidden=!(U.tab==='more'&&pdDirty())}
 function viewMore(){
-  var ap=pdraft();
-  var h='<h2 class="sec" style="margin-top:0">'+t('av_title')+'</h2><div class="avrow"><span class="avatar big"'+avStyle(ap)+'>'+(ap.photo?'':esc((ap.name||'?').charAt(0).toUpperCase()))+'</span><label class="btn sm" for="avimg">'+t('av_set')+'</label>'+(ap.photo?'<button class="btn sm bad" data-act="avrm">'+t('av_rm')+'</button>':'')+'</div>';
-  h+='<h2 class="sec">'+t('g_title')+'</h2><div class="chips">'+chip('gender','m',t('g_m'),ap.gender==='m')+chip('gender','f',t('g_f'),ap.gender==='f')+chip('gender','',t('g_n'),!ap.gender)+'</div>';
-  h+='<h2 class="sec">'+t('py_title')+'</h2><input type="text" id="pyear" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="'+t('py_ph')+'" value="'+esc(String(ap.year||''))+'" style="max-width:160px">';
-  h+='<h2 class="sec">'+t('bd_title')+'</h2><p class="note" style="margin:0 0 8px;font-size:12px">'+t('bd_help')+'</p><div class="inline"><input type="text" id="pheight" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="'+t('bd_h')+'" value="'+esc(String(ap.height||''))+'"><input type="text" id="pweight" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="'+t('bd_w')+'" value="'+esc(String(ap.weight||''))+'"></div>';
+  var ap=pdraft(),pct=profilePct(),en=lang()==='en',C=2*Math.PI*26,h='';
+  var miss=pMissing(),seen={};
+  h+='<div class="phero"><label for="avimg" class="phav"><span class="avatar big"'+avStyle(ap)+'>'+(ap.photo?'':esc((ap.name||'?').charAt(0).toUpperCase()))+'</span><i>'+tl('Cambiar','Change')+'</i></label><div class="phi"><b>'+esc(P().name||'')+'</b><span>'+tl('Perfil completo al ','Profile ')+pct+'%'+(en?' complete':'')+'</span><div class="pbar"><i style="width:'+pct+'%"></i></div>'
+   +(miss.length?'<div class="pmiss">'+tl('Completa: ','Add: ')+miss.filter(function(x){if(seen[x[1]])return false;return seen[x[1]]=1}).map(function(x){return '<button data-act="psec" data-v="'+x[0]+'" data-open="1">'+esc(x[1])+'</button>'}).join('')+'</div>':'<div class="pmiss ok">'+tl('Todo listo: las sugerencias usan tu perfil.','All set: suggestions use your profile.')+'</div>')+'</div></div>';
+  if(ap.photo)h+='<div class="row" style="margin:-4px 0 6px"><button class="btn sm bad" data-act="avrm">'+t('av_rm')+'</button></div>';
+  /* Sobre ti */
+  var about=''
+  about+='<div class="label">'+tl('Sugerencias para','Suggestions for')+'</div><div class="chips">'+chip('gender','m',t('g_m'),ap.gender==='m')+chip('gender','f',t('g_f'),ap.gender==='f')+chip('gender','',t('g_n'),!ap.gender)+'</div>';
+  about+='<div class="label">'+t('py_title')+'</div><input type="text" id="pyear" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="'+t('py_ph')+'" value="'+esc(String(ap.year||''))+'" style="max-width:160px">';
+  about+='<div class="label">'+tl('Altura (cm) y peso (kg)','Height (cm) and weight (kg)')+'</div><p class="note" style="margin:0 0 8px;font-size:12px">'+t('bd_help')+'</p><div class="inline"><input type="text" id="pheight" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="'+t('bd_h')+'" value="'+esc(String(ap.height||''))+'"><input type="text" id="pweight" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="'+t('bd_w')+'" value="'+esc(String(ap.weight||''))+'"></div>';
   var po=function(k,L,arr){return '<div class="label">'+t('pf_'+k)+'</div><div class="chips" style="flex-wrap:wrap;overflow:visible">'+arr.map(function(x){return chip('pfield',k+'.'+x,t(L+x),ap[k]===x)}).join('')+'</div>'};
-  h+='<h2 class="sec">'+t('pf_title')+'</h2><p class="note" style="margin:0 0 4px;font-size:12px">'+t('pf_help')+'</p>'+po('hair','ph_',['black','dkbrown','ltbrown','blond','red','grey'])+po('eyes','pe_',['brown','hazel','green','blue','grey'])+po('skin','ps_',['fair','light','medium','olive','tan','deep'])+po('tone','pt_',['warm','cool','neutral'])+'<p class="note" style="margin:6px 0 0;font-size:12px">'+t('pf_tone_h')+'</p>';
-  h+='<h2 class="sec">'+t('sp_pf_title')+'</h2><p class="note" style="margin:0 0 8px;font-size:12px">'+t('sp_pf_help')+'</p><div class="row">'+chip('simprof','1',(S.meta.simProf?'✓ ':'')+(S.meta.simProf?t('sp_on'):t('sp_off')),!!S.meta.simProf)+'</div>';
-  h+='<h2 class="sec">'+t('st_title')+'</h2><p class="note" style="margin:0 0 8px;font-size:12px">'+t('st_help')+'</p><div class="chips" style="flex-wrap:wrap;overflow:visible">'+STYLES.map(function(k){return chip('pstyle',k,t('st_'+k),ap.styles.indexOf(k)>-1)}).join('')+'</div>'+'<h2 class="sec" style="margin-top:14px">'+tl('Atrevimiento','Boldness')+'</h2><p class="note" style="margin:0 0 8px;font-size:12px">'+tl('Clásico: reglas estrictas, pocos colores y formalidad coherente. Arriesgado: más color y contraste. Las reglas básicas (p. ej. pantalón de vestir con zapatillas) se aplican siempre en cualquier nivel.','Classic: strict rules, few colours, consistent formality. Bold: more colour and contrast. Core rules always apply.')+'</p><div style="display:flex;justify-content:space-between;font-size:12px;opacity:.75"><span>'+tl('Clásico','Classic')+'</span><b id="pboldl" style="opacity:1">'+boldName(ap.bold)+'</b><span>'+tl('Arriesgado','Bold')+'</span></div><input id="pbold" type="range" min="0" max="4" step="1" value="'+ap.bold+'" style="width:100%;accent-color:var(--accent);margin:6px 0 4px">';
-  h+=(pdDirty()?'<p class="note" style="margin:12px 0 0;color:var(--accent)">'+t('pd_dirty')+'</p>':'')+'<div class="row" style="margin-top:10px"><button class="btn pri" data-act="pdsave">'+t('pd_save')+'</button><button class="btn" data-act="pddiscard">'+t('pd_discard')+'</button></div>';
-  h+='<h2 class="sec">'+t('profiles')+'</h2><div class="list">';
+  var looks=''
+  looks+='<p class="note" style="margin:0 0 4px;font-size:12px">'+t('pf_help')+'</p>'+po('hair','ph_',['black','dkbrown','ltbrown','blond','red','grey'])+po('eyes','pe_',['brown','hazel','green','blue','grey'])+po('skin','ps_',['fair','light','medium','olive','tan','deep'])+po('tone','pt_',['warm','cool','neutral'])+'<p class="note" style="margin:6px 0 0;font-size:12px">'+t('pf_tone_h')+'</p>';
+  var style=''
+  style+='<p class="note" style="margin:0 0 8px;font-size:12px">'+t('st_help')+'</p><div class="chips" style="flex-wrap:wrap;overflow:visible">'+STYLES.map(function(k){return chip('pstyle',k,t('st_'+k),ap.styles.indexOf(k)>-1)}).join('')+'</div>'+'<div class="label" style="margin-top:14px">'+tl('Atrevimiento','Boldness')+'</div><p class="note" style="margin:0 0 8px;font-size:12px">'+tl('Clásico: reglas estrictas, pocos colores y formalidad coherente. Arriesgado: más color y contraste. Las reglas básicas (p. ej. pantalón de vestir con zapatillas) se aplican siempre en cualquier nivel.','Classic: strict rules, few colours, consistent formality. Bold: more colour and contrast. Core rules always apply.')+'</p><div style="display:flex;justify-content:space-between;font-size:12px;opacity:.75"><span>'+tl('Clásico','Classic')+'</span><b id="pboldl" style="opacity:1">'+boldName(ap.bold)+'</b><span>'+tl('Arriesgado','Bold')+'</span></div><input id="pbold" type="range" min="0" max="4" step="1" value="'+ap.bold+'" style="width:100%;accent-color:var(--accent);margin:6px 0 4px">';
+  var sp=''
+  sp+='<p class="note" style="margin:0 0 8px;font-size:12px">'+t('sp_pf_help')+'</p><div class="row">'+chip('simprof','1',(S.meta.simProf?'✓ ':'')+(S.meta.simProf?t('sp_on'):t('sp_off')),!!S.meta.simProf)+'</div>';
+  var profs=(function(){var h=''
+  h+='<div class="list">';
   S.meta.profiles.forEach(function(p){
     var n=S.items.filter(function(i){return i.profile===p.id}).length;
     h+='<div class="li"><input type="text" aria-label="'+t('rename')+'" data-pid="'+p.id+'" value="'+esc(p.name)+'"><span class="tag">'+n+' '+t('stats')+'</span>'
      +(S.meta.profiles.length>1?'<button class="btn bad sm'+(U.confirm==='p'+p.id?' sure':'')+'" data-act="delprofile" data-id="'+p.id+'">'+(U.confirm==='p'+p.id?t('del_ok'):t('del'))+'</button>':'')+'</div>'});
   h+='</div><div class="inline" style="margin-top:8px"><input type="text" id="newprof" placeholder="'+t('new_profile')+'"><button class="btn" data-act="addprofile">'+t('add_occ')+'</button></div>';
-  h+='<h2 class="sec">'+t('occ_custom')+'</h2><div class="list">'+(S.meta.customOcc||[]).map(function(o){return '<div class="li"><span style="flex:1">'+esc(occLabel(o))+'</span><button class="btn sm" data-act="rmocc" data-v="'+esc(o)+'">'+t('del')+'</button></div>'}).join('')+'</div>'
+  return h})();
+  var occ=(function(){var h=''
+  h+='<div class="list">'+(S.meta.customOcc||[]).map(function(o){return '<div class="li"><span style="flex:1">'+esc(occLabel(o))+'</span><button class="btn sm" data-act="rmocc" data-v="'+esc(o)+'">'+t('del')+'</button></div>'}).join('')+'</div>'
    +'<div class="inline" style="margin-top:8px"><input type="text" id="newocc2" placeholder="'+t('new_occ')+'"><button class="btn" data-act="addocc2">'+t('add_occ')+'</button></div>';
-  h+='<h2 class="sec">'+t('lang')+'</h2><div class="chips">'+chip('lang','es','Español',lang()==='es')+chip('lang','en','English',lang()==='en')+'</div>';
-  h+='<h2 class="sec">'+t('rw_title')+'</h2><p class="note">'+t('rw_help')+'</p><div class="row"><button class="btn bad'+(U.confirm==='rw'?' sure':'')+'" data-act="resetworn">'+(U.confirm==='rw'?t('rw_sure'):t('rw_btn'))+'</button></div>';
-  h+='<h2 class="sec">'+t('backup')+'</h2><p class="note">'+t('backup_hint')+'</p><p class="note"><b>'+(S.meta.lastBackup?t('bk_last')+' '+Math.max(0,Math.floor((Date.now()-S.meta.lastBackup)/864e5))+' '+t('days')+'.':t('bk_never'))+'</b></p><p class="note">'+t('share_note')+'</p><div class="row"><button class="btn pri" data-act="export">'+t('export')+'</button>'+(canShareFile()?'<button class="btn" data-act="sharebk">'+t('share_backup')+'</button>':'')+'<label class="btn" for="imp">'+t('import')+'</label></div><div class="row" style="margin-top:8px"><button class="btn" data-act="copytext">'+t('copy_text')+'</button><button class="btn" data-act="pastetext">'+t('paste_text')+'</button></div>'+tboxHTML();
+  return h})();
+  var bk=(function(){var h=''
+  h+='<p class="note">'+t('backup_hint')+'</p><p class="note"><b>'+(S.meta.lastBackup?t('bk_last')+' '+Math.max(0,Math.floor((Date.now()-S.meta.lastBackup)/864e5))+' '+t('days')+'.':t('bk_never'))+'</b></p><p class="note">'+t('share_note')+'</p><div class="row"><button class="btn pri" data-act="export">'+t('export')+'</button>'+(canShareFile()?'<button class="btn" data-act="sharebk">'+t('share_backup')+'</button>':'')+'<label class="btn" for="imp">'+t('import')+'</label></div><div class="row" style="margin-top:8px"><button class="btn" data-act="copytext">'+t('copy_text')+'</button><button class="btn" data-act="pastetext">'+t('paste_text')+'</button></div>'+tboxHTML();
   var bev=S.meta.bkEvery==null?14:S.meta.bkEvery;
   h+='<div class="label">'+t('bk_every')+'</div><div class="chips">'+[7,14,30,0].map(function(n){return chip('bkevery',String(n),n?n+' '+t('days'):t('bk_off'),bev===n)}).join('')+'</div>';
-  h+='<p class="note" style="margin-top:20px;font-size:13px"><b>Versión: '+(window.APP_VER||'')+'</b></p>';
+  return h})();
+  var adv=(function(){var h=''
+  h+='<p class="note">'+t('rw_help')+'</p><div class="row"><button class="btn bad'+(U.confirm==='rw'?' sure':'')+'" data-act="resetworn">'+(U.confirm==='rw'?t('rw_sure'):t('rw_btn'))+'</button></div>';
+  return h})();
+  var lng='<div class="chips">'+chip('lang','es','Español',lang()==='es')+chip('lang','en','English',lang()==='en')+'</div>';
+  h+='<h3 class="pgrp">'+tl('Tu perfil','Your profile')+'<small>'+tl('Afina las sugerencias de looks y colores','Tunes outfit and colour suggestions')+'</small></h3>';
+  h+=pCard('about','👤',tl('Sobre ti','About you'),about)+pCard('looks','🎨',tl('Rasgos y colores','Features & colours'),looks)+pCard('style','✨',tl('Estilo','Style'),style);
+  h+='<h3 class="pgrp">'+tl('Organización','Organisation')+'</h3>';
+  h+=pCard('occ','🗓',t('occ_custom'),occ)+pCard('profs','👥',t('profiles'),profs);
+  h+='<h3 class="pgrp">'+tl('App','App')+'</h3>';
+  h+=pCard('backup','☁️',t('backup'),bk)+pCard('lang','🌐',t('lang'),lng)+pCard('search','🔎',t('sp_pf_title'),sp)+pCard('adv','⚙️',tl('Avanzado','Advanced'),adv);
+  h+='<p class="note" style="margin-top:18px;text-align:center;font-size:12px">'+tl('Versión ','Version ')+(window.APP_VER||'')+'</p>';
+  h+='<div id="pdbar" class="pdbar"'+(pdDirty()?'':' hidden')+'><span>'+tl('Cambios sin guardar','Unsaved changes')+'</span><button class="btn sm" data-act="pddiscard">'+tl('Descartar','Discard')+'</button><button class="btn sm pri" data-act="pdsave">'+tl('Guardar','Save')+'</button></div>';
   return h;
 }
 function pinOn(){try{[].forEach.call(document.querySelectorAll('#app .chips,#app .cats'),function(r){
@@ -2046,7 +2097,7 @@ function renderSheet(){
   var el=$('#sheet');
   if(!U.sheet){el.hidden=true;el.innerHTML='';document.body.classList.remove('lock');return}
   document.body.classList.add('lock');el.hidden=false;
-  if(U.sheet==='peek'&&D&&D.peek){var pi=byId()[D.id];if(!pi){closeSheet();return}el.innerHTML='<div class="scrim" data-act="close"></div><section class="sheet" role="dialog" aria-modal="true">'+(pi.photo2?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+[[pi.photo,t('bk_front')],[pi.photo2,t('bk_back')]].map(function(x){return '<figure style="margin:0"><img class="pkimg" src="'+x[0]+'" alt="'+esc(pi.name+' · '+x[1])+'" style="max-height:44vh"><figcaption class="note" style="margin:4px 0 0;font-size:12px;text-align:center">'+x[1]+'</figcaption></figure>'}).join('')+'</div>':'<img class="pkimg" src="'+pi.photo+'" alt="'+esc(pi.name)+'">')+'<h3 style="margin:12px 0 6px">'+esc(pi.name)+'</h3><div class="tags">'+dotHTML(pi)+'<span class="tag">'+esc(itemTypeLabel(pi))+'</span>'+(pi.brand||pi.model?'<span class="tag">'+esc([pi.brand,pi.model].filter(Boolean).join(' '))+'</span>':'')+(pi.size?'<span class="tag">'+esc(pi.size)+'</span>':'')+(pi.fit?'<span class="tag">'+esc(fitLbl(pi.fit))+'</span>':'')+(pi.occ.length?'<span class="tag">'+esc(pi.occ.map(occLabel).join(', '))+'</span>':'')+'</div><div class="row" style="align-items:center;gap:8px;margin-top:12px;flex-wrap:nowrap"><div style="flex:1;min-width:0"><b style="font:600 20px/1 var(--display)">'+(pi.worn||0)+'</b> <span class="note" style="margin:0">'+tl((pi.worn===1?'vez puesta':'veces puesta'),(pi.worn===1?'time worn':'times worn'))+(pi.lastWorn?' · '+agoTxt(pi.lastWorn):'')+'</span></div><button class="btn sm" data-act="wadj" data-id="'+pi.id+'" data-v="-1" aria-label="'+tl('Restar una puesta','One less')+'"'+(pi.worn?'':' disabled')+'>−</button><button class="btn sm" data-act="wadj" data-id="'+pi.id+'" data-v="1" aria-label="'+tl('Sumar una puesta','One more')+'">+</button><button class="btn sm'+(U.confirm==='wr'?' bad sure':'')+'" data-act="wreset" data-id="'+pi.id+'"'+(pi.worn||pi.lastWorn?'':' disabled')+'>'+(U.confirm==='wr'?tl('¿Seguro?','Sure?'):tl('Reiniciar','Reset'))+'</button></div><button class="btn pri" style="width:100%;margin-top:12px" data-act="sugwith" data-id="'+pi.id+'">✦ '+tl('Sugerir look con esta prenda','Suggest an outfit with this')+'</button>'+'<div class="actions"><button class="btn" data-act="close">'+t('pk_close')+'</button><button class="btn" data-act="pkedit" data-id="'+pi.id+'">'+t('pk_edit')+'</button></div></section>';return}
+  if(U.sheet==='peek'&&D&&D.peek){var pi=byId()[D.id];if(!pi){closeSheet();return}el.innerHTML='<div class="scrim" data-act="close"></div><section class="sheet" role="dialog" aria-modal="true">'+(pi.photo2?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+[[pi.photo,t('bk_front')],[pi.photo2,t('bk_back')]].map(function(x){return '<figure style="margin:0"><img class="pkimg" src="'+x[0]+'" alt="'+esc(pi.name+' · '+x[1])+'" style="max-height:44vh"><figcaption class="note" style="margin:4px 0 0;font-size:12px;text-align:center">'+x[1]+'</figcaption></figure>'}).join('')+'</div>':'<img class="pkimg" src="'+pi.photo+'" alt="'+esc(pi.name)+'">')+'<h3 style="margin:12px 0 6px">'+esc(pi.name)+'</h3><div class="tags">'+dotHTML(pi)+'<span class="tag">'+esc(itemTypeLabel(pi))+'</span>'+(pi.brand||pi.model?'<span class="tag">'+esc([pi.brand,pi.model].filter(Boolean).join(' '))+'</span>':'')+(pi.size?'<span class="tag">'+esc(pi.size)+'</span>':'')+(pi.fit?'<span class="tag">'+esc(fitLbl(pi.fit))+'</span>':'')+(pi.occ.length?'<span class="tag">'+esc(pi.occ.map(occLabel).join(', '))+'</span>':'')+'</div><div class="row" style="align-items:center;gap:8px;margin-top:12px;flex-wrap:nowrap"><div style="flex:1;min-width:0"><b style="font:600 20px/1 var(--display)">'+(pi.worn||0)+'</b> <span class="note" style="margin:0">'+tl((pi.worn===1?'vez puesta':'veces puesta'),(pi.worn===1?'time worn':'times worn'))+(pi.lastWorn?' · '+agoTxt(pi.lastWorn):'')+'</span></div><button class="btn sm" data-act="wadj" data-id="'+pi.id+'" data-v="-1" aria-label="'+tl('Restar una puesta','One less')+'"'+(pi.worn?'':' disabled')+'>−</button><button class="btn sm" data-act="wadj" data-id="'+pi.id+'" data-v="1" aria-label="'+tl('Sumar una puesta','One more')+'">+</button><button class="btn sm'+(U.confirm==='wr'?' bad sure':'')+'" data-act="wreset" data-id="'+pi.id+'"'+(pi.worn||pi.lastWorn?'':' disabled')+'>'+(U.confirm==='wr'?tl('¿Seguro?','Sure?'):tl('Reiniciar','Reset'))+'</button></div><button class="btn pri" style="width:100%;margin-top:12px" data-act="sugwith" data-id="'+pi.id+'">✦ '+tl('Sugerir look con esta prenda','Suggest an outfit with this')+'</button>'+'<button class="btn" style="width:100%;margin-top:8px" data-act="simil" data-id="'+pi.id+'">🔎 '+t('sim_btn')+'</button>'+'<div class="actions"><button class="btn" data-act="close">'+t('pk_close')+'</button><button class="btn" data-act="pkedit" data-id="'+pi.id+'">'+t('pk_edit')+'</button></div></section>';return}
   if(U.sheet==='frag'&&D&&D.frag){var o0=el.querySelector('.sheet'),st0=o0?o0.scrollTop:0;el.innerHTML=fragSheetHTML();var n0=el.querySelector('.sheet');if(n0)n0.scrollTop=st0;return}
   if(U.sheet==='wish'){var o1=el.querySelector('.sheet'),st1=o1?o1.scrollTop:0;el.innerHTML=wishSheetHTML();var n1=el.querySelector('.sheet');if(n1)n1.scrollTop=st1;return}
   if(U.sheet==='similar'&&D&&D.sim){var o2=el.querySelector('.sheet');var st2=o2?o2.scrollTop:0;el.innerHTML=simSheetHTML();var n2=el.querySelector('.sheet');if(n2)n2.scrollTop=st2;return}
@@ -2073,7 +2124,6 @@ function renderSheet(){
   h+='<div class="label">'+t('season')+'</div><div class="row" id="seasrow">'+chip('sseason','all',t('season_all'),!D.season.length)+SEASONS.map(function(k){return chip('sseason',k,t('season_'+k),D.season.indexOf(k)>-1)}).join('')+'</div>';
   h+='<div class="label">'+t('pattern')+'</div><div class="row">'+chip('spat','',t('pat_solid'),!D.pattern)+PATS.map(function(k){return chip('spat',k,t('pat_'+k),D.pattern===k)}).join('')+'</div>';
   h+='<div class="label">'+t('cond')+'</div><div class="row">'+CONDS.map(function(k){return chip('scond',k,t('cond_'+k),D.condition===k)}).join('')+'</div>';
-  if(!D.isNew)h+='<div class="row" style="margin-top:8px"><button class="btn sm" data-act="simil" data-id="'+D.id+'">'+t('sim_btn')+'</button></div>';
   h+='<div class="row" style="margin-top:12px">'+chip('scomfy','1',t('comfy'),isComfy({name:D.name,comfy:D.comfy}))+(D.type!=='dress'?chip('ssport','1',tl('De deporte','Sportswear'),isSport({type:D.type,name:D.name,sport:D.sport})):'')+chip('slaundry','1',t('laundry'),D.laundry)+'</div><p class="note" style="margin:4px 0 0;font-size:12px">'+t('comfy_help')+'</p>';
   var wi=!D.isNew&&S.items.filter(function(x){return x.id===D.id})[0];if(wi&&wi.worn)h+='<div class="inline" style="margin-top:10px"><span class="note" style="flex:1;margin:0">'+t('rw_used')+' '+wi.worn+' '+t('rw_times')+'</span><button class="btn sm" data-act="resetitem">'+t('rw_btn')+'</button></div>';
   h+='<div class="label">'+t('color')+' · '+D.colors.map(function(c){return t('c_'+c)}).join(' + ')+'</div><div class="sw">'+CKEYS.map(function(k){return '<button class="'+(D.colors.indexOf(k)>-1?'on':'')+'" style="background:'+COLORS[k].h+'" aria-label="'+t('c_'+k)+'" data-act="scolor" data-v="'+k+'"></button>'}).join('')+'</div><p class="note" style="margin:6px 0 0;font-size:12px">'+t('color_hint')+'</p>';
@@ -2314,6 +2364,7 @@ document.addEventListener('click',function(e){
     case 'pfield':var pf=v.split('.'),pdd=pdraft();pdd[pf[0]]=(pdd[pf[0]]===pf[1]?'':pf[1]);render();break;
     case 'gender':pdraft().gender=v;render();break;
     case 'pstyle':var ps=pdraft().styles,pi=ps.indexOf(v);if(pi>-1)ps.splice(pi,1);else ps.push(v);render();break;
+    case 'psec':U.pOpen=U.pOpen||{};if(b.getAttribute('data-open')){U.pOpen[v]=1}else U.pOpen[v]=!U.pOpen[v];render();if(U.pOpen[v])setTimeout(function(){var c=document.getElementById('pc-'+v);if(c){var y=c.getBoundingClientRect().top+window.scrollY-((parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdrh'))||70)+8);window.scrollTo({top:y,behavior:'smooth'})}},30);break;
     case 'pddiscard':U.pd=null;render();break;
     case 'pdsave':var pd=pdraft(),pa=P(),yi=$('#pyear');if(yi)pd.year=yi.value.replace(/\D/g,'');var yy=+pd.year,hi=$('#pheight'),wi2=$('#pweight');if(hi)pd.height=hi.value.replace(/\D/g,'');if(wi2)pd.weight=wi2.value.replace(/\D/g,'');var hh=+pd.height,ww=+pd.weight;
       if((pd.height&&(hh<100||hh>230))||(pd.weight&&(ww<30||ww>250))){toast(t('bd_bad'),1800);break}
@@ -2483,9 +2534,9 @@ document.addEventListener('input',function(e){
   if(e.target.id==='tripname'){var tn=tripById(U.tripId);if(tn){tn.name=e.target.value;saveMeta()}return}
   if(e.target.id==='wname'){U.wname=e.target.value;return}
   if(e.target.id==='efname'){if(U.ef)U.ef.name=e.target.value;return}
-  if(e.target.id==='pheight'||e.target.id==='pweight'){pdraft()[e.target.id==='pheight'?'height':'weight']=e.target.value.replace(/\D/g,'').slice(0,3);return}
-  if(e.target.id==='pbold'){pdraft().bold=boldOf(e.target.value);var bn=document.getElementById('pboldl');if(bn)bn.textContent=boldName(pdraft().bold);return}
-  if(e.target.id==='pyear'){pdraft().year=e.target.value.replace(/\D/g,'').slice(0,4);return}
+  if(e.target.id==='pheight'||e.target.id==='pweight'){pdraft()[e.target.id==='pheight'?'height':'weight']=e.target.value.replace(/\D/g,'').slice(0,3);updDirty();return}
+  if(e.target.id==='pbold'){pdraft().bold=boldOf(e.target.value);var bn=document.getElementById('pboldl');if(bn)bn.textContent=boldName(pdraft().bold);updDirty();return}
+  if(e.target.id==='pyear'){pdraft().year=e.target.value.replace(/\D/g,'').slice(0,4);updDirty();return}
   if(e.target.id==='cam'||e.target.id==='gal'){onPickFiles(e.target);return}
   if(e.target.id==='wimg'){onWishImg(e.target);return}
   if(e.target.id==='pimg'){onItemImg(e.target);return}
@@ -2551,7 +2602,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-30 23:05';window.APP_VER=VER;
+(function(){var VER='2026-11-30 23:20';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
