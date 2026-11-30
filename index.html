@@ -803,7 +803,7 @@ function styleCheck(items){var r={block:false,adj:0,notes:[]},sw=items.filter(is
     if(shirts.some(isDShirt)||items.some(isSuit)){r.block=true;r.notes.push(['n',en?'A dress shirt or suit does not go under a sweatshirt.':'La camisa de vestir o el traje no van con sudadera.'])}
     else if(shirts.length){
       if(sw.some(isHoodie)){r.adj-=3;r.notes.push(['n',en?'A collared shirt under a hoodie looks odd; use a crew-neck sweatshirt.':'Camisa bajo sudadera con capucha queda rara; mejor una sudadera de cuello redondo.'])}
-      else{var fb=shirts.map(fabricOf);if(fb.some(function(f){return f==='oxford'||f==='vaquera'||f==='franela'})){r.adj+=.8;r.notes.push(['p',en?'Oxford, denim or flannel shirt under a crew-neck sweatshirt: good smart-casual layering.':'Camisa oxford, vaquera o de franela bajo sudadera de cuello redondo: buena combinación informal arreglada.'])}
+      else{var fb=shirts.map(fabricOf);if(fb.some(function(f){return f==='oxford'||f==='vaquera'||f==='franela'})){r.adj+=.3;r.notes.push(['p',en?'Oxford, denim or flannel shirt under a crew-neck sweatshirt: good smart-casual layering.':'Camisa oxford, vaquera o de franela bajo sudadera de cuello redondo: buena combinación informal arreglada.'])}
         else if(fb.some(function(f){return f==='lino'||f==='popelin'})){r.adj-=1;r.notes.push(['n',en?'Linen or poplin is too fine under a sweatshirt; an oxford works better.':'Lino o popelín son demasiado finos bajo una sudadera; mejor oxford.'])}}}
     if(items.some(isBlazer)){r.adj-=1.5}}
   if(items.some(isSport)&&items.some(function(i){return !isSport(i)&&i.type!=='acc'&&i.type!=='outer'})&&items.some(function(i){return isDressShoe(i)||isDShirt(i)||isBlazer(i)}))r.block=true;
@@ -1610,9 +1610,12 @@ function assignSlots(items,anc){
 function curOccs(){var e=curEv();return e?e.occs.slice():(U.genOcc!=='any'?[U.genOcc]:[])}
 function suggest(){
   gen();if(!U.outfits.length){U.why='';return}
-  var best=Math.max.apply(null,U.outfits.map(function(o){return o.score})),near=U.outfits.filter(function(o){return o.score>=best-3}),c=near.filter(function(o){return !U.seen[o.key]});if(!c.length){U.seen={};c=near}
-  var o=c[Math.floor(Math.pow(Math.random(),2)*c.length)];
-  U.seen[o.key]=1;
+  /* Variety: every piece shown in the last suggestions loses points (more for recent ones), so the same sweatshirt can't win every time. History survives closing the app. */
+  var hist=Array.isArray(S.meta.sugHist)?S.meta.sugHist:[],use={};hist.forEach(function(ids,k){var w=1-k/(hist.length+1);ids.forEach(function(id){use[id]=(use[id]||0)+w})});
+  var pool0=(U.outAll&&U.outAll.length?U.outAll:U.outfits).slice(0,60).filter(function(o){return !U.seen[o.key]});if(!pool0.length){U.seen={};pool0=(U.outAll||U.outfits).slice(0,60)}
+  var cand=pool0.map(function(o){var rep=0;o.items.forEach(function(i){var u=use[i.id]||0;rep+=u*(i.type==='top'||i.type==='outer'||i.type==='dress'?2.6:i.type==='bottom'||i.type==='shoes'?1.8:.8)});return {o:o,v:o.score-rep+Math.random()*1.2}}).sort(function(a,b){return b.v-a.v});
+  var top=cand.filter(function(x){return x.v>=cand[0].v-1.5}),o=top[Math.floor(Math.random()*top.length)].o;
+  U.seen[o.key]=1;hist.unshift(o.items.map(function(i){return i.id}));S.meta.sugHist=hist.slice(0,6);try{saveMeta()}catch(e){}
   var anc0=anchors();U.build=assignSlots(o.items,anc0);
   SLOTS.forEach(function(k){if(!U.build[k])delete U.pins[k]});
   U.editLook=null;U.why=explain(o.items);
@@ -2458,7 +2461,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-30 00:00';window.APP_VER=VER;
+(function(){var VER='2026-11-30 07:10';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
