@@ -294,6 +294,7 @@ button,.chip,.btn,.cat,.ibtn,[data-act]{touch-action:manipulation}
 .fgc p{margin:6px 0 0;font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fgc{display:flex;gap:12px;align-items:center}.fgc .fgi{width:56px;height:72px;object-fit:cover;border-radius:10px;flex:none;background:var(--chip)}.fgc .fgt{min-width:0;flex:1}.fgsug img{width:44px;height:56px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:8px}.cbtns{position:absolute;left:6px;bottom:6px;display:flex;gap:6px;z-index:1}
 .cbtns .flipb{position:static !important}
+.cbtns.r{left:auto;right:6px}
 .cbtns.sbt{left:4px;bottom:28px;gap:4px}
 .cbtns.sbt .flipb{width:30px;height:30px;border:0;padding:0;font-size:16px}
 .flipb{position:absolute;left:6px;bottom:6px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1}.bkp{width:100%;max-height:34vh;object-fit:contain;border-radius:12px;background:var(--chip);display:block}.card .bs{font:500 12px/1.2 var(--mono);color:var(--muted);margin:2px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fgsug{background:var(--card);border-radius:14px;padding:12px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
@@ -908,7 +909,7 @@ function gen0(c){
 function chip(act,val,label,on,count){return '<button class="chip'+(on?' on':'')+'" data-act="'+act+'" data-v="'+esc(val)+'">'+esc(label)+(count!=null?'<small>'+count+'</small>':'')+'</button>'}
 function card(i){
   var tl=itemTypeLabel(i);
-  return '<button class="card'+(i.laundry?' dim':'')+'" data-act="olpeek" data-id="'+i.id+'"><div class="ph"><img src="'+(i.photo2&&U.flip[i.id]?i.photo2:i.photo)+'" alt="'+esc(i.name)+'">'+'<span class="cbtns">'+(i.photo2?'<span class="flipb" role="button" aria-label="'+t('bk_flip')+'" data-act="flipc" data-id="'+i.id+'">↻</span>':'')+'<span class="flipb" role="button" aria-label="'+t('edit_item')+'" data-act="edit" data-id="'+i.id+'"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span></span>'+(i.worn?'<span class="worn">×'+i.worn+'</span>':'')+(i.laundry?'<span class="worn" style="left:6px;right:auto">'+t('f_laundry')+'</span>':'')+'</div>'
+  return '<button class="card'+(i.laundry?' dim':'')+'" data-act="olpeek" data-id="'+i.id+'"><div class="ph"><img src="'+(i.photo2&&U.flip[i.id]?i.photo2:i.photo)+'" alt="'+esc(i.name)+'">'+'<span class="cbtns">'+(i.photo2?'<span class="flipb" role="button" aria-label="'+t('bk_flip')+'" data-act="flipc" data-id="'+i.id+'">↻</span>':'')+'</span><span class="cbtns r"><span class="flipb" role="button" aria-label="'+t('edit_item')+'" data-act="edit" data-id="'+i.id+'"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span></span>'+(i.worn?'<span class="worn">×'+i.worn+'</span>':'')+(i.laundry?'<span class="worn" style="left:6px;right:auto">'+t('f_laundry')+'</span>':'')+'</div>'
    +'<div class="meta"><div class="nm">'+esc(i.name)+'</div>'+((i.brand||i.model||i.size||i.fit)?'<div class="bs">'+esc([[i.brand,i.model].filter(Boolean).join(' '),i.size,fitLbl(i.fit)].filter(Boolean).join(' · '))+'</div>':'')+'<div class="tags">'+dotHTML(i)+'<span class="tag">'+esc(tl)+'</span>'
    +(i.condition&&i.condition!=='good'?'<span class="tag cd-'+i.condition+'">'+t('cond_'+i.condition)+'</span>':'')+(i.occ.length?'<span class="tag">'+esc(occLabel(i.occ[0]))+'</span>':'')+(i.occ.length>1?'<span class="tag">+'+(i.occ.length-1)+'</span>':'')+'</div></div></button>'}
 function pickLabels(){return '<div class="pick"><label class="btn pri" for="gal">'+t('gallery')+'</label><label class="btn" for="cam">'+t('take')+'</label></div>'}
@@ -2508,7 +2509,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-30 11:55';window.APP_VER=VER;
+(function(){var VER='2026-11-30 20:00';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
