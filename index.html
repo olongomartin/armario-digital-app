@@ -322,9 +322,10 @@ button,.chip,.btn,.cat,.ibtn,[data-act]{touch-action:manipulation}
 <input id="avimg" class="vh" type="file" accept="image/*" tabindex="-1">
 <input id="imp" class="vh" type="file" accept="application/json,.json" tabindex="-1">
 <style>
-.zv{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:rgba(0,0,0,.94);touch-action:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.zv{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1000;overscroll-behavior:contain;background:rgba(0,0,0,.94);touch-action:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .zv img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;will-change:transform;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
-.zv .zx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:26px;line-height:1;z-index:1;padding:0}
+.zv .zx{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.65);color:#fff;font-size:28px;line-height:1;z-index:3;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.5);touch-action:manipulation}
+.zv img{position:relative;z-index:1}
 .zv .zh{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font:500 12px/1.2 var(--mono);pointer-events:none}
 .sheet img.photo,.sheet img.bkp,.sheet img.pkimg{cursor:pointer;-webkit-touch-callout:none}
 .sheet .actions{flex-wrap:nowrap;gap:6px}
@@ -378,7 +379,7 @@ document.addEventListener('touchcancel',function(){if(s){s.style.transform='';s=
 var ov=null,img,s=1,x=0,y=0,pts={},st={},lastTap=0,moved=false;
 function apply(){img.style.transform='translate('+x+'px,'+y+'px) scale('+s+')'}
 function clamp(){if(s<=1){s=1;x=0;y=0;return}var r=ov.getBoundingClientRect(),w=img.offsetWidth*s,h=img.offsetHeight*s,mx=Math.max(0,(w-r.width)/2),my=Math.max(0,(h-r.height)/2);x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y))}
-function close(){if(ov){ov.remove();ov=null}}
+function close(){if(ov){ov.remove();ov=null;document.body.style.overflow=''}}
 function list(){return Object.keys(pts).map(function(k){return pts[k]})}
 function snap(){var p=list();st={};if(p.length===2)st={d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1,s:s,x:x,y:y,cx:(p[0].x+p[1].x)/2,cy:(p[0].y+p[1].y)/2};else if(p.length===1)st={px:p[0].x,py:p[0].y,x:x,y:y}}
 function down(e){if(e.target.closest('.zx'))return;try{ov.setPointerCapture(e.pointerId)}catch(_){}pts[e.pointerId]={x:e.clientX,y:e.clientY};if(list().length===1)moved=false;snap()}
@@ -392,9 +393,14 @@ function up(e){if(!pts[e.pointerId])return;var one=list().length===1;delete pts[
 function open(src){close();s=1;x=0;y=0;pts={};ov=document.createElement('div');ov.className='zv';
  ov.innerHTML='<button class="zx" aria-label="Cerrar">×</button><img alt=""><div class="zh">'+((document.documentElement.lang||'es').indexOf('en')===0?'Pinch or double-tap to zoom':'Pellizca o toca dos veces para ampliar')+'</div>';
  img=ov.querySelector('img');img.src=src;apply();document.body.appendChild(ov);
- ov.querySelector('.zx').addEventListener('click',function(e){e.stopPropagation();close()});
+ var zx=ov.querySelector('.zx');zx.addEventListener('click',function(e){e.stopPropagation();close()});zx.addEventListener('pointerup',function(e){e.stopPropagation();e.preventDefault();close()});
  ov.addEventListener('pointerdown',down);ov.addEventListener('pointermove',move);ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);
- ov.addEventListener('wheel',function(e){e.preventDefault();s=Math.max(1,Math.min(5,s*(e.deltaY<0?1.15:1/1.15)));clamp();apply()},{passive:false})}
+ /* Sin zoom con la rueda/scroll: solo se bloquea para que no se mueva la página de fondo. */
+ ov.addEventListener('wheel',function(e){e.preventDefault()},{passive:false});
+ ['gesturestart','gesturechange','gestureend'].forEach(function(g){ov.addEventListener(g,function(e){e.preventDefault()},{passive:false})});
+ ov.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
+ document.body.style.overflow='hidden';
+ if(!window.__zEsc){window.__zEsc=1;document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov)close()})}}
 var SEL='.sheet img.photo,.sheet img.bkp,.sheet img.pkimg',tap=null,lastOpen=0;
 function zimg(t){if(!t||!t.closest)return null;var im=t.closest(SEL);return im&&!im.closest('label')?im:null}
 function go(im){if(Date.now()-lastOpen<600)return;lastOpen=Date.now();open(im.src)}
@@ -558,7 +564,7 @@ var DEF_OCC=['work','weekend','formal','sport','evening'];
 var COLORS={
   black:{h:'#1B1B1B',n:1},white:{h:'#F2F2EF',n:1},grey:{h:'#8B8F94',n:1},beige:{h:'#CDB99A',n:1},brown:{h:'#6B4A32',n:1},navy:{h:'#1D2A4A',n:1},
   blue:{h:'#3F6FB5',a:215},lightblue:{h:'#9FC3E6',a:208},green:{h:'#3F6B4A',a:140},olive:{h:'#6E6B3A',a:60},
-  red:{h:'#B03A3A',a:0},burgundy:{h:'#6D2335',a:345},pink:{h:'#E3A1B5',a:340},orange:{h:'#D98236',a:28},yellow:{h:'#E3C548',a:50},purple:{h:'#6B4A8F',a:275},denimlight:{h:'#7E9CC0',n:1},denimdark:{h:'#2C4567',n:1}
+  red:{h:'#B03A3A',a:0},burgundy:{h:'#6D2335',a:345},pink:{h:'#E3A1B5',a:340},orange:{h:'#D98236',a:28},yellow:{h:'#E3C548',a:50},purple:{h:'#6B4A8F',a:275},aqua:{h:'#3EC1B4',a:174},denimlight:{h:'#7E9CC0',n:1},denimdark:{h:'#2C4567',n:1}
 };
 var CKEYS=Object.keys(COLORS);
 CKEYS.forEach(function(k){var h=COLORS[k].h;COLORS[k].rgb=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]});
@@ -568,7 +574,7 @@ es:{app:'Armario',closet:'Armario',outfits:'Looks',more:'Ajustes',all:'Todo',add
  type_top:'Parte de arriba',type_bottom:'Parte de abajo',type_dress:'Vestido / traje',type_outer:'Abrigo',type_shoes:'Calzado',type_acc:'Complemento',
  occ_work:'Trabajo',occ_weekend:'Fin de semana',occ_formal:'Formal',occ_sport:'Deporte',occ_evening:'Noche',
  season_all:'Todo el año',season_spring:'Primavera',season_summer:'Verano',season_autumn:'Otoño',season_winter:'Invierno',
- c_black:'Negro',c_white:'Blanco',c_grey:'Gris',c_beige:'Beige',c_brown:'Marrón',c_navy:'Marino',c_blue:'Azul',c_lightblue:'Celeste',c_green:'Verde',c_olive:'Oliva',c_red:'Rojo',c_burgundy:'Granate',c_pink:'Rosa',c_orange:'Naranja',c_yellow:'Amarillo',c_purple:'Morado',
+ c_black:'Negro',c_white:'Blanco',c_grey:'Gris',c_beige:'Beige',c_brown:'Marrón',c_navy:'Marino',c_blue:'Azul',c_lightblue:'Celeste',c_green:'Verde',c_olive:'Oliva',c_red:'Rojo',c_burgundy:'Granate',c_pink:'Rosa',c_orange:'Naranja',c_yellow:'Amarillo',c_purple:'Morado',c_aqua:'Aqua',
  empty_h:'Tu armario está vacío',empty_p:'Haz una foto a cada prenda o súbelas desde la galería. El color se detecta solo.',
  take:'Hacer foto',gallery:'Desde la galería',none_filter:'Nada con estos filtros.',
  new_item:'Nueva prenda',edit_item:'Editar prenda',name:'Nombre',type:'Tipo',occasions:'Ocasiones',season:'Temporada',color:'Color',notes:'Notas',
@@ -585,7 +591,7 @@ en:{app:'Wardrobe',closet:'Closet',outfits:'Outfits',more:'Settings',all:'All',a
  type_top:'Tops',type_bottom:'Bottoms',type_dress:'Dress / suit',type_outer:'Outerwear',type_shoes:'Shoes',type_acc:'Accessories',
  occ_work:'Work',occ_weekend:'Weekend',occ_formal:'Formal',occ_sport:'Sport',occ_evening:'Evening',
  season_all:'All year',season_spring:'Spring',season_summer:'Summer',season_autumn:'Autumn',season_winter:'Winter',
- c_black:'Black',c_white:'White',c_grey:'Grey',c_beige:'Beige',c_brown:'Brown',c_navy:'Navy',c_blue:'Blue',c_lightblue:'Light blue',c_green:'Green',c_olive:'Olive',c_red:'Red',c_burgundy:'Burgundy',c_pink:'Pink',c_orange:'Orange',c_yellow:'Yellow',c_purple:'Purple',
+ c_black:'Black',c_white:'White',c_grey:'Grey',c_beige:'Beige',c_brown:'Brown',c_navy:'Navy',c_blue:'Blue',c_lightblue:'Light blue',c_green:'Green',c_olive:'Olive',c_red:'Red',c_burgundy:'Burgundy',c_pink:'Pink',c_orange:'Orange',c_yellow:'Yellow',c_purple:'Purple',c_aqua:'Aqua',
  empty_h:'Your closet is empty',empty_p:'Take a photo of each piece or upload from your gallery. The colour is detected automatically.',
  take:'Take photo',gallery:'From gallery',none_filter:'Nothing matches these filters.',
  new_item:'New item',edit_item:'Edit item',name:'Name',type:'Type',occasions:'Occasions',season:'Season',color:'Colour',notes:'Notes',
@@ -735,7 +741,7 @@ function tieMode(ev){if(!ev||ev.tie==='none')return 'no';return U.tie==='yes'||U
 function tieOK(items){var hasS=items.some(isSuit),hasB=items.some(isBlazer),sh=items.some(function(i){return i.type==='top'&&!isOver(i)&&fm(i)>=3});return (hasS||hasB)&&(sh||hasS&&!items.some(function(i){return i.type==='top'}))}
 var HAIRD={black:5,dkbrown:4,ltbrown:3,red:3,blond:1.5,grey:1},SKIND={fair:1,light:2,medium:3,olive:3.5,tan:4,deep:5};
 var PAL={warm:{good:['beige','brown','olive','green','orange','red','yellow','burgundy','navy','white'],avoid:['purple','pink','grey','lightblue']},
- cool:{good:['navy','blue','lightblue','grey','purple','pink','burgundy','black','white','green'],avoid:['orange','yellow','olive','beige']},
+ cool:{good:['navy','blue','lightblue','aqua','grey','purple','pink','burgundy','black','white','green'],avoid:['orange','yellow','olive','beige']},
  neutral:{good:['navy','blue','green','burgundy','grey','white','beige','lightblue','olive','brown'],avoid:['orange','yellow']}};
 function palFor(){var a=P(),key=[a.hair,a.eyes,a.skin,a.tone].join('|');if(U._pal&&U._pal.key===key)return U._pal.v;
   var tone=a.tone||null;
@@ -2053,7 +2059,7 @@ function renderSheet(){
     else h+='<div class="row"><label class="btn" for="bimg">'+t('bk_add')+'</label></div>'}
   var rec=Array.isArray(S.meta.recentTypes)?S.meta.recentTypes:[],cats=CATS.slice().sort(function(a,b){var ia=rec.indexOf(a),ib=rec.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||CATS.indexOf(a)-CATS.indexOf(b)});
   h+='<div class="label" id="typelbl">'+t('type')+(D.type?'':' · <span style="color:var(--danger);text-transform:none;letter-spacing:0">'+tl('elige uno','pick one')+'</span>')+'</div><div class="row">'+cats.map(function(k){return chip('stype',k,catLabel(k),k.indexOf('top:')===0?(D.type==='top'&&(D.layer||autoLayer(D.name))===k.slice(4)):D.type===k)}).join('')+'</div>';
-  h+='<div class="label">'+t('name')+'</div><input type="text" data-f="name" autocomplete="off" value="'+esc(D.name)+'" placeholder="'+esc(t('name_ph'))+'">'+subDL(D.type,D.name)+(D.type==='top'&&isCasualShirt({type:'top',name:D.name||''})?'<div class="label">'+tl('Tejido','Fabric')+'</div><div class="row">'+FABS.map(function(f){return chip('sfab',f[0],lang()==='en'?f[2]:f[1],fabricOf({name:D.name,fabric:D.fabric})===f[0])}).join('')+'</div>':'')+brandSizeHTML();
+  h+='<div class="label">'+t('name')+'</div><input type="text" data-f="name" autocomplete="off" value="'+esc(D.name)+'" placeholder="'+esc(t('name_ph'))+'">'+subDL(D.type,D.name)+'<div id="fabbox">'+fabHTML()+'</div>'+brandSizeHTML();
   h+='<div class="label">'+t('occasions')+'</div><p class="note" style="margin:0 0 6px;font-size:12px">'+t('occ_help')+'</p><div class="row" id="occrow">'+occList().map(function(o){return chip('tocc',o,occLabel(o),D.occ.indexOf(o)>-1)}).join('')+'</div><p class="note" id="autonote" style="margin:6px 0 0;font-size:12px;'+(D.auto&&!D.manual?'':'display:none')+'">'+t('auto_note')+'</p>';
   h+='<div class="inline" style="margin-top:8px"><input type="text" id="newocc" placeholder="'+t('new_occ')+'"><button class="btn sm" data-act="addocc">'+t('add_occ')+'</button></div>';
   h+='<div class="label">'+t('season')+'</div><div class="row" id="seasrow">'+chip('sseason','all',t('season_all'),!D.season.length)+SEASONS.map(function(k){return chip('sseason',k,t('season_'+k),D.season.indexOf(k)>-1)}).join('')+'</div>';
@@ -2459,7 +2465,10 @@ document.addEventListener('click',function(e){
   }
 });
 /* Picking a chip under a text field: iOS may still be composing the typed word (QuickType) and re-send it after our tap, overwriting the pick. Close the keyboard first and hold the picked value for a moment. */
-function fillField(f,v){var el=$('.sheet input[data-f="'+f+'"]');if(D)D[f]=v;U._pick={f:f,v:v,until:Date.now()+800};if(!el)return;try{el.blur()}catch(e){}el.value=v;setTimeout(function(){if(el.value!==v)el.value=v;if(D&&D[f]!==v)D[f]=v},60);setTimeout(function(){if(el.value!==v)el.value=v;if(D&&D[f]!==v)D[f]=v},350)}
+/* Tejido: visible en el alta en cuanto el nombre indica camisa (se refresca al escribir o elegir etiqueta). */
+function fabHTML(){if(!D||D.type!=='top'||!isCasualShirt({type:'top',name:D.name||''}))return '';return '<div class="label">'+tl('Tejido','Fabric')+'</div><div class="row">'+FABS.map(function(f){return chip('sfab',f[0],lang()==='en'?f[2]:f[1],fabricOf({name:D.name,fabric:D.fabric})===f[0])}).join('')+'</div>'}
+function updFab(){var b=document.getElementById('fabbox');if(b){var h=fabHTML();if(b.innerHTML!==h)b.innerHTML=h}}
+function fillField(f,v){var el=$('.sheet input[data-f="'+f+'"]');if(D)D[f]=v;if(f==='name')setTimeout(updFab,0);U._pick={f:f,v:v,until:Date.now()+800};if(!el)return;try{el.blur()}catch(e){}el.value=v;setTimeout(function(){if(el.value!==v)el.value=v;if(D&&D[f]!==v)D[f]=v},60);setTimeout(function(){if(el.value!==v)el.value=v;if(D&&D[f]!==v)D[f]=v},350)}
 document.addEventListener('input',function(e){
   var pk=U._pick,pf=e.target&&e.target.getAttribute&&e.target.getAttribute('data-f');if(pk&&pf===pk.f&&Date.now()<pk.until&&e.target.value!==pk.v){e.target.value=pk.v;if(D)D[pk.f]=pk.v;return}
   if(e.target.id==='tripname'){var tn=tripById(U.tripId);if(tn){tn.name=e.target.value;saveMeta()}return}
@@ -2474,7 +2483,7 @@ document.addEventListener('input',function(e){
   if(e.target.id==='avimg'){onAvatar(e.target);return}
   if(e.target.id==='q'){U.q=e.target.value;var g=$('#gridbox');if(g)g.innerHTML=gridHTML(mine());return}
   if(e.target.id==='tbox'){if(U.tbox)U.tbox.text=e.target.value;return}
-  var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(f&&D){D[f]=e.target.value;if(D.wish&&(f==='name'||f==='note')){var ws=document.getElementById('wsrch');if(ws)ws.innerHTML=wishSearchHTML()}if(f==='sq'){[].forEach.call(document.querySelectorAll('[data-gs]'),function(a){a.href=gUrl(a.getAttribute('data-gs'),D.sq)})}
+  var f=e.target.getAttribute&&e.target.getAttribute('data-f');if(f&&D){D[f]=e.target.value;if(f==='name')updFab();if(D.wish&&(f==='name'||f==='note')){var ws=document.getElementById('wsrch');if(ws)ws.innerHTML=wishSearchHTML()}if(f==='sq'){[].forEach.call(document.querySelectorAll('[data-gs]'),function(a){a.href=gUrl(a.getAttribute('data-gs'),D.sq)})}
       if(D.frag&&(f==='name'||f==='brand')){var fw=document.getElementById('fgweb');if(fw)fw.innerHTML=fragWebHTML();var fcb=document.getElementById('fcatbox');if(fcb&&f==='name')fcb.innerHTML=fcatChips();var fbb=document.getElementById('fbrandbox');if(fbb&&f==='brand')fbb.innerHTML=fbrandChips(D.brand)}if(D.frag){var fdt=document.getElementById('fgdet');if(fdt)fdt.innerHTML=fragDetHTML()}
       if(f==='brand'&&!D.frag){var bb2=$('#brandbox');if(bb2)bb2.innerHTML=brandChips(D.brand)}
       if(f==='waist'||f==='leg'){D.waist=(D.waist||'').replace(/\D/g,'');D.leg=(D.leg||'').replace(/\D/g,'');D.size=D.waist?D.waist+(D.leg?'×'+D.leg:''):'';var zi2=$('.sheet input[data-f="size"]');if(zi2)zi2.value=D.size;var zb3=$('#sizebox');if(zb3)zb3.innerHTML=sizeChips(D.type,D.size)}
@@ -2533,7 +2542,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-30 20:25';window.APP_VER=VER;
+(function(){var VER='2026-11-30 23:00';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
