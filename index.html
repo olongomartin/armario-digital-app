@@ -1047,10 +1047,12 @@ function viewShop(){var st=U.sview==='stats';
 function agoTxt(ts){if(!ts)return '';var d=Math.floor((Date.now()-ts)/864e5);return d<=0?tl('hoy','today'):d===1?tl('ayer','yesterday'):tl('hace '+d+' días',d+' days ago')}
 function viewStats(m){
   if(!m.length)return '<div class="empty"><h2>'+tl('Estadísticas','Stats')+'</h2><p>'+tl('Añade prendas y marca «Me lo pongo» para ver aquí lo que más usas.','Add items and tap «Wear today» to see what you use most.')+'</p></div>';
+  /* «días vestido»: one outfit worn = one day, not one per garment. Days come from the wear log; items worn before the log existed add at most their own count. */
+  var dset={},legacy=0;m.forEach(function(i){var w=Array.isArray(i.wl)?i.wl:[];w.forEach(function(x){var d=new Date(x);dset[d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()]=1});legacy=Math.max(legacy,(i.worn||0)-w.length)});var days=Object.keys(dset).length+legacy;
   var worn=m.filter(function(i){return i.worn>0}).sort(function(a,b){return b.worn-a.worn||(b.lastWorn||0)-(a.lastWorn||0)}),tot=m.reduce(function(a,i){return a+(i.worn||0)},0),un=m.filter(function(i){return !i.worn}),looks=(S.meta.looks||[]).filter(function(l){return l.profile===P().id});
   var lw=looks.filter(function(l){return l.worn>0}).sort(function(a,b){return b.worn-a.worn}),mm=byId();
   function tile(n,l){return '<div style="flex:1;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center"><b style="display:block;font:600 22px/1.1 var(--display)">'+n+'</b><small class="note" style="font-size:11px">'+l+'</small></div>'}
-  var h='<div style="display:flex;gap:8px;margin:0 0 6px">'+tile(m.length,tl('prendas','items'))+tile(tot,tl('veces puesto','times worn'))+tile(un.length,tl('sin estrenar','never worn'))+tile(lw.length,tl('looks usados','outfits worn'))+'</div>';
+  var h='<div style="display:flex;gap:8px;margin:0 0 6px">'+tile(m.length,tl('prendas','items'))+tile(days,days===1?tl('día vestido','day logged'):tl('días vestido','days logged'))+tile(un.length,tl('sin estrenar','never worn'))+tile(lw.length,lw.length===1?tl('favorito usado','favourite worn'):tl('favoritos usados','favourites worn'))+'</div>';
   if(!worn.length)return h+'<p class="note" style="margin-top:12px">'+tl('Aún no has marcado nada como puesto. Usa «Me lo pongo» en Crear o en Favoritos y aquí verás lo que más te pones.','Nothing marked as worn yet. Use «Wear today» in Create or Favourites and your most worn items will show here.')+'</p>';
   var mx=worn[0].worn;
   function row(i,k){return '<div class="rk"><span class="n">#'+(k+1)+'</span><img src="'+i.photo+'" alt=""><div class="t"><b>'+esc(i.name)+'</b><div class="vb"><i style="width:'+Math.max(4,Math.round(i.worn/mx*100))+'%"></i></div><small>×'+i.worn+(i.lastWorn?' · '+tl('última vez ','last ')+agoTxt(i.lastWorn):'')+'</small></div></div>'}
@@ -2509,7 +2511,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-30 20:00';window.APP_VER=VER;
+(function(){var VER='2026-11-30 20:05';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
