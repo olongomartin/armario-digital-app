@@ -322,6 +322,11 @@ button,.chip,.btn,.cat,.ibtn,[data-act]{touch-action:manipulation}
 <input id="avimg" class="vh" type="file" accept="image/*" tabindex="-1">
 <input id="imp" class="vh" type="file" accept="application/json,.json" tabindex="-1">
 <style>
+.stabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 -16px 12px;padding:4px 16px 6px;position:sticky;top:calc(var(--hdrh,64px));z-index:5;background:var(--bg)}
+.stabs::-webkit-scrollbar{display:none}
+.stabs button{min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:9px 2px;font:600 13px/1 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stabs button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.olpick{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px 4px;margin:0 0 12px}.olpick small{display:block;font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:2px 0 6px}.olpick .chips{margin-bottom:8px;flex-wrap:wrap;overflow:visible}
 .phero{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin:4px 0 10px}
 .phav{position:relative;cursor:pointer;flex:0 0 auto}.phav i{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:600 10px/1 var(--mono);font-style:normal;background:var(--fg);color:var(--bg);padding:3px 6px;border-radius:999px;white-space:nowrap}
 .phi{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.phi>b{font:700 20px/1.1 var(--display)}.phi>span{font-size:12px;color:var(--muted)}
@@ -435,13 +440,13 @@ var TYPES=['top','bottom','dress','outer','shoes','acc'];
 var SUBS={es:{top:['Camisa de vestir','Camisa sport','Camiseta','Camiseta de manga larga','Polo','Polo de manga corta','Polo de manga larga','Jersey','Jersey de cuello redondo','Jersey de pico','Jersey de cremallera','Jersey de cuello con botones','Jersey de cuello alto','Jersey de punto','Cárdigan','Sudadera','Sudadera con capucha','Chaleco','Top','Blusa','Body'],
 bottom:['Pantalón','Pantalón chino','Pantalón de pana','Pantalón de vestir','Pantalón corto','Bermudas','Vaqueros','Vaqueros rotos','Jogger','Pantalón de chándal','Leggins','Falda','Falda midi','Falda vaquera','Mono corto'],
 dress:['Vestido','Vestido largo','Vestido de fiesta','Vestido camisero','Mono','Traje'],
-outer:['Chaqueta','Chaqueta vaquera','Americana','Blazer','Abrigo','Gabardina','Cazadora','Cazadora de cuero','Parka','Plumas','Chubasquero','Cortavientos'],
+outer:['Chaqueta','Chaqueta encerada','Chaqueta acolchada','Chaqueta vaquera','Americana','Blazer','Abrigo','Gabardina','Cazadora','Cazadora de cuero','Parka','Plumas','Chubasquero','Cortavientos'],
 shoes:['Zapatillas','Zapatillas blancas','Zapatos de vestir','Zapatos de cuero','Zapatos de ante','Zapatos Oxford','Zapatos derby','Mocasines','Mocasines de ante','Botas','Botines','Botines de ante','Sandalias','Chanclas','Náuticos','Deportivas','Tacones'],
 acc:['Cinturón','Gorra','Gorro','Bufanda','Pañuelo','Guantes','Corbata','Pajarita','Reloj','Gafas de sol','Bolso','Mochila','Cartera','Collar','Pendientes','Pulsera','Calcetines']},
 en:{top:['Dress shirt','Casual shirt','T-shirt','Long-sleeve tee','Polo','Short-sleeve polo','Long-sleeve polo','Sweater','Crew-neck sweater','V-neck sweater','Half-zip sweater','Button-neck sweater','Turtleneck','Knit sweater','Cardigan','Sweatshirt','Hoodie','Vest','Top','Blouse','Bodysuit'],
 bottom:['Trousers','Chinos','Corduroy trousers','Dress trousers','Shorts','Bermuda shorts','Jeans','Ripped jeans','Joggers','Sweatpants','Leggings','Skirt','Midi skirt','Denim skirt'],
 dress:['Dress','Maxi dress','Party dress','Shirt dress','Jumpsuit','Suit'],
-outer:['Jacket','Denim jacket','Blazer','Coat','Trench coat','Bomber','Leather jacket','Parka','Puffer','Raincoat','Windbreaker'],
+outer:['Jacket','Waxed jacket','Quilted jacket','Denim jacket','Blazer','Coat','Trench coat','Bomber','Leather jacket','Parka','Puffer','Raincoat','Windbreaker'],
 shoes:['Sneakers','White sneakers','Dress shoes','Leather shoes','Suede shoes','Oxford shoes','Derby shoes','Loafers','Suede loafers','Boots','Ankle boots','Suede ankle boots','Sandals','Flip-flops','Boat shoes','Trainers','Heels'],
 acc:['Belt','Cap','Beanie','Scarf','Bandana','Gloves','Tie','Bow tie','Watch','Sunglasses','Bag','Backpack','Wallet','Necklace','Earrings','Bracelet','Socks']}};
 var MSUIT={es:['Traje','Traje de chaqueta','Esmoquin'],en:['Suit','Two-piece suit','Tuxedo']};
@@ -459,6 +464,7 @@ var AUTO=[
  [/sandalia|chancla|flip|alpargata|espadrille/,['spring','summer'],['weekend']],
  [/gafas de sol|sunglass/,['spring','summer'],['weekend']],
  [/chandal|sweatpant|jogger|leggins|legging|deportiv|trainer|running|sport/,[],['sport']],
+ [/encerad|waxed|barbour|acolchad|quilted/,['autumn','winter','spring'],['weekend','work']],
  [/abrigo|parka|plumas|puffer|anorak|trench|gabardina|coat/,['autumn','winter'],['work','weekend']],
  [/bufanda|scarf|gorro|beanie|guante|glove/,['autumn','winter'],['weekend']],
  [/cuello alto|turtleneck|jersey|sweater|punto|knit|lana|wool|cardigan|chaleco|vest\b/,['autumn','winter'],['work','weekend']],
@@ -495,7 +501,7 @@ function layerOK(a,b){return isOver(a)!==isOver(b)}
 var SUBG={
  top:[['jpico','Jerséis de pico','V-neck sweaters',/(jersey|sweater|punto).*pico|v.neck/],['jzip','Jerséis de cremallera','Half-zip sweaters',/(jersey|sweater|punto).*(cremallera|zip)|half.zip|quarter.zip/],['jbot','Cuello con botones','Button-neck sweaters',/(jersey|sweater|punto).*(boton|button)|button.neck|henley/],['jalto','Cuello alto','Turtlenecks',/cuello alto|cuello vuelto|turtleneck|roll.neck/],['jersey','Jerséis','Sweaters',/jersey|sweater|cuello alto|turtleneck|punto|knit|pullover/],['cardigan','Cárdigans','Cardigans',/cardigan|chaleco|\bvest\b/],['sudadera','Sudaderas','Sweatshirts',/sudadera|hoodie|sweatshirt/],['polo','Polos','Polos',/polo/],['camiseta','Camisetas','T-shirts',/camiseta|t-shirt|\btee\b|body|top\b/],['dshirt','Camisas de vestir','Dress shirts',/vestir|dress shirt/],['camisa','Camisas sport','Casual shirts',/camisa|shirt|blusa|blouse/]],
  bottom:[['vaquero','Vaqueros','Jeans',/vaquero|jean|denim/],['chino','Chinos','Chinos',/chino/],['corto','Cortos','Shorts',/corto|short|bermuda/],['falda','Faldas','Skirts',/falda|skirt/],['jogger','Deportivos','Joggers',/jogger|chandal|sweatpant|legging/],['pantalon','Pantalones','Trousers',/pantalon|trouser|pana|corduroy/]],
- outer:[['abrigo','Abrigos','Coats',/abrigo|parka|plumas|puffer|trench|gabardina|coat/],['americana','Americanas','Blazers',/americana|blazer/],['chaqueta','Chaquetas','Jackets',/chaqueta|cazadora|jacket|bomber|cortavientos|chubasquero/]],
+ outer:[['abrigo','Abrigos','Coats',/abrigo|parka|plumas|puffer|trench|gabardina|coat/],['americana','Americanas','Blazers',/americana|blazer/],['encerada','Enceradas y acolchadas','Waxed & quilted',/encerad|waxed|barbour|acolchad|quilted/],['chaqueta','Chaquetas','Jackets',/chaqueta|cazadora|jacket|bomber|cortavientos|chubasquero/]],
  shoes:[['zapatilla','Zapatillas','Sneakers',/zapatilla|sneaker|deportiv|trainer/],['vestir','Zapatos','Dress shoes',/zapato|mocasin|loafer|oxford|nautico|tacon|heel|shoe/],['bota','Botas','Boots',/bota|boot|botin/],['sandalia','Sandalias','Sandals',/sandalia|chancla|flip|sandal/]],
  dress:[['vestido','Vestidos','Dresses',/vestido|dress/],['traje','Trajes','Suits',/traje|suit|mono|jumpsuit/]],
  acc:[['corbata','Corbatas','Ties',/corbata|\btie\b|pajarita|bow tie/],['cinturon','Cinturones','Belts',/cinturon|belt/],['gorro','Gorras y gorros','Hats',/gorra|gorro|cap\b|beanie/],['bufanda','Bufandas y guantes','Scarves',/bufanda|scarf|guante|glove|panuelo/],['bolso','Bolsos','Bags',/bolso|bag|mochila|backpack|cartera|wallet/],['reloj','Relojes y gafas','Watches',/reloj|watch|gafas|sunglass/]]
@@ -746,7 +752,7 @@ var EV=[
  {id:'suit',t:4.4,min:3.5,max:5,tie:'opt',strict:1,occs:['formal','work'],need:['suit','dshirt','oxf']}];
 function evById(id){for(var k=0;k<EV.length;k++)if(EV[k].id===id)return EV[k];return null}
 function curEv(){return U.genEvt?evById(U.genEvt):null}
-var FM=[[/esmoquin|tuxedo|smoking/,5],[/\btraje\b(?! de bano)|\bsuit\b/,4.5],[/corbata|pajarita|\btie\b|bow tie/,4],[/dress shoe|zapato.*vestir|zapatos? (de )?vestir|oxford shoe|zapatos? oxford|derby|brogue/,4],[/camisa de vestir|dress shirt/,4],[/pantalon de vestir|dress trouser/,4],[/americana|blazer/,3.5],[/mocasin|loafer/,3],[/vestido de fiesta|party dress|fiesta/,3.5],[/falda midi|midi skirt/,3],[/\bblusa\b|blouse/,3],[/chandal|jogger|sweatpant|legging|deportiv|running|trainer|sport/,0],[/bermuda|corto|short|sandalia|chancla|flip/,.5],[/sudadera|hoodie|sweatshirt/,.5],[/camisa.*(lino|oxford|franela|vaquer|denim|chambray|pana)|(linen|oxford|flannel|denim|chambray|corduroy) shirt/,2.4],[/camisa|\bshirt\b/,3],[/chaleco|\bvest\b/,3],[/gabardina|trench|abrigo|\bcoat\b/,3],[/cuello alto|turtleneck|jersey|sweater|punto|knit|cardigan/,2.5],[/chino/,2.5],[/botin|\bbota|boot|chelsea/,2.5],[/\bpolo\b/,2],[/pana|corduroy/,2],[/chaqueta|cazadora|bomber|jacket/,2],[/parka|plumas|puffer/,1.5],[/vaquero|jean|denim/,1.5],[/zapatilla|sneaker/,1.2],[/camiseta|t-shirt|\btee\b|\btop\b/,1],[/cinturon|belt|reloj|watch/,3],[/vestido|dress/,3]];
+var FM=[[/esmoquin|tuxedo|smoking/,5],[/\btraje\b(?! de bano)|\bsuit\b/,4.5],[/corbata|pajarita|\btie\b|bow tie/,4],[/dress shoe|zapato.*vestir|zapatos? (de )?vestir|oxford shoe|zapatos? oxford|derby|brogue/,4],[/camisa de vestir|dress shirt/,4],[/pantalon de vestir|dress trouser/,4],[/americana|blazer/,3.5],[/mocasin|loafer/,3],[/vestido de fiesta|party dress|fiesta/,3.5],[/falda midi|midi skirt/,3],[/\bblusa\b|blouse/,3],[/chandal|jogger|sweatpant|legging|deportiv|running|trainer|sport/,0],[/bermuda|corto|short|sandalia|chancla|flip/,.5],[/sudadera|hoodie|sweatshirt/,.5],[/camisa.*(lino|oxford|franela|vaquer|denim|chambray|pana)|(linen|oxford|flannel|denim|chambray|corduroy) shirt/,2.4],[/camisa|\bshirt\b/,3],[/chaleco|\bvest\b/,3],[/gabardina|trench|abrigo|\bcoat\b/,3],[/cuello alto|turtleneck|jersey|sweater|punto|knit|cardigan/,2.5],[/chino/,2.5],[/botin|\bbota|boot|chelsea/,2.5],[/\bpolo\b/,2],[/pana|corduroy/,2],[/encerad|waxed|barbour|acolchad|quilted/,2.3],[/chaqueta|cazadora|bomber|jacket/,2],[/parka|plumas|puffer/,1.5],[/vaquero|jean|denim/,1.5],[/zapatilla|sneaker/,1.2],[/camiseta|t-shirt|\btee\b|\btop\b/,1],[/cinturon|belt|reloj|watch/,3],[/vestido|dress/,3]];
 function fm(i){var q=nrm(i.name||''),r=null;for(var k=0;k<FM.length;k++)if(FM[k][0].test(q)){r=FM[k][1];break}
   if(r===null)r={top:2,bottom:2,shoes:2,outer:2,dress:3,acc:2}[i.type]||2;
   var o=i.occ||[];if(o.indexOf('formal')>-1&&r<3&&o.length<3)r=Math.max(r,3);
@@ -1064,8 +1070,8 @@ function occLooks(o,skip){
 function occLooksAll(m){var key=[JSON.stringify(S.meta.olCoat||{}),m.length,U.genSeason,U.tie,U.suitTie?1:0,(S.meta.looks||[]).length,P().id,P().gender,[P().height,P().weight,P().hair,P().eyes,P().skin,P().tone].join(),occList().join()].join('|');
   if(!U.olc||U.olc.key!==key){var d={};occList().forEach(function(o){d[o]=occLooks(o)});EV.forEach(function(e){d['ev:'+e.id]=occLooks('ev:'+e.id)});U.olc={key:key,data:d}}return U.olc.data}
 function evHas(k,m){return m.some(function(i){return k==='bs'?(isSuit(i)||isBlazer(i)):k==='suit'?isSuit(i):k==='tie'?isTie(i):k==='dshirt'?(i.type==='top'&&!isOver(i)&&fm(i)>=3.5):k==='dshoes'?(i.type==='shoes'&&fm(i)>=3.5):k==='oxf'?isOxf(i):false})}
-function evSectionHTML(m,data,mm,all){var h='<h2 class="sec">'+t('ev_ol')+'</h2>',f=G()==='f';
-  EV.forEach(function(e){var key='ev:'+e.id,ls=data[key]||[];h+='<div class="olc"><div class="oh"><b>'+t('ev_'+e.id)+'</b>'+(ls.length?'<button class="olrb" data-act="olref1" data-id="'+esc(key)+'" aria-label="'+esc(t('ol_more'))+'" title="'+esc(t('ol_more'))+'">↻</button>':'')+'</div><p class="evd" style="margin:0 0 8px">'+t('evd_'+e.id)+'</p>'+(e.id==='suit'&&!f&&m.some(isTie)?'<label class="row" style="gap:8px;align-items:center;margin:0 0 8px;font-size:14px"><input type="checkbox" data-act="suittie"'+(U.suitTie?' checked':'')+'> '+t('tie_yes')+'</label>':'')+(function(){var fr=myFrags().length?fragFor(e.season||curSeason(),[e.id].concat(e.occs),1)[0]:null;return fr?'<p class="evd" style="margin:0 0 8px"><b>'+t('fg_tip')+':</b> '+esc(fr.f.name)+'</p>':''})();
+function evSectionHTML(m,data,mm,all){var h='',f=G()==='f';
+  EV.forEach(function(e){var key='ev:'+e.id,ls=data[key]||[];if(key!==U.olSel)return;h+='<div class="olc"><div class="oh"><b>'+t('ev_'+e.id)+'</b>'+(ls.length?'<button class="olrb" data-act="olref1" data-id="'+esc(key)+'" aria-label="'+esc(t('ol_more'))+'" title="'+esc(t('ol_more'))+'">↻</button>':'')+'</div><p class="evd" style="margin:0 0 8px">'+t('evd_'+e.id)+'</p>'+(e.id==='suit'&&!f&&m.some(isTie)?'<label class="row" style="gap:8px;align-items:center;margin:0 0 8px;font-size:14px"><input type="checkbox" data-act="suittie"'+(U.suitTie?' checked':'')+'> '+t('tie_yes')+'</label>':'')+(function(){var fr=myFrags().length?fragFor(e.season||curSeason(),[e.id].concat(e.occs),1)[0]:null;return fr?'<p class="evd" style="margin:0 0 8px"><b>'+t('fg_tip')+':</b> '+esc(fr.f.name)+'</p>':''})();
     ls.forEach(function(l,k){h+=olLookHTML(key,l,k,mm)});
     if(!ls.length)h+='<p class="olm" style="margin-top:0">'+t('ol_none')+'</p>';
     var ms=e.need.filter(function(k){return !evHas(k,m)&&!(f&&(k==='suit'||k==='tie'))});
@@ -1073,8 +1079,11 @@ function evSectionHTML(m,data,mm,all){var h='<h2 class="sec">'+t('ev_ol')+'</h2>
       h+='<div class="gap" style="margin:6px 0 0"><div class="gh"><span class="dot" style="background:'+COLORS[c.color].h+'"></span><b>'+esc(c.name)+'</b></div><div class="gf"><small>'+typeLabel(c.type)+'</small>'+(c.inWish?'<span class="tag">'+t('gap_in')+'</span>':'<button class="btn sm" data-act="gapadd" data-id="'+c.id+'">'+t('gap_add')+'</button>')+'</div></div>'})}
     h+='</div>'});return h}
 function occSectionHTML(m){
-  var data=occLooksAll(m),mm=byId(),all=gaps(m,true),h='<h2 class="sec" style="margin-top:4px">'+t('ol_title')+'</h2><p class="note" style="margin:0 0 4px">'+t('ol_help')+' '+t('ol_season')+' '+t('season_'+(U.genSeason==='any'?curSeason():U.genSeason)).toLowerCase()+(climCity()?' · '+esc(climCity())+tl(', unos ',', about ')+Math.round(climTemp())+' °C '+tl('de media estos días','on average these days'):'')+'.</p>';
+  var data=occLooksAll(m),mm=byId(),all=gaps(m,true),h='<p class="note" style="margin:0 0 8px">'+t('ol_season')+' '+t('season_'+(U.genSeason==='any'?curSeason():U.genSeason)).toLowerCase()+(climCity()?' · '+esc(climCity())+tl(', unos ',', about ')+Math.round(climTemp())+' °C '+tl('de media estos días','on average these days'):'')+'.</p>';
+  var keys=occList().concat(EV.map(function(e){return 'ev:'+e.id}));if(keys.indexOf(U.olSel)<0)U.olSel=keys[0];var sel=U.olSel;
+  h+='<div class="olpick"><small>'+tl('Ocasión','Occasion')+'</small><div class="chips">'+occList().map(function(o){return chip('olsel',o,occLabel(o),sel===o)}).join('')+'</div><small>'+tl('Evento','Event')+'</small><div class="chips">'+EV.map(function(e){return chip('olsel','ev:'+e.id,t('ev_'+e.id),sel==='ev:'+e.id)}).join('')+'</div></div>';
   occList().forEach(function(o){
+    if(o!==sel)return;
     var ls=data[o]||[];h+='<div class="olc"><div class="oh"><b>'+esc(occLabel(o))+'</b>'+(ls.length?'<button class="olrb" data-act="olref1" data-id="'+esc(o)+'" aria-label="'+esc(t('ol_more'))+'" title="'+esc(t('ol_more'))+'">↻</button>':'')+'</div>'+(o==='sport'&&!ls.length?'<p class="olm" style="margin-top:0">'+(m.some(isSport)?tl('Te faltan prendas de deporte para montar un look completo.','Not enough sportswear for a full outfit.'):tl('No tienes prendas de deporte.','You have no sportswear.'))+' '+tl('Marca «De deporte» en las que uses para entrenar.','Tick «Sportswear» on the items you train in.')+'</p>':'');
     ls.forEach(function(l,k){h+=olLookHTML(o,l,k,mm)});
     if(!ls.length&&o!=='sport')h+='<p class="olm" style="margin-top:0">'+t('ol_none')+'</p>';
@@ -1084,9 +1093,14 @@ function occSectionHTML(m){
         h+='<div class="gap" style="margin:6px 0 0"><div class="gh"><span class="dot" style="background:'+COLORS[c.color].h+'"></span><b>'+esc(c.name)+'</b></div><div class="gf"><small>'+typeLabel(ty)+'</small>'+(c.inWish?'<span class="tag">'+t('gap_in')+'</span>':'<button class="btn sm" data-act="gapadd" data-id="'+c.id+'">'+t('gap_add')+'</button>')+'</div></div>'})}
     h+='</div>'});
   return h+evSectionHTML(m,data,mm,all)}
-function viewShop(){var st=U.sview==='stats';
-  var tg='<div class="togc"><div class="tog" style="grid-template-columns:1fr 1fr"><button class="'+(st?'':'on')+'" data-act="sview" data-v="shop">'+IC.spark.replace('<svg','<svg style="width:20px;height:20px;flex:none"')+t('insights')+'</button><button class="'+(st?'on':'')+'" data-act="sview" data-v="stats">'+IC.chart.replace('<svg','<svg style="width:20px;height:20px;flex:none"')+tl('Estadísticas','Stats')+'</button></div></div>';
-  return tg+(st?viewStats(mine()):'<p class="note" style="margin:0 0 6px">'+t('shop_sub')+'</p>'+viewInsights(mine()))}
+/* Personal Shopper: una pestaña por tema en vez de una página interminable. */
+var SHOPT=[['looks','Looks','Outfits'],['palette','Paleta','Palette'],['items','Prendas','Items'],['gaps','Te falta','Missing'],['stats','Datos','Stats']];
+function shopTab(){var v=U.sview==='shop'||!U.sview?'looks':U.sview;return SHOPT.some(function(x){return x[0]===v})?v:'looks'}
+function viewShop(){var v=shopTab(),m=mine();
+  var h='<div class="stabs" role="tablist">'+SHOPT.map(function(x){return '<button role="tab" class="'+(v===x[0]?'on':'')+'" data-act="sview" data-v="'+x[0]+'" aria-selected="'+(v===x[0])+'">'+(lang()==='en'?x[2]:x[1])+'</button>'}).join('')+'</div>';
+  if(v==='stats')return h+viewStats(m);
+  if(m.length<3)return h+'<div class="empty"><h2>'+t('insights')+'</h2><p>'+t('in_need')+'</p></div>';
+  return h+viewInsights(m,v)}
 function agoTxt(ts){if(!ts)return '';var d=Math.floor((Date.now()-ts)/864e5);return d<=0?tl('hoy','today'):d===1?tl('ayer','yesterday'):tl('hace '+d+' días',d+' days ago')}
 function viewStats(m){
   if(!m.length)return '<div class="empty"><h2>'+tl('Estadísticas','Stats')+'</h2><p>'+tl('Añade prendas y marca «Me lo pongo» para ver aquí lo que más usas.','Add items and tap «Wear today» to see what you use most.')+'</p></div>';
@@ -1109,18 +1123,21 @@ function viewStats(m){
   if(old.length)h+='<h2 class="sec">'+tl('Hace tiempo que no te pones','Not worn in a while')+'</h2>'+old.map(function(i){return '<div class="rk"><img src="'+i.photo+'" alt=""><div class="t"><b>'+esc(i.name)+'</b><small>'+tl('última vez ','last ')+agoTxt(i.lastWorn)+'</small></div></div>'}).join('');
   if(un.length)h+='<h2 class="sec">'+tl('Sin estrenar','Never worn')+' ('+un.length+')</h2><div style="display:flex;flex-wrap:wrap;gap:6px">'+un.slice(0,12).map(function(i){return '<img src="'+i.photo+'" alt="'+esc(i.name)+'" title="'+esc(i.name)+'" style="width:52px;height:66px;object-fit:cover;border-radius:6px;background:var(--chip)">'}).join('')+'</div>';
   return h}
-function viewInsights(m){
-  if(m.length<3)return '<div class="empty"><h2>'+t('insights')+'</h2><p>'+t('in_need')+'</p></div>';
+function viewInsights(m,v){
   var rk=m.filter(function(i){return (PARTNERS[i.type]||[]).length}).map(function(i){var p=partnersOf(i,m);return {i:i,ok:p.ok,tot:p.tot,pct:p.tot?p.ok/p.tot:0}}).filter(function(r){return r.tot>0});
   rk.sort(function(a,b){return b.pct-a.pct||b.ok-a.ok});
   function row(r,n){return '<div class="rk"><span class="n">'+(n?'#'+n:'')+'</span><img src="'+r.i.photo+'" alt=""><div class="t"><b>'+esc(r.i.name)+'</b><div class="vb"><i style="width:'+Math.round(r.pct*100)+'%"></i></div><small>'+t('in_with')+' '+r.ok+' '+t('in_of')+' '+r.tot+' '+t('in_pieces')+'</small></div></div>'}
-  var h=advisorHTML(m)+occSectionHTML(m)+'<h2 class="sec">'+t('in_rank')+'</h2><p class="note" style="margin:0 0 4px">'+t('in_rank_h')+'</p>'+rk.slice(0,5).map(function(r,k){return row(r,k+1)}).join('');
+  if(v==='looks')return occSectionHTML(m);
+  if(v==='palette')return advisorHTML(m);
+  var h='';
+  if(v==='items'){h+='<h2 class="sec" style="margin-top:4px">'+t('in_rank')+'</h2><p class="note" style="margin:0 0 4px">'+t('in_rank_h')+'</p>'+rk.slice(0,5).map(function(r,k){return row(r,k+1)}).join('');
   if(rk.length>=8){h+='<h2 class="sec">'+t('in_low')+'</h2>'+rk.slice(-3).reverse().map(function(r){return row(r,0)}).join('')}
   var used=m.filter(function(i){return i.worn>0}).sort(function(a,b){return b.worn-a.worn}).slice(0,3),un=m.filter(function(i){return !i.worn}).length;
   var rn=m.filter(function(i){return i.condition==='worn'||i.condition==='retire'}).sort(function(a,b){return (b.condition==='retire'?1:0)-(a.condition==='retire'?1:0)});
   if(rn.length){h+='<h2 class="sec">'+t('in_renew')+'</h2><p class="note" style="margin:0 0 4px">'+t('in_renew_h')+'</p>'+rn.map(function(i){return '<div class="rk"><img src="'+i.photo+'" alt=""><div class="t"><b>'+esc(i.name)+'</b><span class="tag cd-'+i.condition+'">'+t('cond_'+i.condition)+'</span></div><button class="btn sm" data-act="simil" data-id="'+i.id+'">'+t('sim_btn')+'</button></div>'}).join('')}
+  return h}
   var gp=gaps(m);
-  h+='<h2 class="sec">'+t('in_gaps')+'</h2><p class="note" style="margin:0">'+t('in_gaps_h')+'</p>';
+  h+='<h2 class="sec" style="margin-top:4px">'+t('in_gaps')+'</h2><p class="note" style="margin:0">'+t('in_gaps_h')+'</p>';
   if(!gp.length)h+='<p class="note">'+t('gap_ok')+'</p>';
   gp.forEach(function(c){
     h+='<div class="gap"><div class="gh"><span class="dot" style="background:'+COLORS[c.color].h+'"></span><b>'+esc(c.name)+'</b></div><p class="note" style="margin:6px 0 0">'+esc(c.why)+'</p>'
@@ -1315,7 +1332,7 @@ var IC={
  gear:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>'};
 function profilePct(){var a=P(),n=0;if(a.photo)n++;if(a.gender)n++;if(a.year)n++;if(a.height&&a.weight)n++;if(a.hair&&a.eyes&&a.skin)n++;if((a.styles||[]).length)n++;if(mine().length>=5)n++;if((S.meta.looks||[]).some(function(l){return l.profile===a.id}))n++;return Math.round(n*100/8)}
 function headerHTML(p){
-  var T={closet:t('closet'),create:t('create'),favs:t('favs'),editfav:t('favs'),shop:(U.sview==='stats'?tl('Estadísticas','Stats'):t('insights')),more:t('more')}[U.tab]||t('app'),pct=profilePct(),C=2*Math.PI*20;
+  var T={closet:t('closet'),create:t('create'),favs:t('favs'),editfav:t('favs'),shop:t('insights'),more:t('more')}[U.tab]||t('app'),pct=profilePct(),C=2*Math.PI*20;
   return '<header class="top ahd"><button class="aring'+(U.tab==='more'?' on':'')+'" data-act="settings" aria-label="'+t('more')+' · '+esc(p.name)+'"><svg viewBox="0 0 44 44" fill="none" stroke-width="3"><circle class="rb" cx="22" cy="22" r="20"/><circle class="rf" cx="22" cy="22" r="20" stroke-dasharray="'+(C*pct/100).toFixed(1)+' '+C.toFixed(1)+'"/></svg><span class="av"'+avStyle(p)+'>'+(p.photo?'':esc((p.name||'?').charAt(0).toUpperCase()))+'</span></button>'
    +'<div class="aht"><b>'+esc(T)+'</b><small>'+esc(p.name)+(pct<100?' · '+tl('perfil','profile')+' '+pct+'%':'')+'</small></div>'
    +(S.meta.profiles.length>1?'<div class="seg">'+S.meta.profiles.map(function(q){return '<button class="'+(q.id===p.id?'on':'')+'" data-act="profile" data-id="'+q.id+'">'+esc(q.name)+'</button>'}).join('')+'</div>':'')
@@ -2437,6 +2454,7 @@ document.addEventListener('click',function(e){
     case 'lang':S.meta.lang=v;saveMeta();render();if(U.sheet)renderSheet();break;
     case 'export':exportData();break;
     case 'sview':U.sview=v;render();window.scrollTo(0,0);break;
+    case 'olsel':U.olSel=v;render();break;
     case 'cview':U.cview=v;U.tripId=null;render();window.scrollTo(0,0);break;
     case 'addwish':openWish(null);break;
     case 'addfrag':openFrag(null);break;
@@ -2602,7 +2620,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-11-30 23:20';window.APP_VER=VER;
+(function(){var VER='2026-12-01 09:40';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
