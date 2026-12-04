@@ -750,7 +750,9 @@ function daysSince(i){return i.lastWorn?(Date.now()-i.lastWorn)/864e5:30}
 function occSel(){var a=Array.isArray(U.occSel)?U.occSel:null;if(a&&a.length&&a[0]===U.genOcc)return a.slice();return U.genOcc&&U.genOcc!=='any'?[U.genOcc]:[]}
 function seaSel(){var a=Array.isArray(U.seaSel)?U.seaSel:null;if(a&&a.length&&a[0]===U.genSeason)return a.slice();return U.genSeason&&U.genSeason!=='any'?[U.genSeason]:[]}
 function seasonOK(i){var gs=seaSel();if(!gs.length)return true;if(gs.length>1)return gs.some(function(g){return seasonOK1(i,g)});return seasonOK1(i,gs[0])}
-function seasonOK1(i,g){var s=ns(i.season);if(s.length)return s.indexOf(g)>-1||(g==='summer'&&i.type==='top'&&s.indexOf('spring')>-1&&!isOver(i));
+/* Camiseta (capa base): vale todo el año; en invierno va debajo de jersey o sudadera. */
+function isAllYearTee(i){return !!i&&i.type==='top'&&!isOver(i)&&/camiseta|t-shirt|\btee\b/.test(nrm(i.name||''))&&!/tirantes|tank|sin mangas|sleeveless/.test(nrm(i.name||''))}
+function seasonOK1(i,g){if(isAllYearTee(i))return true;var s=ns(i.season);if(s.length)return s.indexOf(g)>-1||(g==='summer'&&i.type==='top'&&s.indexOf('spring')>-1&&!isOver(i));
   var q=nrm(i.name||'');if(/camiseta|t-shirt|\btee\b|body|\btop\b|polo|camisa|shirt/.test(q))return true;
   var a=autoClass(i.name);if(a&&a.season.length){if(a.season.indexOf(g)>-1)return true;if(g==='spring'&&a.season.indexOf('autumn')>-1)return true;return false}return true}
 var EV=[
@@ -821,7 +823,7 @@ var SPORT_RE=/chandal|jogger|sweatpant|legging|mallas|deport|running|trainer|\bs
 function isSport(i){if(!i||i.type==='dress')return false;if(i.sport===true)return true;if(i.sport===false)return false;if(Array.isArray(i.occ)&&i.occ.length===1&&i.occ[0]==='sport')return true;return SPORT_RE.test(nrm(i.name||''))}
 function sportOK(i){return isSport(i)}
 var COLDN=/bufanda|scarf|gorro|beanie|guante|glove|abrigo|parka|plumas|puffer|anorak|\blana\b|wool|cuello alto|turtleneck/,WARMN=/sandalia|chancla|flip|bermuda|short|\bcorto|banador|swim|bikini|tirantes|\btank|alpargata|espadrille|gafas de sol|sunglass/;
-function effSeason(i){var s=ns(i.season);if(s.length)return s;var a=autoClass(i.name);return a&&a.season.length?a.season:[]}
+function effSeason(i){if(isAllYearTee(i))return [];var s=ns(i.season);if(s.length)return s;var a=autoClass(i.name);return a&&a.season.length?a.season:[]}
 function seasonClash(items){var cold=false,warm=false;
   for(var k=0;k<items.length;k++){var q=nrm(items[k].name||'');if(COLDN.test(q)&&!/short|bermuda|corto/.test(q))cold=true;if(WARMN.test(q))warm=true}
   if(cold&&warm)return true;
@@ -860,6 +862,7 @@ function styleCheck(items){var r={block:false,adj:0,notes:[]},sw=items.filter(is
       if(sw.some(isHoodie)){r.adj-=3;r.notes.push(['n',en?'A collared shirt under a hoodie looks odd; use a crew-neck sweatshirt.':'Camisa bajo sudadera con capucha queda rara; mejor una sudadera de cuello redondo.'])}
       else{var fb=shirts.map(fabricOf);if(fb.some(function(f){return f==='oxford'||f==='vaquera'||f==='franela'})){r.adj+=.3;r.notes.push(['p',en?'Oxford, denim or flannel shirt under a crew-neck sweatshirt: good smart-casual layering.':'Camisa oxford, vaquera o de franela bajo sudadera de cuello redondo: buena combinación informal arreglada.'])}
         else if(fb.some(function(f){return f==='lino'||f==='popelin'})){r.adj-=1;r.notes.push(['n',en?'Linen or poplin is too fine under a sweatshirt; an oxford works better.':'Lino o popelín son demasiado finos bajo una sudadera; mejor oxford.'])}}}
+    if(items.some(isAllYearTee)&&!items.some(isSport)){r.adj+=.4;r.notes.push(['p',en?'T-shirt under a sweatshirt: an easy casual basic all year round.':'Camiseta bajo sudadera: básico informal que vale todo el año.'])}
     if(items.some(isBlazer)){r.adj-=1.5}}
   if(items.some(isSport)&&items.some(function(i){return !isSport(i)&&i.type!=='acc'&&i.type!=='outer'})&&items.some(function(i){return isDressShoe(i)||isDShirt(i)||isBlazer(i)}))r.block=true;
   /* Pantalón de vestir: solo con prendas arregladas arriba y zapato de piel/ante. */
@@ -2643,7 +2646,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-02 23:35';window.APP_VER=VER;
+(function(){var VER='2026-12-04 06:20';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
