@@ -374,7 +374,7 @@ h3.pgrp{font:700 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.0
 .ahd .seg{margin-left:0;flex:0 1 auto;max-width:42%}
 .aic{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--card);color:var(--fg);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:0}
 .aic.on{background:var(--fg);color:var(--bg)}
-.spc{display:flex;gap:6px;margin:0 0 10px;background:var(--card);border-radius:14px;padding:4px;box-shadow:0 1px 3px rgba(0,0,0,.06)}.spc button{flex:1;border:0;background:transparent;color:var(--muted);font:600 14px/1 var(--sans,inherit);padding:11px 8px;border-radius:11px;cursor:pointer;min-height:40px}.spc button.on{background:var(--ink,#111);color:var(--bg,#fff)}
+.spc{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:var(--chip);border-radius:10px;margin:0 0 10px}.spc button{border:0;background:transparent;color:var(--muted);font-weight:600;padding:7px 6px;border-radius:8px;min-height:36px;font-size:14px;letter-spacing:.2px}.spc button.on{background:var(--fg);color:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.18)}
 .togc{background:var(--card);border-radius:18px;padding:0 4px;margin:0 0 10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .togc .tog{grid-template-columns:repeat(4,1fr);background:transparent;padding:0;margin:0;gap:0;border-radius:0}
 .togc .tog button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px;border-radius:0;padding:10px 2px 8px;background:transparent;box-shadow:none;border-bottom:3px solid transparent;color:var(--muted);font:500 12.5px/1.1 var(--body)}
@@ -2655,7 +2655,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-04 22:10';window.APP_VER=VER;
+(function(){var VER='2026-12-04 22:25';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
