@@ -1040,6 +1040,7 @@ function pickLabels(){return '<div class="pick"><label class="btn pri" for="gal"
 var PARTNERS={top:['bottom','outer','shoes'],bottom:['top','outer','shoes'],dress:['outer','shoes'],outer:['top','bottom','dress','shoes'],shoes:['top','bottom','dress','outer'],acc:[]};
 function compat(A,B){
   if((PARTNERS[A.type]||[]).indexOf(B.type)<0)return false;
+  var fa=fm(A),fb=fm(B);if(Math.max(fa,fb)>=4&&Math.min(fa,fb)<3)return false;if(Math.abs(fa-fb)>2)return false;
   var sa=ns(A.season),sb=ns(B.season);if(sa.length&&sb.length&&!sa.some(function(k){return sb.indexOf(k)>-1}))return false;
   return itemPair(A,B)+pairPattern(A,B)>=1;
 }
@@ -2752,7 +2753,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-05 02:40';window.APP_VER=VER;
+(function(){var VER='2026-12-05 02:50';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
