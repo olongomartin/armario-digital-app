@@ -1751,7 +1751,7 @@ function gridHTML(m){
       &&fl('fstat').every(function(st){return fstatOK(i,st)})
       &&(U.favail==='all'||(U.favail==='sell'?i.parked==='sell':(U.favail==='parked')===isParked(i)))&&(U.space!=='sport'||U.fsport==='all'||sportsOf(i).indexOf(U.fsport)>-1)&&(!fl('fcol').length||cols(i).some(function(c){return fl('fcol').indexOf(c)>-1}))&&(!fl('fbrand').length||fl('fbrand').indexOf(i.brand)>-1)&&(!fl('fsize').length||fl('fsize').indexOf(i.size)>-1)&&(!fl('ffit').length||fl('ffit').indexOf(i.fit)>-1)
       &&(!q||i.name.toLowerCase().indexOf(q)>-1||(i.brand||'').toLowerCase().indexOf(q)>-1||(i.model||'').toLowerCase().indexOf(q)>-1)});
-  var cs=U.csort||'new',vs={};if(cs==='vers')f.forEach(function(i){var p=(PARTNERS[i.type]||[]).length?partnersOf(i,m):{ok:0,tot:0};vs[i.id]=p.tot?p.ok/p.tot+p.ok/1000:0});
+  var cs=U.csort||'new',vs={};if(cs==='vers')f.forEach(function(i){var p=(PARTNERS[i.type]||[]).length?partnersOf(i,m):{ok:0,tot:0};vs[i.id]=(p.tot?p.ok/p.tot+p.ok/1000:0)*(i.type==='shoes'?.55:i.type==='acc'?.4:i.type==='outer'?.85:1)});
   f.sort(cs==='worn'?function(a,b){return (b.worn||0)-(a.worn||0)||(b.lastWorn||0)-(a.lastWorn||0)}:cs==='least'?function(a,b){return (a.worn||0)-(b.worn||0)||(a.lastWorn||0)-(b.lastWorn||0)||a.created-b.created}:cs==='vers'?function(a,b){return vs[b.id]-vs[a.id]}:function(a,b){return b.created-a.created});
   var srt='<div class="row" style="gap:6px;margin:0 0 8px;align-items:center"><small class="note" style="margin:0 4px 0 0">'+tl('Ordenar','Sort')+'</small>'+[['new',tl('Últimas añadidas','Newest')],['worn',tl('Más puestas','Most worn')],['least',tl('Menos puestas','Least worn')],['vers',tl('Más versátiles','Most versatile')]].map(function(x){return chip('csort',x[0],x[1],cs===x[0])}).join('')+'</div>';
   var cnt='<p class="note" style="margin:0 0 8px;font-size:13px"><b>'+f.length+'</b> '+(f.length<m.length?tl('de '+m.length+' prendas con estos filtros','of '+m.length+' items with these filters'):(f.length===1?tl('prenda','item'):tl('prendas','items')))+'</p>';
@@ -2749,7 +2749,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-05 02:15';window.APP_VER=VER;
+(function(){var VER='2026-12-05 02:30';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
