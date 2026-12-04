@@ -1340,10 +1340,11 @@ function filterBar(){var a=[],en=lang()==='en';
   return '<div class="fbar"><span>'+t('fb_title')+'</span>'+a.map(function(x){return '<button class="fx" data-act="fclr" data-v="'+x[0]+'">'+esc(x[1])+'<b>×</b></button>'}).join('')+(a.length>1?'<button class="fc" data-act="fclr" data-v="all">'+t('fb_clear')+'</button>':'')+'</div>'}
 function closetBody(m){
   if(!m.length)return '<div class="empty"><h2>'+t('empty_h')+'</h2><p>'+t('empty_p')+'</p><div class="pick" style="width:100%;max-width:300px">'+pickLabels().replace('<div class="pick">','').replace(/<\/div>$/,'')+'</div></div>';
-  var cnt={},rp={};m.forEach(function(i){var ck=catOf(i);cnt[ck]=(cnt[ck]||0)+1;if(!rp[ck]||i.created>rp[ck].created)rp[ck]=i});
-  var newest=m.slice().sort(function(a,b){return b.created-a.created})[0];
+  var ms=(U.space==='sport'&&U.fsport!=='all')?m.filter(function(i){return sportsOf(i).indexOf(U.fsport)>-1}):m;if(!ms.length)ms=m;
+  var cnt={},rp={};ms.forEach(function(i){var ck=catOf(i);cnt[ck]=(cnt[ck]||0)+1;if(!rp[ck]||i.created>rp[ck].created)rp[ck]=i});
+  var newest=ms.slice().sort(function(a,b){return b.created-a.created})[0];if(U.ftype!=='all'&&U.ftype.split(':')[0]&&!cnt[U.ftype]&&ms!==m&&CATS.indexOf(U.ftype)>-1){U.ftype='all';U.fsub='all'}
   function cat(k,label,ph){return '<button class="cat'+(U.ftype===k?' on':'')+'" data-act="ftype" data-v="'+k+'"><span class="cimg"><img src="'+ph+'" alt=""></span><span class="clb">'+esc(label)+'</span></button>'}
-  var h=filterBar()+'<div class="cats">'+cat('all',t('all'),newest.photo)+CATS.filter(function(k){return cnt[k]}).map(function(k){return cat(k,catLabel(k),rp[k].photo)}).join('')+'</div>'+subRow(m)+fabRow(m);
+  var h=filterBar()+'<div class="cats">'+cat('all',t('all'),newest.photo)+CATS.filter(function(k){return cnt[k]}).map(function(k){return cat(k,catLabel(k),rp[k].photo)}).join('')+'</div>'+subRow(ms)+fabRow(ms);
   var nu=m.filter(function(i){return !i.lastWorn||daysSince(i)>30}).length,nl=m.filter(function(i){return i.laundry}).length,nc=m.filter(isComfy).length;
   var nr=m.filter(function(i){return i.condition==='worn'||i.condition==='retire'}).length;
   (function(){var a=fl('fstat').filter(function(x){return !(x==='laundry'&&!nl)&&!(x==='renew'&&!nr)&&!(x==='comfy'&&!nc)});U.fstat=a.length?a.join('|'):'all'})();
@@ -2670,7 +2671,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-04 23:35';window.APP_VER=VER;
+(function(){var VER='2026-12-04 23:50';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
