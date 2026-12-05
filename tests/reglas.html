@@ -82,6 +82,8 @@ function run(){
  // Color: neutros clásicos de hombre
  T('Celeste + verde + beige + oliva + blanco: combina bien (≥70) y sin choques',function(){var a=X("analyze([byId().shirt,byId().gknit,byId().chino,byId().plumas,byId().snk])");return a.score>=70&&!a.reasons.some(function(n){return /compiten/.test(n[1])})});
  T('Sin corbata sugerida en un look con zapatillas',function(){return !X("accSuggest([byId().shirt,byId().gknit,byId().chino,byId().snk]).some(function(x){return /corbata/i.test(String(x))})")});
+ T('Jersey sin capa base: avisa de que falta',function(){return X("analyze([byId().knit,byId().chino,byId().derby]).reasons").some(function(n){return /capa base/.test(n[1])})});
+ T('Generador: nunca jersey o sudadera sin capa base',function(){return X("(function(L){return L.every(function(l){var t=l.map(function(id){return byId()[id]}).filter(function(i){return i.type==='top'});return !t.length||t.some(function(i){return !isOver(i)})||l.some(function(id){return byId()[id].type==='dress'})})})")(L)});
  // Deporte
  T('Botas de fútbol van a la sección Fútbol',function(){return X("sportsOf(byId().fboots).indexOf('football')>-1")});
  var ok=res.filter(function(r){return r[0]}).length;

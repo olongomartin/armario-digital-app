@@ -1958,6 +1958,8 @@ function analyze(items){
   var sb=null;
   for(var s1=0;s1<n&&!sb;s1++)for(var s2=s1+1;s2<n;s2++){var qa=ns(items[s1].season),qb=ns(items[s2].season);if(qa.length&&qb.length&&!qa.some(function(k){return qb.indexOf(k)>-1})){sb=[items[s1],items[s2]];break}}
   if(sb){R.push(['n',tpl('an_season_bad',sb[0].name,sb[1].name)]);pts-=15}
+  /* Capa media sin capa base debajo (jersey o sudadera directamente sobre la piel). */
+  var tps=items.filter(function(i){return i.type==='top'});if(tps.length&&tps.every(isOver)&&!items.some(function(i){return i.type==='dress'})){R.push(['n',tl('Falta la capa base: pon una camisa, camiseta o polo debajo del '+tps[0].name.toLowerCase()+'.','Missing base layer: add a shirt, tee or polo under the '+tps[0].name.toLowerCase()+'.')]);pts-=8}
   if(hardSeasonClash(items)){if(!sb)R.push(['n',tl('Prendas de frío con prendas de verano: no se combinan.','Cold-weather pieces with summer pieces do not go together.')]);pts=Math.min(pts-45,25)}
   if(!items.some(function(i){return i.type==='shoes'}))R.push(['i',t('an_no_shoes')]);
   var stc=styleCheck(items);stc.notes.forEach(function(x){if(!(stc.block&&x[0]==='p'))R.push(x)});if(stc.block)pts=Math.min(pts-45,30);else pts+=Math.max(-12,Math.min(6,stc.adj*6));
@@ -2879,7 +2881,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-06 00:15';window.APP_VER=VER;
+(function(){var VER='2026-12-06 00:25';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
