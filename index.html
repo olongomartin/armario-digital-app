@@ -714,7 +714,7 @@ function $(s){return document.querySelector(s)}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function P(){return S.meta.profiles.filter(function(p){return p.id===S.meta.active})[0]||S.meta.profiles[0]}
 function occList(){if(U.space==='sport')return ['sport'];return DEF_OCC.filter(function(o){return o!=='sport'}).concat(S.meta.customOcc||[])}
-function occLabel(k){return k.indexOf('x:')===0?k.slice(2):t('occ_'+k)}
+function occLabel(k){return k.indexOf('x:')===0?k.slice(2):k.indexOf('ev:')===0?t('ev_'+k.slice(3)):t('occ_'+k)}
 function myWish(){var id=P().id;return S.wish.filter(function(w){return w.profile===id&&(w.space==='sport'?'sport':'main')===U.space})}
 /* Prenda apartada (no la uso de momento: me queda pequeña, grande u otro motivo). Se ve en el armario pero no entra en outfits. */
 var PARK=[['tight','Me queda pequeña','Too tight'],['loose','Me queda grande','Too big'],['other','Apartada','Set aside'],['sell','Para vender en Vinted','To sell on Vinted']];
@@ -936,7 +936,7 @@ function isOxf(i){var q=nrm(i.name||'');return i.type==='shoes'&&/oxford/.test(q
 /* Oxford negro = el zapato del traje (y el traje solo lleva Oxford negro). */
 function isBlackOxf(i){return isOxf(i)&&(cols(i)[0]==='black'||/negro|black/.test(nrm(i.name||'')))}
 function suitOK(i,ev){return i.type==='dress'?isSuit(i):i.type==='top'?isDShirt(i):i.type==='shoes'?isBlackOxf(i):i.type==='acc'?(isTie(i)&&tieMode(ev)==='yes'):false}
-function evOK(i){var ev=curEv();if(ev&&ev.strict)return suitOK(i,ev);if(!ev||i.type==='acc')return true;var f=fm(i);if(i.type==='dress'&&!isSuit(i))return f>=ev.min-1.5&&f<=ev.max+1;return f>=ev.min-(i.type==='top'&&!isOver(i)?2:1)&&f<=ev.max+1}
+function evOK(i){var ev=curEv();if(ev&&ev.strict)return suitOK(i,ev);if(!ev||i.type==='acc')return true;if((i.occ||[]).indexOf('ev:'+ev.id)>-1)return true;var f=fm(i);if(i.type==='dress'&&!isSuit(i))return f>=ev.min-1.5&&f<=ev.max+1;return f>=ev.min-(i.type==='top'&&!isOver(i)?2:1)&&f<=ev.max+1}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function nonNeutral(items){var h={};items.forEach(function(i){cols(i).forEach(function(c){if(COLORS[c]&&!COLORS[c].n)h[c]=1})});return Object.keys(h)}
 /* ===== Outfit rules, in the order they apply =====
@@ -1014,7 +1014,7 @@ function rainScore(items,c){if(!c||!c.rain)return 0;var s=0;items.forEach(functi
   if(i.type==='shoes'&&/ante|suede/.test(q))s-=2;if(i.type==='shoes'&&/sandalia|chancla|alpargata|espadrille/.test(q))s-=3});
   if(!items.some(function(i){return i.type==='outer'}))s-=1;return s}
 function scoreOutfit(items){
-  var s=0,n=0,c=U._ctx||genCtx();s+=rainScore(items,c);
+  var s=0,n=0,c=U._ctx||genCtx();var tagB=0;if(c.ev){var et='ev:'+c.ev.id;items.forEach(function(i){if((i.occ||[]).indexOf(et)>-1)tagB+=2.5})}
   for(var a=0;a<items.length;a++)for(var b=a+1;b<items.length;b++){
     var A=items[a],B=items[b],v=itemPair(A,B)+pairPattern(A,B);
     if(A.occ.length&&B.occ.length){var sh=A.occ.some(function(o){return B.occ.indexOf(o)>-1});v+=sh?.4:-.8}
@@ -1035,7 +1035,7 @@ function scoreOutfit(items){
   s+=bodyAdj(items)*2.2+palAdj(items)*2;
   if(U.comfy)items.forEach(function(i){if(i.type!=='acc')s+=isComfy(i)?1.5:-1.5});
   var fw=U.fresh?.2:.07;items.forEach(function(i){s+=Math.min(daysSince(i),30)*fw;if(U.useWish&&i.wish)s+=.9;if(i.condition==='new')s+=.2;else if(i.condition==='worn')s-=.4;else if(i.condition==='retire')s-=.9;s+=styleHit(i)*.8});if(bl>=3&&nh>=1&&nh<=3)s+=bl===4?.8:.4;else if(bl<=1&&nh===0)s+=.5;
-  return s+Math.random()*.8;
+  return s+tagB+rainScore(items,c)+Math.random()*.8;
 }
 function anchors(){var m=byId(),a={};SLOTS.forEach(function(k){if(U.pins[k]&&U.build[k]&&m[U.build[k]])a[k]=m[U.build[k]]});return a}
 function poolOf(type,anc){return anc[type]?[anc[type]]:pool(type)}
@@ -1475,7 +1475,7 @@ function closetBody(m){
   var act=U.focc!=='all'||U.fstat!=='all'||U.fseason!=='all'||U.fbrand!=='all'||U.fsize!=='all'||U.ffit!=='all'||U.fcol!=='all'||U.favail!=='all';
   h+='<div class="srow"><label class="sbox">'+IC.search+'<input type="text" id="q" aria-label="'+t('search')+'" placeholder="'+t('search')+'" value="'+esc(U.q)+'"></label><button class="ibtn" data-act="tfilters" aria-label="'+t('filters')+'" aria-pressed="'+(U.showF?'true':'false')+'">'+IC.sliders+(act?'<i></i>':'')+'</button></div>';
   var np=m.filter(isParked).length;if(!np&&U.favail!=='all')U.favail='all';
-  if(U.showF||act)h+='<div class="fpanel">'+(np?'<div class="chips">'+chip('favail','all',tl('Todas','All'),U.favail==='all')+chip('favail','active',tl('Activas','Active'),U.favail==='active',m.length-np)+chip('favail','parked','⏸ '+tl('Apartadas','Set aside'),U.favail==='parked',np)+(m.filter(function(i){return i.parked==='sell'}).length?chip('favail','sell','🏷 Vinted',U.favail==='sell',m.filter(function(i){return i.parked==='sell'}).length):'')+'</div>':'')+colRow(cl)+'<div class="chips">'+chip('fseason','all',t('season_all'),!fl('fseason').length)+SEASONS.map(function(k){return chip('fseason',k,t('season_'+k),fl('fseason').indexOf(k)>-1)}).join('')+'</div><div class="chips">'+chip('focc','all',t('all'),!fl('focc').length)+occList().map(function(o){return chip('focc',o,occLabel(o),fl('focc').indexOf(o)>-1)}).join('')+'</div><div class="chips">'+chip('fstat','all',t('all'),!fl('fstat').length)+chip('fstat','unused',t('f_unused'),fl('fstat').indexOf('unused')>-1,nu)+(nr?chip('fstat','renew',t('f_renew'),fl('fstat').indexOf('renew')>-1,nr):'')+(nl?chip('fstat','laundry',t('f_laundry'),fl('fstat').indexOf('laundry')>-1,nl):'')+(nc?chip('fstat','comfy',t('comfy_f'),fl('fstat').indexOf('comfy')>-1,nc):'')+'</div>'+(Object.keys(bl).length?'<div class="chips">'+chip('fbrand','all',t('br_f'),!fl('fbrand').length)+Object.keys(bl).sort(function(a,b){return bl[b]-bl[a]}).map(function(b){return chip('fbrand',b,b,fl('fbrand').indexOf(b)>-1,bl[b])}).join('')+'</div>':'')+(Object.keys(fl0).length?'<div class="chips">'+chip('ffit','all',t('fit_f'),!fl('ffit').length)+FITS.filter(function(v){return fl0[v]}).map(function(v){return chip('ffit',v,fitLbl(v),fl('ffit').indexOf(v)>-1,fl0[v])}).join('')+'</div>':'')+(Object.keys(zl).length?'<div class="chips">'+chip('fsize','all',t('sz_f'),!fl('fsize').length)+SZL.concat(SZN,SZS).filter(function(z,k,a){return a.indexOf(z)===k&&zl[z]}).concat(Object.keys(zl).filter(function(z){return SZL.concat(SZN,SZS).indexOf(z)<0})).map(function(z){return chip('fsize',z,z,fl('fsize').indexOf(z)>-1,zl[z])}).join('')+'</div>':'')+'</div>';
+  if(U.showF||act)h+='<div class="fpanel">'+(np?'<div class="chips">'+chip('favail','all',tl('Todas','All'),U.favail==='all')+chip('favail','active',tl('Activas','Active'),U.favail==='active',m.length-np)+chip('favail','parked','⏸ '+tl('Apartadas','Set aside'),U.favail==='parked',np)+(m.filter(function(i){return i.parked==='sell'}).length?chip('favail','sell','🏷 Vinted',U.favail==='sell',m.filter(function(i){return i.parked==='sell'}).length):'')+'</div>':'')+colRow(cl)+'<div class="chips">'+chip('fseason','all',t('season_all'),!fl('fseason').length)+SEASONS.map(function(k){return chip('fseason',k,t('season_'+k),fl('fseason').indexOf(k)>-1)}).join('')+'</div><div class="chips">'+chip('focc','all',t('all'),!fl('focc').length)+occList().map(function(o){return chip('focc',o,occLabel(o),fl('focc').indexOf(o)>-1)}).join('')+EV.filter(function(e){return m.some(function(i){return (i.occ||[]).indexOf('ev:'+e.id)>-1})}).map(function(e){return chip('focc','ev:'+e.id,t('ev_'+e.id),fl('focc').indexOf('ev:'+e.id)>-1)}).join('')+'</div><div class="chips">'+chip('fstat','all',t('all'),!fl('fstat').length)+chip('fstat','unused',t('f_unused'),fl('fstat').indexOf('unused')>-1,nu)+(nr?chip('fstat','renew',t('f_renew'),fl('fstat').indexOf('renew')>-1,nr):'')+(nl?chip('fstat','laundry',t('f_laundry'),fl('fstat').indexOf('laundry')>-1,nl):'')+(nc?chip('fstat','comfy',t('comfy_f'),fl('fstat').indexOf('comfy')>-1,nc):'')+'</div>'+(Object.keys(bl).length?'<div class="chips">'+chip('fbrand','all',t('br_f'),!fl('fbrand').length)+Object.keys(bl).sort(function(a,b){return bl[b]-bl[a]}).map(function(b){return chip('fbrand',b,b,fl('fbrand').indexOf(b)>-1,bl[b])}).join('')+'</div>':'')+(Object.keys(fl0).length?'<div class="chips">'+chip('ffit','all',t('fit_f'),!fl('ffit').length)+FITS.filter(function(v){return fl0[v]}).map(function(v){return chip('ffit',v,fitLbl(v),fl('ffit').indexOf(v)>-1,fl0[v])}).join('')+'</div>':'')+(Object.keys(zl).length?'<div class="chips">'+chip('fsize','all',t('sz_f'),!fl('fsize').length)+SZL.concat(SZN,SZS).filter(function(z,k,a){return a.indexOf(z)===k&&zl[z]}).concat(Object.keys(zl).filter(function(z){return SZL.concat(SZN,SZS).indexOf(z)<0})).map(function(z){return chip('fsize',z,z,fl('fsize').indexOf(z)>-1,zl[z])}).join('')+'</div>':'')+'</div>';
   return h+'<div id="gridbox">'+gridHTML(m)+'</div>';
 }
 var IC={
@@ -2336,7 +2336,7 @@ function renderSheet(){
   var rec=Array.isArray(S.meta.recentTypes)?S.meta.recentTypes:[],cats=CATS.slice().sort(function(a,b){var ia=rec.indexOf(a),ib=rec.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||CATS.indexOf(a)-CATS.indexOf(b)});
   h+='<div class="label" id="typelbl">'+t('type')+(D.type?'':' · <span style="color:var(--danger);text-transform:none;letter-spacing:0">'+tl('elige uno','pick one')+'</span>')+'</div><div class="row">'+cats.map(function(k){return chip('stype',k,catLabel(k),k.indexOf('top:')===0?(D.type==='top'&&(D.layer||autoLayer(D.name))===k.slice(4)):D.type===k)}).join('')+'</div>';
   h+='<div class="label">'+t('name')+'</div><input type="text" data-f="name" autocomplete="off" value="'+esc(D.name)+'" placeholder="'+esc(t('name_ph'))+'">'+subDL(D.type,D.name)+'<div id="fabbox">'+fabHTML()+'</div>'+brandSizeHTML();
-  h+='<div class="label">'+t('occasions')+'</div><p class="note" style="margin:0 0 6px;font-size:12px">'+t('occ_help')+'</p><div class="row" id="occrow">'+occList().map(function(o){return chip('tocc',o,occLabel(o),D.occ.indexOf(o)>-1)}).join('')+'</div><p class="note" id="autonote" style="margin:6px 0 0;font-size:12px;'+(D.auto&&!D.manual?'':'display:none')+'">'+t('auto_note')+'</p>';
+  h+='<div class="label">'+t('occasions')+'</div><p class="note" style="margin:0 0 6px;font-size:12px">'+t('occ_help')+'</p><div class="row" id="occrow">'+occList().map(function(o){return chip('tocc',o,occLabel(o),D.occ.indexOf(o)>-1)}).join('')+'</div>'+(U.space==='sport'&&D.space==='sport'?'':'<div class="label">'+tl('Planes','Plans')+'</div><div class="row" id="evrow">'+EV.map(function(e){return chip('tocc','ev:'+e.id,t('ev_'+e.id),D.occ.indexOf('ev:'+e.id)>-1)}).join('')+'</div>')+'<p class="note" id="autonote" style="margin:6px 0 0;font-size:12px;'+(D.auto&&!D.manual?'':'display:none')+'">'+t('auto_note')+'</p>';
   h+='<div class="inline" style="margin-top:8px"><input type="text" id="newocc" placeholder="'+t('new_occ')+'"><button class="btn sm" data-act="addocc">'+t('add_occ')+'</button></div>';
   h+='<div class="label">'+t('season')+'</div><div class="row" id="seasrow">'+chip('sseason','all',t('season_all'),!D.season.length)+SEASONS.map(function(k){return chip('sseason',k,t('season_'+k),D.season.indexOf(k)>-1)}).join('')+'</div>';
   h+='<div class="label">'+t('pattern')+'</div><div class="row">'+chip('spat','',t('pat_solid'),!D.pattern)+PATS.map(function(k){return chip('spat',k,t('pat_'+k),D.pattern===k)}).join('')+'</div>';
@@ -2874,7 +2874,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-05 20:50';window.APP_VER=VER;
+(function(){var VER='2026-12-05 21:00';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
