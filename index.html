@@ -637,18 +637,18 @@ function climCity(){var z=climTZ().split('/');return z.length>1?z[z.length-1].re
 function climTemp(d){if(!d){var wt=wxTemp();if(wt!=null)return wt}d=d||new Date();var z=climTZ(),T=/Atlantic\/(Canary|Madeira)/.test(z)?[18,18,19,19,20,22,24,25,25,23,21,19]:/Europe\/(Madrid|Lisbon)|Africa\/Ceuta/.test(z)?[6,7.5,10.5,13,17,22.5,26,25.5,21,15,9.5,6.5]:/Europe\/(Rome|Athens|Malta)|Asia\/Nicosia/.test(z)?[9,10,12,15,19,24,27,27,23,18,14,10]:[3,4,7,11,15,19,21,21,17,12,7,4];
   var mo=d.getMonth()+(climSouth()?6:0),f=(d.getDate()-15)/30,a=((mo%12)+12)%12,b=(((mo+(f<0?-1:1))%12)+12)%12;return T[a]+(T[b]-T[a])*Math.abs(f)}
 /* Tiempo real: Open-Meteo (gratis, sin clave). Ubicación del móvil si la das; si no, Madrid. Se cachea 1 h. */
-function wxFresh(){var w=S.meta&&S.meta.wx;return w&&Date.now()-w.t<3*36e5&&new Date(w.t).toDateString()===new Date().toDateString()?w:null}
-function wxFetch(force){if(TESTMODE||U._wxBusy||(!force&&S.meta.wx&&Date.now()-S.meta.wx.t<36e5))return;U._wxBusy=1;
+function wxFresh(){if(S.meta&&S.meta.wxOff)return null;var w=S.meta&&S.meta.wx;return w&&Date.now()-w.t<3*36e5&&new Date(w.t).toDateString()===new Date().toDateString()?w:null}
+function wxFetch(force){if(TESTMODE||S.meta.wxOff||U._wxBusy||(!force&&S.meta.wx&&Date.now()-S.meta.wx.t<36e5))return;U._wxBusy=1;
   var go=function(lat,lon,geo){var u='https://api.open-meteo.com/v1/forecast?latitude='+lat.toFixed(3)+'&longitude='+lon.toFixed(3)+'&current=temperature_2m,precipitation,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=1&timezone=auto';
     fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var d=j.daily||{},c=j.current||{};
       S.meta.wx={t:Date.now(),geo:!!geo,cur:c.temperature_2m,max:(d.temperature_2m_max||[])[0],min:(d.temperature_2m_min||[])[0],rain:(d.precipitation_probability_max||[])[0]||0,code:(d.weather_code||[])[0]};saveMeta();U.olc=null;U._wxBusy=0;render()})
     .catch(function(){U._wxBusy=0;if(force)toast(tl('No he podido consultar el tiempo','Could not get the weather'),2500)})};
-  var fb=function(){var L=S.meta.wxLoc;if(L)go(L[0],L[1],1);else go(40.4168,-3.7038,0)};
-  if(navigator.geolocation&&S.meta.wxGeo!==false){navigator.geolocation.getCurrentPosition(function(p){S.meta.wxLoc=[p.coords.latitude,p.coords.longitude];go(p.coords.latitude,p.coords.longitude,1)},function(){S.meta.wxGeo=false;fb()},{timeout:8000,maximumAge:6*36e5})}else fb()}
+  var fb=function(){var L=S.meta.useLoc===false?null:S.meta.wxLoc;if(L)go(L[0],L[1],1);else go(40.4168,-3.7038,0)};
+  if(navigator.geolocation&&S.meta.useLoc!==false&&S.meta.wxGeo!==false){navigator.geolocation.getCurrentPosition(function(p){S.meta.wxLoc=[p.coords.latitude,p.coords.longitude];go(p.coords.latitude,p.coords.longitude,1)},function(){S.meta.wxGeo=false;fb()},{timeout:8000,maximumAge:6*36e5})}else fb()}
 function wxIcon(c){return c==null?'🌡':c===0?'☀️':c<=2?'🌤':c===3?'☁️':c<=48?'🌫':c<=67||(c>=80&&c<=82)?'🌧':c<=77||c===85||c===86?'❄️':'⛈'}
 function wxTemp(){var w=wxFresh();if(!w||w.max==null)return null;return (w.max*2+w.min)/3}
 function wxRain(){var w=wxFresh();return !!(w&&(w.rain>=50||(w.code>=51&&w.code<=67)||(w.code>=80&&w.code<=82)))}
-function wxHTML(){var w=wxFresh();if(!w)return '<div class="wxrow"><span>'+tl('Tiempo de hoy no disponible','Today’s weather unavailable')+'</span><button class="btn sm" data-act="wxref">'+tl('Consultar','Check')+'</button></div>';
+function wxHTML(){if(S.meta.wxOff)return '';var w=wxFresh();if(!w)return '<div class="wxrow"><span>'+tl('Tiempo de hoy no disponible','Today’s weather unavailable')+'</span><button class="btn sm" data-act="wxref">'+tl('Consultar','Check')+'</button></div>';
   return '<div class="wxrow"><span>'+wxIcon(w.code)+' <b>'+tl('Hoy','Today')+' '+Math.round(w.cur!=null?w.cur:wxTemp())+'°</b> · '+Math.round(w.min)+'–'+Math.round(w.max)+'° · '+tl('lluvia ','rain ')+Math.round(w.rain)+'%'+(w.geo?'':' · Madrid')+'</span><button class="btn sm" data-act="wxref" aria-label="'+tl('Actualizar tiempo','Refresh weather')+'">↻</button></div>'}
 function curSeason(){var t=climTemp(),m=(new Date().getMonth()+(climSouth()?6:0))%12;if(t>=21)return 'summer';if(t<=10)return 'winter';return m>=1&&m<=6?'spring':'autumn'}
 var DEF_OCC=['casual','work','weekend','evening','formal','sport'];
@@ -2208,6 +2208,7 @@ function pSum(k){var a=pdraft(),en=lang()==='en',x=[];
   if(k==='occ'){var n=(S.meta.customOcc||[]).length;return n?(S.meta.customOcc||[]).map(occLabel).join(', '):tl('Ninguna todavía','None yet')}
   if(k==='profs')return S.meta.profiles.map(function(p){return p.name}).join(', ');
   if(k==='lang')return lang()==='en'?'English':'Español';
+  if(k==='wx')return S.meta.wxOff?tl('Desactivado','Off'):(S.meta.useLoc===false?tl('Activado · Madrid (sin ubicación)','On · Madrid (no location)'):tl('Activado · con tu ubicación','On · using your location'));
   if(k==='search')return S.meta.simProf?t('sp_on'):t('sp_off');
   if(k==='backup')return S.meta.lastBackup?tl('Última hace ','Last ')+Math.max(0,Math.floor((Date.now()-S.meta.lastBackup)/864e5))+' '+t('days')+(en?' ago':''):tl('Nunca','Never');
   if(k==='adv')return tl('Reiniciar contador de puestas','Reset wear counter');return ''}
@@ -2259,7 +2260,7 @@ function viewMore(){
   h+='<h3 class="pgrp">'+tl('Organización','Organisation')+'</h3>';
   h+=pCard('occ','🗓',t('occ_custom'),occ)+pCard('profs','👥',t('profiles'),profs);
   h+='<h3 class="pgrp">'+tl('App','App')+'</h3>';
-  h+=pCard('backup','☁️',t('backup'),bk)+pCard('lang','🌐',t('lang'),lng)+pCard('search','🔎',t('sp_pf_title'),sp)+pCard('adv','⚙️',tl('Avanzado','Advanced'),adv);
+  h+=pCard('backup','☁️',t('backup'),bk)+pCard('wx','🌦',tl('Tiempo y ubicación','Weather & location'),'<div class="label">'+tl('Tiempo real en los looks','Live weather in outfits')+'</div><div class="chips">'+chip('wxon','1',tl('Activado','On'),!S.meta.wxOff)+chip('wxon','0',tl('Desactivado','Off'),!!S.meta.wxOff)+'</div>'+(S.meta.wxOff?'':'<div class="label">'+tl('Usar mi ubicación','Use my location')+'</div><div class="chips">'+chip('wxloc','1',tl('Sí','Yes'),S.meta.useLoc!==false)+chip('wxloc','0',tl('No, usar Madrid','No, use Madrid'),S.meta.useLoc===false)+'</div>')+'<p class="note" style="margin:8px 0 0;font-size:12px">'+tl('La ubicación solo se usa para pedir la previsión del día y se guarda en tu móvil. Si el iPhone no te la pide, revisa Ajustes del iPhone › Privacidad › Localización.','Location is only used to get today’s forecast and stays on your phone.')+'</p>')+pCard('lang','🌐',t('lang'),lng)+pCard('search','🔎',t('sp_pf_title'),sp)+pCard('adv','⚙️',tl('Avanzado','Advanced'),adv);
   h+='<p class="note" style="margin-top:18px;text-align:center;font-size:12px">'+tl('Versión ','Version ')+(window.APP_VER||'')+'</p>';
   h+='<div id="pdbar" class="pdbar"'+(pdDirty()?'':' hidden')+'><span>'+tl('Cambios sin guardar','Unsaved changes')+'</span><button class="btn sm" data-act="pddiscard">'+tl('Descartar','Discard')+'</button><button class="btn sm pri" data-act="pdsave">'+tl('Guardar','Save')+'</button></div>';
   return h;
@@ -2692,6 +2693,8 @@ document.addEventListener('click',function(e){
       if(fl('focc').indexOf(v)>-1)ftog('focc',v);if(U.genOcc===v)U.genOcc='any';saveMeta();render();break;
     case 'lang':S.meta.lang=v;saveMeta();render();if(U.sheet)renderSheet();break;
     case 'export':exportData();break;
+    case 'wxon':S.meta.wxOff=v==='0';if(S.meta.wxOff){S.meta.wx=null}U.olc=null;saveMeta();render();if(!S.meta.wxOff)wxFetch(true);break;
+    case 'wxloc':S.meta.useLoc=v==='1';S.meta.wxGeo=undefined;if(!S.meta.useLoc)S.meta.wxLoc=null;S.meta.wx=null;U.olc=null;saveMeta();render();wxFetch(true);break;
     case 'vinted':D={id:id};U.sheet='vinted';renderSheet();break;
     case 'vcopy':(function(){var it=byId()[D.id];if(!it)return;var a=vintedAd(it);copyText(v==='title'?a.title:a.desc,'copied')})();break;
     case 'vphotos':(function(){var it=byId()[D.id];if(!it)return;var ph=[it.photo,it.photo2].filter(Boolean);
@@ -2699,7 +2702,7 @@ document.addEventListener('click',function(e){
         if(navigator.canShare&&navigator.canShare({files:fs}))return navigator.share({files:fs});fs.forEach(function(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()})}).catch(function(){})})();break;
     case 'openwish':openWish(id);break;
     case 'gowish':U.tab='closet';U.cview='wish';render();window.scrollTo(0,0);break;
-    case 'wxref':S.meta.wxGeo=undefined;wxFetch(true);toast(tl('Consultando el tiempo…','Checking the weather…'),1200);break;
+    case 'wxref':if(S.meta.useLoc!==false)S.meta.wxGeo=undefined;wxFetch(true);toast(tl('Consultando el tiempo…','Checking the weather…'),1200);break;
     case 'sview':U.sview=v;render();window.scrollTo(0,0);break;
     case 'olsel':U.olSel=v;render();break;
     case 'fsport':U.fsport=(U.fsport===v?'all':v);if(U.tab==='create'){U.build={};U.pins={};try{suggest()}catch(e){}}render();break;
@@ -2870,7 +2873,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-05 20:30';window.APP_VER=VER;
+(function(){var VER='2026-12-05 20:40';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
