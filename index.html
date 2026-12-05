@@ -932,7 +932,7 @@ function styleCheck(items){var r={block:false,adj:0,notes:[]},sw=items.filter(is
       else if(/polo/.test(q)){r.adj-=1.5;r.notes.push(['n',en?'A short-sleeve polo with dress trousers is a stretch.':'Polo de manga corta con pantalón de vestir es forzado.'])}
       else if(/camiseta|t-shirt|\btee\b|tirantes|tank/.test(q))no(en?'A T-shirt does not go with dress trousers.':'Camiseta con pantalón de vestir no pega.')});
     if(items.some(function(i){return isSport(i)&&i.type!=='acc'}))no(en?'Sportswear does not go with dress trousers.':'Ropa de deporte con pantalón de vestir no.')}
-  if(items.some(isSwim)){var bad=items.filter(function(i){return (i.type==='top'&&isOver(i))||(i.type==='outer')||(i.type==='shoes'&&(isDressShoe(i)||isLoafer(i)&&false||/bota|boot|botin|derby|oxford/.test(nrm(i.name||''))))||isBlazer(i)||isTie(i)});
+  if(items.some(isSwim)){var bad=items.filter(function(i){return (i.type==='top'&&isOver(i))||(i.type==='outer')||(i.type==='shoes'&&(isDressShoe(i)||isLoafer(i)&&false||/bota|boot|botin|derby|oxford/.test(nrm(i.name||''))))||isBlazer(i)||isTie(i)||(i.type==='acc'&&/cinturon|belt|corbata|pajarita/.test(nrm(i.name||'')))});
     if(bad.length){r.block=true;r.notes.push(['n',en?'Swim shorts only with a tee, polo or linen shirt and sandals, espadrilles or sneakers.':'El bañador, solo con camiseta, polo o camisa de lino y chanclas, alpargatas o zapatillas.'])}}
   var sh=items.filter(function(i){return i.type==='shoes'});
   if(items.some(isSuit)){if(sh.some(function(i){return !isBlackOxf(i)})){r.block=true;r.notes.push(['n',en?'With a suit, black Oxfords only.':'Con traje, solo Oxford negros.'])}}
@@ -942,7 +942,9 @@ function styleCheck(items){var r={block:false,adj:0,notes:[]},sw=items.filter(is
   return r}
 function isDressPant(i){return i.type==='bottom'&&!isSport(i)&&/pantalon(es)? de (vestir|traje|pinzas)|de pinzas|dress (trouser|pant)|suit (trouser|pant)|lana fria/.test(nrm(i.name||''))}
 function isSneaker(i){return i.type==='shoes'&&(isSport(i)||/zapatilla|sneaker|deportiv|trainer|running|tenis/.test(nrm(i.name||'')))&&!/bota|boot|botin/.test(nrm(i.name||''))}
-function genCtx(){var ev=curEv(),ss=seaSel(),sea=ss.length?ss[0]:curSeason(),TT={summer:26,spring:17,autumn:16,winter:7},temp=(ss.length?ss:[curSeason()]).reduce(function(a,g){return a+(g===curSeason()?climTemp():TT[g])},0)/Math.max(1,ss.length||1),os=occSel();
+/* Sin temporada elegida: si la prenda fijada solo vale para otra estación (p. ej. bañador en invierno), usamos la suya. */
+function anchorSeason(){var a=anchors(),cs=curSeason(),r=null;Object.keys(a).forEach(function(k){var e=effSeason(a[k]);if(e.length)r=r?r.filter(function(x){return e.indexOf(x)>-1}):e.slice()});return r&&r.length&&r.indexOf(cs)<0?[r[0]]:[]}
+function genCtx(){var ev=curEv(),ss=seaSel().length?seaSel():anchorSeason(),sea=ss.length?ss[0]:curSeason(),TT={summer:26,spring:17,autumn:16,winter:7},temp=(ss.length?ss:[curSeason()]).reduce(function(a,g){return a+(g===curSeason()?climTemp():TT[g])},0)/Math.max(1,ss.length||1),os=occSel();
   var dressy=os.indexOf('formal')>-1||os.indexOf('evening')>-1||!!(ev&&ev.t>=2.8),night=dressy||!!(ev&&ev.occs.indexOf('evening')>-1);
   return {ev:ev,sea:sea,temp:temp,formal:os.indexOf('formal')>-1||!!(ev&&ev.blz),occs:os,hot:temp>=22,cold:temp<=11,dressy:dressy,night:night,sport:U.genOcc==='sport'&&!ev}}
 function weatherScore(items,c){var s=0;
@@ -2049,7 +2051,7 @@ function viewCreate(m){fixTopOrder();
   var bar='<div class="bar bart"><div class="hd">'+(an?bandTag(an):'<span class="note" style="margin:0">'+(one?tl('Pulsa «Completar look» y monto el resto con esta prenda','Tap “Complete outfit” to build around this item'):tl('Pulsa «Sugerir» o elige una prenda','Tap “Suggest” or pick an item'))+'</span>')
    +'<div class="dots">'+items.map(dotHTML).join('')+'</div>'
    +(items.length?'<span class="acts">'+(items.length>1?'<button class="btn sm" data-act="lookimg">'+t('look_img')+'</button>':'')+'<button class="btn sm" data-act="buildclear">'+t('clear_all')+'</button></span>':'')+'</div>'
-   +'<div class="btns"><button class="btn pri" data-act="suggest">'+(hasPin?tl('Cambiar el resto','Change the rest'):one?tl('Completar look','Complete outfit'):t('sug'))+'</button><button class="btn'+(U.editLook?' pri':'')+'" data-act="savesheet"'+(ok?'':' disabled')+'>'+(U.editLook?t('save_changes'):(fav?t('fav_in'):t('fav_short')))+'</button><button class="btn" data-act="wearbuild"'+(ok?'':' disabled')+'>'+t('wear')+'</button></div></div>';
+   +'<div class="btns"><button class="btn pri" data-act="suggest">'+(one?tl('Completar look','Complete outfit'):hasPin?tl('Cambiar el resto','Change the rest'):t('sug'))+'</button><button class="btn'+(U.editLook?' pri':'')+'" data-act="savesheet"'+(ok?'':' disabled')+'>'+(U.editLook?t('save_changes'):(fav?t('fav_in'):t('fav_short')))+'</button><button class="btn" data-act="wearbuild"'+(ok?'':' disabled')+'>'+t('wear')+'</button></div></div>';
   return bar+h;
 }
 function viewEditFav(){
@@ -2799,7 +2801,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-05 19:35';window.APP_VER=VER;
+(function(){var VER='2026-12-05 19:40';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
