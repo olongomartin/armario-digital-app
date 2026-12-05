@@ -881,7 +881,7 @@ function isComfy(i){if(i.comfy===true)return true;if(i.comfy===false)return fals
   return /sudadera|hoodie|jogger|chandal|sweatpant|legging|cardigan|punto|\bknit|jersey|sweater|camiseta|t-shirt|\btee\b|pana|corduroy|polar|fleece|oversize|zapatilla|sneaker|bermuda|short|\bpolo\b|lino|linen|elastic|stretch/.test(nrm(i.name||''))}
 function dshirtOK(){var ev=curEv();if(ev)return ['suit','wedding','fine','meeting','xmas'].indexOf(ev.id)>-1;var os=occSel();return os.indexOf('formal')>-1||os.indexOf('work')>-1}
 function suitAllowed(){var ev=curEv();return !!ev&&(ev.id==='suit'||ev.id==='wedding')}
-function pool(type){var r=poolX(type,true);if(!r.length&&U.space==='sport'&&U.fsport!=='all'&&(type==='shoes'||type==='outer'||type==='acc'))r=poolX(type,false);return r}
+function pool(type){var r=poolX(type,true);if(!r.length&&!U._noFb&&U.space==='sport'&&U.fsport!=='all'&&(type==='shoes'||type==='outer'||type==='acc'))r=poolX(type,false);return r}
 function poolX(type,sp){return mine().concat(U.useWish?wishItems():[]).filter(function(i){return i.type===type&&!i.laundry&&!isParked(i)&&(type!=='dress'||!isSuit(i)||suitAllowed())&&(type!=='top'||!isDShirt(i)||dshirtOK())&&seasonOK(i)&&genderOK(i)&&(!sp||U.space!=='sport'||U.fsport==='all'||!sportsOf(i).length||sportsOf(i).indexOf(U.fsport)>-1)&&(U.genEvt?evOK(i):U.genOcc==='sport'?isSport(i):(function(){var os=occSel();return i.wish||!os.length||os.some(function(o){return hasOcc(i,o)})})())})}
 function isDShirt(i){return i.type==='top'&&!isOver(i)&&/camisa de vestir|dress shirt/.test(nrm(i.name||''))}
 function isOxf(i){var q=nrm(i.name||'');return i.type==='shoes'&&/oxford/.test(q)&&!/derby/.test(q)}
@@ -1304,21 +1304,25 @@ function planKeys(){return DEF_OCC.filter(function(o){return o!=='sport'}).conca
 function sportPlanKeys(){return ['sport'].concat(SPORTS.map(function(a){return 'sp:'+a[0]}))}
 function planLbl(p){return p.indexOf('ev:')===0?t('ev_'+p.slice(3)):p.indexOf('sp:')===0?sportLbl(p.slice(3)):occLabel(p)}
 function sportPlanLbl(p){return p==='sport'?tl('Deporte en general','Sport in general'):planLbl(p)}
-function sportPlansHTML(act,cur){return '<div class="label">'+tl('Deporte','Sport')+'</div><div class="chips" style="flex-wrap:wrap;overflow:visible">'+sportPlanKeys().map(function(p){return chip(act,p,sportPlanLbl(p),cur.indexOf(p)>-1)}).join('')+'</div>'}
+function sportGaps(k,sea){var sv=U.genSeason,svS=U.seaSel;U.seaSel=null;U.genSeason=sea||curSeason();var all=S.items.filter(function(i){return seasonOK(i)&&i.profile===P().id&&(spaceOf(i)==='sport'||spaceOf(i)==='both')&&i.type!=='dress'&&!i.laundry});
+  var key=k==='sport'?'all':k.slice(3),miss=[];
+  ['top','bottom','shoes'].forEach(function(ty){var ok=all.some(function(i){if(i.type!==ty)return false;var sp=sportsOf(i);return key==='all'||sp.indexOf(key)>-1||(!sp.length&&spaceOf(i)==='sport')});if(!ok)miss.push(ty)});U.genSeason=sv;U.seaSel=svS;return miss}
+function sportWarnHTML(cur,sea){var h='';cur.forEach(function(k){if(k!=='sport'&&k.indexOf('sp:')!==0)return;var m=sportGaps(k,sea);if(m.length)h+='<p class="note" style="margin:6px 0 0;color:#d9822b">⚠ '+esc(sportPlanLbl(k))+': '+tl('outfit incompleto, te falta ','incomplete outfit, missing ')+esc(m.map(function(ty){return ty==='top'?tl('camiseta/parte de arriba','top'):ty==='bottom'?tl('pantalón/mallas','bottoms'):tl('calzado','shoes')}).join(', '))+'.</p>'});return h}
+function sportPlansHTML(act,cur,sea){return '<div class="label">'+tl('Deporte','Sport')+'</div><div class="chips" style="flex-wrap:wrap;overflow:visible">'+sportPlanKeys().map(function(p){return chip(act,p,sportPlanLbl(p),cur.indexOf(p)>-1)}).join('')+'</div>'+sportWarnHTML(cur,sea)}
 function myTrips(){var id=P().id;return (S.meta.trips||[]).filter(function(x){return x.profile===id})}
 function myTpls(){var id=P().id;return (S.meta.tripTpls||[]).filter(function(x){return x.profile===id})}
 function tripById(id){return (S.meta.trips||[]).filter(function(x){return x.id===id})[0]}
 function packSuggest(days,season,plans){var sv0=U.space,svF=U.fsport,out=[],sk=plans.filter(function(p){return p==='sport'||p.indexOf('sp:')===0}),mp=plans.filter(function(p){return sk.indexOf(p)<0});
   try{U.space='main';U.olc=null;if(mp.length||!sk.length)out=packSuggest0(days,season,mp.length?mp:plans);
-    sk.forEach(function(k){U.space='sport';U.olc=null;U.fsport=k==='sport'?'all':k.slice(3);packSuggest0(Math.min(days,4),season,['sport']).forEach(function(id){if(out.indexOf(id)<0)out.push(id)})})}catch(e){}
-  U.space=sv0;U.fsport=svF;U.olc=null;return out}
+    U._noFb=true;sk.forEach(function(k){U.space='sport';U.olc=null;U.fsport=k==='sport'?'all':k.slice(3);packSuggest0(Math.min(days,4),season,['sport']).forEach(function(id){if(out.indexOf(id)<0)out.push(id)})})}catch(e){}
+  U._noFb=false;U.space=sv0;U.fsport=svF;U.olc=null;return out}
 function packSuggest0(days,season,plans){
   var sv=U.genSeason,svS=U.seaSel,pick={},order=[],mm=byId();U.seaSel=null;U.genSeason=season||curSeason();
   var add=function(i){if(i&&!pick[i.id]&&!i.wish&&i.profile===P().id){pick[i.id]=i;order.push(i)}};
   try{
     plans.forEach(function(p){occLooks(p).slice(0,days>3?2:1).forEach(function(l){l.ids.forEach(function(id){add(mm[id])})})});
     var occs=[];plans.forEach(function(p){(p.indexOf('ev:')===0?((evById(p.slice(3))||{occs:[]}).occs):[p]).forEach(function(o){if(occs.indexOf(o)<0)occs.push(o)})});
-    var m=mine().filter(function(i){return !i.laundry&&!isParked(i)&&genderOK(i)&&seasonOK(i)&&i.condition!=='retire'});
+    var m=mine().filter(function(i){return !i.laundry&&!isParked(i)&&genderOK(i)&&seasonOK(i)&&i.condition!=='retire'&&(U.space!=='sport'||U.fsport==='all'||!sportsOf(i).length||sportsOf(i).indexOf(U.fsport)>-1)});
     var Q={top:Math.min(8,Math.max(2,Math.ceil(days*.7))),bottom:Math.min(4,Math.max(1,Math.ceil(days/3))),shoes:Math.min(3,days>4?2:1),outer:U.genSeason==='summer'?0:1,acc:Math.min(3,1+Math.floor(days/4))};
     ['bottom','top','shoes','outer','acc'].forEach(function(k){var need=Q[k]-order.filter(function(i){return i.type===k}).length;if(need<=0)return;
       var kinds={};order.forEach(function(o){if(o.type==='acc')kinds[accKind(o)]=1});
@@ -1343,7 +1347,7 @@ function tripDetail(x){
   h+='<div class="adv" style="margin-top:0"><input type="text" id="tripname" maxlength="50" autocomplete="off" value="'+esc(x.name)+'" style="font:700 19px/1.2 var(--display)">';
   h+='<div class="label">'+tl('Días','Days')+'</div><div class="row" style="align-items:center"><button class="btn sm" data-act="tripdays" data-v="-1" aria-label="-1">−</button><b style="min-width:30px;text-align:center;font-size:17px">'+x.days+'</b><button class="btn sm" data-act="tripdays" data-v="1" aria-label="+1">+</button></div>';
   h+='<div class="label">'+t('season')+'</div><div class="chips">'+SEASONS.map(function(k){return chip('tripseason',k,t('season_'+k),x.season===k)}).join('')+'</div>';
-  h+='<div class="label">'+tl('Planes','Plans')+'</div><div class="chips" style="flex-wrap:wrap;overflow:visible">'+planKeys().map(function(p){return chip('tripplan',p,planLbl(p),x.plans.indexOf(p)>-1)}).join('')+'</div>'+sportPlansHTML('tripplan',x.plans);
+  h+='<div class="label">'+tl('Planes','Plans')+'</div><div class="chips" style="flex-wrap:wrap;overflow:visible">'+planKeys().map(function(p){return chip('tripplan',p,planLbl(p),x.plans.indexOf(p)>-1)}).join('')+'</div>'+sportPlansHTML('tripplan',x.plans,x.season);
   h+='<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="tripregen">'+tl('Volver a sugerir','Re-suggest')+'</button><button class="btn sm" data-act="tripadd">'+tl('+ Prendas','+ Items')+'</button><button class="btn sm" data-act="triptpl">'+tl('Guardar como plantilla','Save as template')+'</button></div></div>';
   h+='<p class="note" style="margin:12px 0 4px"><b>'+pk+'/'+tot+'</b> '+tl('en la maleta','packed')+(its.length?' · ≈'+tripLooksN(its)+' '+tl('combinaciones','combinations'):'')+'</p><div class="vb"><i style="width:'+pct+'%"></i></div>';
   if(myFrags().length){var fr=fragFor(x.season||curSeason(),x.plans.map(function(p){return p.replace('ev:','').replace('sp:','sport')}),1,its)[0];if(fr)h+='<p class="note" style="margin:8px 0 0"><b>'+t('fg_tip')+':</b> '+esc(fr.f.name)+'</p>'}
@@ -1362,7 +1366,7 @@ function tripNewHTML(){
   h+='<h3>'+esc(D.title)+'</h3><div class="label">'+t('name')+'</div><input type="text" data-f="name" maxlength="50" autocomplete="off" value="'+esc(D.name)+'" placeholder="'+esc(tl('Ej. Lisboa en mayo','e.g. Lisbon in May'))+'">';
   h+='<div class="label">'+tl('Días','Days')+'</div><div class="row" style="align-items:center"><button class="btn sm" data-act="tndays" data-v="-1" aria-label="-1">−</button><b style="min-width:30px;text-align:center;font-size:17px">'+D.days+'</b><button class="btn sm" data-act="tndays" data-v="1" aria-label="+1">+</button></div>';
   h+='<div class="label">'+t('season')+'</div><div class="row">'+SEASONS.map(function(k){return chip('tnseason',k,t('season_'+k),D.season===k)}).join('')+'</div>';
-  h+='<div class="label">'+tl('Planes del viaje','Trip plans')+'</div><div class="row">'+planKeys().map(function(p){return chip('tnplan',p,planLbl(p),D.plans.indexOf(p)>-1)}).join('')+'</div>'+sportPlansHTML('tnplan',D.plans);
+  h+='<div class="label">'+tl('Planes del viaje','Trip plans')+'</div><div class="row">'+planKeys().map(function(p){return chip('tnplan',p,planLbl(p),D.plans.indexOf(p)>-1)}).join('')+'</div>'+sportPlansHTML('tnplan',D.plans,D.season);
   if(D.tplId)h+='<p class="note" style="margin:8px 0 0;font-size:12px">'+tl('Se copian las prendas de la plantilla. Luego puedes pulsar «Volver a sugerir».','The template items are copied. You can tap «Re-suggest» later.')+'</p>';
   h+='<div class="actions"><button class="btn pri" data-act="tncreate">'+tl('Crear maleta','Create suitcase')+'</button><button class="btn" data-act="tnback">'+tl('Atrás','Back')+'</button>'+(D.tplId?'<button class="btn bad'+(U.confirm==='tpl'?' sure':'')+'" data-act="tntpldel">'+(U.confirm==='tpl'?t('del_ok'):tl('Borrar plantilla','Delete template'))+'</button>':'')+'</div></section>';
   return h}
@@ -2759,7 +2763,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-05 03:30';window.APP_VER=VER;
+(function(){var VER='2026-12-05 07:00';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
