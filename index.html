@@ -879,6 +879,8 @@ function isSportAuto(i){if(!i||i.type==='dress')return false;if(i.sport===true)r
 function sportOK(i){return isSport(i)}
 var COLDN=/bufanda|scarf|gorro|beanie|guante|glove|abrigo|parka|plumas|plumifero|puffer|anorak|polar|fleece|termic|thermal|forro|\blana\b|wool|cuello alto|turtleneck/,WARMN=/sandalia|chancla|flip|bermuda|short|\bcorto|banador|swim|bikini|tirantes|\btank|alpargata|espadrille|gafas de sol|sunglass/;
 function effSeason(i){if(isAllYearTee(i))return [];var s=ns(i.season);if(s.length)return s;var a=autoClass(i.name);return a&&a.season.length?a.season:[]}
+/* Choque fuerte: prenda de frío (bufanda, gorro, abrigo…) con prenda de calor (bañador, chanclas, bermudas…). Nunca se permite. */
+function hardSeasonClash(items){var cold=false,warm=false;items.forEach(function(i){var q=nrm(i.name||'');if(COLDN.test(q)&&!/short|bermuda|corto/.test(q))cold=true;if(WARMN.test(q)||isSwim(i))warm=true});return cold&&warm}
 function seasonClash(items){var cold=false,warm=false;
   for(var k=0;k<items.length;k++){var q=nrm(items[k].name||'');if(COLDN.test(q)&&!/short|bermuda|corto/.test(q))cold=true;if(WARMN.test(q))warm=true}
   if(cold&&warm)return true;
@@ -932,7 +934,7 @@ function styleCheck(items){var r={block:false,adj:0,notes:[]},sw=items.filter(is
       else if(/polo/.test(q)){r.adj-=1.5;r.notes.push(['n',en?'A short-sleeve polo with dress trousers is a stretch.':'Polo de manga corta con pantalón de vestir es forzado.'])}
       else if(/camiseta|t-shirt|\btee\b|tirantes|tank/.test(q))no(en?'A T-shirt does not go with dress trousers.':'Camiseta con pantalón de vestir no pega.')});
     if(items.some(function(i){return isSport(i)&&i.type!=='acc'}))no(en?'Sportswear does not go with dress trousers.':'Ropa de deporte con pantalón de vestir no.')}
-  if(items.some(isSwim)){var bad=items.filter(function(i){return (i.type==='top'&&isOver(i))||(i.type==='outer')||(i.type==='shoes'&&(isDressShoe(i)||isLoafer(i)&&false||/bota|boot|botin|derby|oxford/.test(nrm(i.name||''))))||isBlazer(i)||isTie(i)||(i.type==='acc'&&/cinturon|belt|corbata|pajarita/.test(nrm(i.name||'')))});
+  if(items.some(isSwim)){var bad=items.filter(function(i){return (i.type==='top'&&isOver(i))||(i.type==='outer')||(i.type==='shoes'&&(isDressShoe(i)||isLoafer(i)&&false||/bota|boot|botin|derby|oxford/.test(nrm(i.name||''))))||isBlazer(i)||isTie(i)||(i.type==='acc'&&/cinturon|belt|corbata|pajarita|bufanda|scarf|gorro|beanie|guante|glove/.test(nrm(i.name||'')))});
     if(bad.length){r.block=true;r.notes.push(['n',en?'Swim shorts only with a tee, polo or linen shirt and sandals, espadrilles or sneakers.':'El bañador, solo con camiseta, polo o camisa de lino y chanclas, alpargatas o zapatillas.'])}}
   var sh=items.filter(function(i){return i.type==='shoes'});
   if(items.some(isSuit)){if(sh.some(function(i){return !isBlackOxf(i)})){r.block=true;r.notes.push(['n',en?'With a suit, black Oxfords only.':'Con traje, solo Oxford negros.'])}}
@@ -1030,7 +1032,7 @@ function gen0(c){
     if(isSuit(d)&&!anc.top){var shs=G()==='f'?tops.filter(function(x){return !isOver(x)&&fm(x)>=(evg?Math.max(2.5,evg.min-.5):2.5)}):tops.filter(isDShirt);if(shs.length)shs.forEach(function(x){bases.push([d,x])});else if(G()==='f')bases.push([d])}
     else bases.push([d])});
   var list=[],seen={},strict=true;
-  function push(arr){var items=arr.filter(Boolean);if(strict&&!c.sport&&seasonClash(items))return;
+  function push(arr){var items=arr.filter(Boolean);if((strict&&!c.sport&&seasonClash(items))||hardSeasonClash(items))return;
     var tps=items.filter(function(i){return i.type==='top'});if(tps.length&&tps.some(needsBase)&&!tps.some(function(i){return !isOver(i)})&&!anc.top&&!anc.top2)return;
     if(items.some(isTie)&&!tieOK(items))return;
     if(styleCheck(items).block)return;
@@ -1904,9 +1906,11 @@ function analyze(items){
   var sb=null;
   for(var s1=0;s1<n&&!sb;s1++)for(var s2=s1+1;s2<n;s2++){var qa=ns(items[s1].season),qb=ns(items[s2].season);if(qa.length&&qb.length&&!qa.some(function(k){return qb.indexOf(k)>-1})){sb=[items[s1],items[s2]];break}}
   if(sb){R.push(['n',tpl('an_season_bad',sb[0].name,sb[1].name)]);pts-=15}
+  if(hardSeasonClash(items)){if(!sb)R.push(['n',tl('Prendas de frío con prendas de verano: no se combinan.','Cold-weather pieces with summer pieces do not go together.')]);pts=Math.min(pts-45,25)}
   if(!items.some(function(i){return i.type==='shoes'}))R.push(['i',t('an_no_shoes')]);
   var stc=styleCheck(items);stc.notes.forEach(function(x){if(!(stc.block&&x[0]==='p'))R.push(x)});if(stc.block)pts=Math.min(pts-45,30);else pts+=Math.max(-12,Math.min(6,stc.adj*6));
   if(!clashL.length&&!dark.length&&nn.length<=2&&pbad===0)pts+=8;
+  if(hardSeasonClash(items))pts=Math.min(pts,22);
   var score=Math.max(3,Math.min(98,Math.round(pts)));
   var band=score<25?0:score<45?1:score<65?2:score<83?3:4;
   return {score:score,band:band,reasons:R};
@@ -2801,7 +2805,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-05 19:40';window.APP_VER=VER;
+(function(){var VER='2026-12-05 19:50';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
