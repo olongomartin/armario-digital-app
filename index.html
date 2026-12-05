@@ -2045,10 +2045,11 @@ function viewCreate(m){fixTopOrder();
   if(an)h+=analysisHTML(items,an);
   h+=fragSugHTML();
   h+=simLooksHTML(items);
-  var bar='<div class="bar bart"><div class="hd">'+(an?bandTag(an):'<span class="note" style="margin:0">'+t('min_two')+'</span>')
+  var one=items.length===1,hasPin=SLOTS.some(function(k){return U.pins[k]&&U.build[k]});
+  var bar='<div class="bar bart"><div class="hd">'+(an?bandTag(an):'<span class="note" style="margin:0">'+(one?tl('Pulsa «Completar look» y monto el resto con esta prenda','Tap “Complete outfit” to build around this item'):tl('Pulsa «Sugerir» o elige una prenda','Tap “Suggest” or pick an item'))+'</span>')
    +'<div class="dots">'+items.map(dotHTML).join('')+'</div>'
    +(items.length?'<span class="acts">'+(items.length>1?'<button class="btn sm" data-act="lookimg">'+t('look_img')+'</button>':'')+'<button class="btn sm" data-act="buildclear">'+t('clear_all')+'</button></span>':'')+'</div>'
-   +'<div class="btns"><button class="btn pri" data-act="suggest">'+(SLOTS.some(function(k){return U.pins[k]&&U.build[k]})?tl('Cambiar el resto','Change the rest'):t('sug'))+'</button><button class="btn'+(U.editLook?' pri':'')+'" data-act="savesheet"'+(ok?'':' disabled')+'>'+(U.editLook?t('save_changes'):(fav?t('fav_in'):t('fav_short')))+'</button><button class="btn" data-act="wearbuild"'+(ok?'':' disabled')+'>'+t('wear')+'</button></div></div>';
+   +'<div class="btns"><button class="btn pri" data-act="suggest">'+(hasPin?tl('Cambiar el resto','Change the rest'):one?tl('Completar look','Complete outfit'):t('sug'))+'</button><button class="btn'+(U.editLook?' pri':'')+'" data-act="savesheet"'+(ok?'':' disabled')+'>'+(U.editLook?t('save_changes'):(fav?t('fav_in'):t('fav_short')))+'</button><button class="btn" data-act="wearbuild"'+(ok?'':' disabled')+'>'+t('wear')+'</button></div></div>';
   return bar+h;
 }
 function viewEditFav(){
@@ -2538,7 +2539,7 @@ document.addEventListener('click',function(e){
     case 'fresh':U.fresh=!U.fresh;render();break;
     case 'pickitem':setSlot(id,U.pickType);closeSheet();render();break;
     case 'pickclear':delete U.build[U.pickType];delete U.pins[U.pickType];U.why='';closeSheet();render();break;
-    case 'suggest':suggest();render();break;
+    case 'suggest':(function(){var ks=Object.keys(U.build).filter(function(k){return U.build[k]});if(ks.length===1&&!SLOTS.some(function(k){return U.pins[k]&&U.build[k]}))U.pins[ks[0]]=1})();suggest();render();break;
     case 'buildclear':U.build={};U.pins={};U.seen={};U.why='';U.editLook=null;U.msg='';render();break;
     case 'canceledit':U.editLook=null;render();break;
     case 'savesheet':openLookSheet();break;
@@ -2798,7 +2799,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-05 19:25';window.APP_VER=VER;
+(function(){var VER='2026-12-05 19:35';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
