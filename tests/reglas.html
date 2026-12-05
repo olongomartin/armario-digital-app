@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Armario · pruebas de reglas</title>
+<style>
+body{font:15px/1.45 system-ui,-apple-system,sans-serif;margin:0;padding:16px;background:#111417;color:#e8eaed}
+h1{font-size:20px;margin:0 0 4px}p{color:#9aa3ad;margin:0 0 12px}
+#sum{font-weight:700;margin:8px 0 12px;padding:10px 12px;border-radius:10px;background:#1c2126}
+#sum.ok{background:#1d3b2a;color:#8fe0a8}#sum.ko{background:#40201f;color:#ffaca8}
+li{margin:4px 0;list-style:none}li.ok::before{content:"✓ ";color:#6fd08c}li.ko::before{content:"✗ ";color:#ff7b72}li.ko{color:#ffaca8}
+small{color:#9aa3ad}iframe{position:absolute;width:390px;height:700px;left:-9999px;top:0;border:0}
+</style></head><body>
+<h1>Pruebas de las reglas de estilo</h1>
+<p>Comprueba las reglas del armario con prendas de prueba. No usa ni modifica tus datos.</p>
+<div id="sum">Ejecutando…</div><ul id="out"></ul>
+<iframe id="app" src="../index.html?test=1"></iframe>
+<script>
+(function(){
+var PX='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+/* Armario de prueba: [id, tipo, nombre, color, temporadas, ocasiones] */
+var FIX=[
+ ['tee','top','Camiseta blanca','white',['spring','summer'],['weekend']],
+ ['shirt','top','Camisa sport azul','lightblue',[],['work','weekend']],
+ ['dshirt','top','Camisa de vestir blanca','white',[],['work','formal']],
+ ['polol','top','Polo de manga larga','navy',['autumn','winter'],['weekend']],
+ ['sweat','top','Sudadera','grey',['autumn','winter'],['weekend']],
+ ['knit','top','Jersey de pico azul marino','navy',['autumn','winter'],['work','weekend']],
+ ['jeans','bottom','Vaqueros','navy',[],['weekend']],
+ ['chino','bottom','Pantalón chino beige','beige',[],['work','weekend']],
+ ['dpant','bottom','Pantalón de vestir gris','grey',[],['work','formal']],
+ ['swim','bottom','Bañador','navy',['summer'],['weekend']],
+ ['suit','dress','Traje gris','grey',[],['formal','work']],
+ ['oxf','shoes','Zapatos Oxford negros','black',[],['formal']],
+ ['derby','shoes','Zapatos derby marrones','brown',[],['work','weekend']],
+ ['snk','shoes','Zapatillas blancas','white',[],['weekend']],
+ ['sand','shoes','Sandalias','brown',['summer'],['weekend']],
+ ['parka','outer','Parka','navy',['autumn','winter'],['work','weekend']],
+ ['wax','outer','Chaqueta encerada','olive',['autumn','winter','spring'],['weekend','work']],
+ ['blazer','outer','Americana marino','navy',[],['work','formal']],
+ ['scarf','acc','Bufanda','green',['autumn','winter'],['weekend']],
+ ['belt','acc','Cinturón marrón','brown',[],['work','weekend']],
+ ['fboots','shoes','Botas de fútbol','black',[],['sport']]
+];
+var res=[],W,X;
+function T(name,fn){var ok=false,err='';try{ok=!!fn()}catch(e){err=String(e&&e.message||e)}res.push([ok,name,err])}
+function I(){return [].slice.call(arguments).map(function(k){return X("byId()['"+k+"']")})}
+function blk(){var a=[].slice.call(arguments);return X("styleCheck(["+a.map(function(k){return "byId()['"+k+"']"}).join(',')+"]).block")}
+function genLooks(occ,sea,n,pins){return X("(function(){var out=[];U.space='main';U.genEvt='';U.occSel="+JSON.stringify(occ)+";U.genOcc="+JSON.stringify(occ[0]||'')+";U.seaSel="+JSON.stringify(sea)+";U.genSeason="+JSON.stringify(sea[0]||'')+";U.pins={};U.build={};"+(pins||'')+"for(var k=0;k<"+n+";k++){gen();(U.outfits||[]).forEach(function(c){out.push((c.items||c).map(function(i){return i.id}))})}return out})()")}
+function has(l,id){return l.indexOf(id)>-1}
+function run(){
+ X("(function(f,px){S.meta.profiles=[{id:'p1',name:'Test',gender:'m',styles:[],bold:2}];S.meta.active='p1';S.meta.lang='es';S.meta.lastBackup=Date.now();S.meta.onb=1;S.wish=[];S.items=f.map(function(x){return normItem({id:x[0],profile:'p1',type:x[1],name:x[2],color:x[3],season:x[4],occ:x[5],photo:px})}).filter(Boolean);U.olc=null;return S.items.length})")(FIX,PX);
+ T('Hay '+FIX.length+' prendas de prueba cargadas',function(){return X('S.items.length')===FIX.length});
+ // Zapatos y traje
+ T('Oxford negros sin traje: no combina',function(){return blk('chino','shirt','oxf')});
+ T('Traje con derby: no combina',function(){return blk('suit','dshirt','derby')});
+ T('Traje con Oxford negros y camisa de vestir: sí combina',function(){return !blk('suit','dshirt','oxf')});
+ // Pantalón de vestir
+ T('Pantalón de vestir con zapatillas: no',function(){return blk('dpant','shirt','snk')});
+ T('Pantalón de vestir con polo de manga larga: no',function(){return blk('dpant','polol','derby')});
+ T('Pantalón de vestir con sudadera: no',function(){return blk('dpant','tee','sweat','derby')});
+ // Capas
+ T('Camiseta bajo sudadera: combina y no choca por temporada',function(){return !blk('tee','sweat','jeans','snk')&&!X("seasonClash([byId().tee,byId().sweat])")});
+ T('Camiseta y camisa a la vez (dos capas base): no',function(){return blk('tee','shirt','chino','snk')});
+ T('Camiseta vale todo el año',function(){return X("seasonOK1(byId().tee,'winter')")});
+ // Verano / frío
+ T('Bañador con bufanda: «combina muy mal»',function(){return X("hardSeasonClash([byId().swim,byId().scarf])")&&X("analyze([byId().tee,byId().swim,byId().snk,byId().scarf]).score")<25});
+ T('Bañador con jersey: no',function(){return blk('knit','swim','snk')});
+ T('Bañador con cinturón: no',function(){return blk('tee','swim','sand','belt')});
+ T('Bañador con camiseta y sandalias: sí',function(){return !blk('tee','swim','sand')});
+ // Casual
+ T('Casual no incluye piezas de vestir ni bañador',function(){return !X("hasOcc(byId().dpant,'casual')")&&!X("hasOcc(byId().blazer,'casual')")&&!X("hasOcc(byId().oxf,'casual')")&&!X("hasOcc(byId().swim,'casual')")&&X("hasOcc(byId().jeans,'casual')")});
+ // Generación
+ var L=[].concat(genLooks(['casual'],['winter'],8),genLooks(['work'],['winter'],8),genLooks(['weekend'],['summer'],8),genLooks([],[],8));
+ T('Generador: '+L.length+' looks sin ninguna regla rota',function(){return L.length>20&&X("(function(L){return L.every(function(l){var it=l.map(function(id){return byId()[id]});return !styleCheck(it).block&&!hardSeasonClash(it)})})")(L)});
+ T('Generador: nunca Oxford negros sin traje',function(){return L.every(function(l){return !has(l,'oxf')||has(l,'suit')})});
+ T('Generador: nunca bañador con prendas de frío',function(){return L.every(function(l){return !has(l,'swim')||!(has(l,'scarf')||has(l,'parka')||has(l,'knit'))})});
+ var LB=genLooks(['weekend'],['summer'],6,"U.build={bottom:'swim'};U.pins={bottom:1};");
+ T('Bañador fijado: monta look de verano válido',function(){return LB.length>0&&LB.every(function(l){return has(l,'swim')&&!has(l,'scarf')&&!has(l,'belt')})});
+ X("byId().chino.parked='tight'");var LP=genLooks(['casual'],['autumn'],8);X("byId().chino.parked=''");
+ T('Prenda apartada nunca sale en outfits',function(){return LP.length>0&&LP.every(function(l){return !has(l,'chino')})});
+ // Deporte
+ T('Botas de fútbol van a la sección Fútbol',function(){return X("sportsOf(byId().fboots).indexOf('football')>-1")});
+ var ok=res.filter(function(r){return r[0]}).length;
+ document.getElementById('out').innerHTML=res.map(function(r){return '<li class="'+(r[0]?'ok':'ko')+'">'+r[1]+(r[2]?' <small>('+r[2]+')</small>':'')+'</li>'}).join('');
+ var s=document.getElementById('sum');s.className=ok===res.length?'ok':'ko';s.textContent=(ok===res.length?'Todo correcto: ':'Fallan '+(res.length-ok)+' · ')+ok+'/'+res.length+' pruebas superadas';
+ document.title=(ok===res.length?'OK ':'FALLO ')+ok+'/'+res.length;
+}
+var f=document.getElementById('app'),tries=0;
+f.addEventListener('load',function wait(){W=f.contentWindow;var rdy=false;try{rdy=!!(W.__x&&W.__x('!!(S.meta&&S.meta.profiles)'))}catch(e){}if(!rdy){if(++tries<60)return setTimeout(wait,150);document.getElementById('sum').textContent='No se pudo cargar la app';document.title='FALLO carga';return}
+ X=function(c){return W.__x(c)};try{run()}catch(e){document.getElementById('sum').textContent='Error: '+e.message;document.title='FALLO error'}});
+})();
+</script></body></html>
