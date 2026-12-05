@@ -659,7 +659,7 @@ function isCasualItem(i){if(!i||isSwim(i)||isSport(i)||isSuit(i)||isDShirt(i)||i
 function hasOcc(i,o){var oc=i.occ||[];if(oc.indexOf(o)>-1)return true;return o==='casual'&&isCasualItem(i)}
 var COLORS={
   black:{h:'#1B1B1B',n:1},white:{h:'#F2F2EF',n:1},grey:{h:'#8B8F94',n:1},beige:{h:'#CDB99A',n:1},brown:{h:'#6B4A32',n:1},navy:{h:'#1D2A4A',n:1},
-  blue:{h:'#3F6FB5',a:215},lightblue:{h:'#9FC3E6',a:208},green:{h:'#3F6B4A',a:140},olive:{h:'#6E6B3A',a:60},
+  blue:{h:'#3F6FB5',a:215},lightblue:{h:'#9FC3E6',a:208,n:1},green:{h:'#3F6B4A',a:140},olive:{h:'#6E6B3A',a:60,n:1},
   red:{h:'#B03A3A',a:0},burgundy:{h:'#6D2335',a:345},pink:{h:'#E3A1B5',a:340},orange:{h:'#D98236',a:28},yellow:{h:'#E3C548',a:50},purple:{h:'#6B4A8F',a:275},aqua:{h:'#3EC1B4',a:174},denimlight:{h:'#7E9CC0',n:1},denimdark:{h:'#2C4567',n:1}
 };
 var CKEYS=Object.keys(COLORS);
@@ -2010,6 +2010,7 @@ function accSuggest(items){
   ACC.forEach(function(a,ix){
     if(a[0]!=='*'&&a[0]!==g)return;
     if(a[5]==='shoes'&&shoes)return;
+    if(a[1]==='tie'&&(!items.some(function(i){return isSuit(i)||isBlazer(i)||isDShirt(i)})||items.some(function(i){return i.type==='shoes'&&/zapatilla|sneaker|deportiv/.test(nrm(i.name||''))})))return;
     var v=0;
     if(a[2])v+=a[2].some(function(o){return oc.indexOf(o)>-1})?2:(oc.length?-1:0);
     if(a[3])v+=a[3].indexOf(se)>-1?2:-3;
@@ -2874,7 +2875,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-05 21:00';window.APP_VER=VER;
+(function(){var VER='2026-12-05 21:25';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;

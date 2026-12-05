@@ -38,7 +38,9 @@ var FIX=[
  ['blazer','outer','Americana marino','navy',[],['work','formal']],
  ['scarf','acc','Bufanda','green',['autumn','winter'],['weekend']],
  ['belt','acc','Cinturón marrón','brown',[],['work','weekend']],
- ['fboots','shoes','Botas de fútbol','black',[],['sport']]
+ ['fboots','shoes','Botas de fútbol','black',[],['sport']],
+ ['gknit','top','Jersey de cremallera verde','green',['autumn','winter'],['weekend']],
+ ['plumas','outer','Plumas verde oliva','olive',['autumn','winter'],['weekend']]
 ];
 var res=[],W,X;
 function T(name,fn){var ok=false,err='';try{ok=!!fn()}catch(e){err=String(e&&e.message||e)}res.push([ok,name,err])}
@@ -77,6 +79,9 @@ function run(){
  T('Bañador fijado: monta look de verano válido',function(){return LB.length>0&&LB.every(function(l){return has(l,'swim')&&!has(l,'scarf')&&!has(l,'belt')})});
  X("byId().chino.parked='tight'");var LP=genLooks(['casual'],['autumn'],8);X("byId().chino.parked=''");
  T('Prenda apartada nunca sale en outfits',function(){return LP.length>0&&LP.every(function(l){return !has(l,'chino')})});
+ // Color: neutros clásicos de hombre
+ T('Celeste + verde + beige + oliva + blanco: combina bien (≥70) y sin choques',function(){var a=X("analyze([byId().shirt,byId().gknit,byId().chino,byId().plumas,byId().snk])");return a.score>=70&&!a.reasons.some(function(n){return /compiten/.test(n[1])})});
+ T('Sin corbata sugerida en un look con zapatillas',function(){return !X("accSuggest([byId().shirt,byId().gknit,byId().chino,byId().snk]).some(function(x){return /corbata/i.test(String(x))})")});
  // Deporte
  T('Botas de fútbol van a la sección Fútbol',function(){return X("sportsOf(byId().fboots).indexOf('football')>-1")});
  var ok=res.filter(function(r){return r[0]}).length;
