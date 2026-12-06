@@ -40,6 +40,10 @@ var FIX=[
  ['belt','acc','Cinturón marrón','brown',[],['work','weekend']],
  ['fboots','shoes','Botas de fútbol','black',[],['sport']],
  ['gknit','top','Jersey de cremallera verde','green',['autumn','winter'],['weekend']],
+ ['culotte','bottom','Culotte corto de ciclismo','black',['spring','summer'],['sport']],
+ ['maillot','top','Maillot corto de ciclismo','blue',['spring','summer'],['sport']],
+ ['cshoe','shoes','Zapatillas de ciclismo','white',[],['sport']],
+ ['rshoe','shoes','Zapatillas de running','grey',[],['sport']],
  ['plumas','outer','Plumas verde oliva','olive',['autumn','winter'],['weekend']]
 ];
 var res=[],W,X;
@@ -85,6 +89,8 @@ function run(){
  T('Jersey sin capa base: avisa de que falta',function(){return X("analyze([byId().knit,byId().chino,byId().derby]).reasons").some(function(n){return /capa base/.test(n[1])})});
  T('Generador: nunca jersey o sudadera sin capa base',function(){return X("(function(L){return L.every(function(l){var t=l.map(function(id){return byId()[id]}).filter(function(i){return i.type==='top'});return !t.length||t.some(function(i){return !isOver(i)})||l.some(function(id){return byId()[id].type==='dress'})})})")(L)});
  // Deporte
+ T('Ciclismo con zapatillas de running: no',function(){return blk('maillot','culotte','rshoe')});
+ T('Ciclismo con zapatillas de ciclismo: sí',function(){return !blk('maillot','culotte','cshoe')});
  T('Botas de fútbol van a la sección Fútbol',function(){return X("sportsOf(byId().fboots).indexOf('football')>-1")});
  var ok=res.filter(function(r){return r[0]}).length;
  document.getElementById('out').innerHTML=res.map(function(r){return '<li class="'+(r[0]?'ok':'ko')+'">'+r[1]+(r[2]?' <small>('+r[2]+')</small>':'')+'</li>'}).join('');

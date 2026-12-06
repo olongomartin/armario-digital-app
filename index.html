@@ -978,6 +978,10 @@ function styleCheck(items){var r={block:false,adj:0,notes:[]},sw=items.filter(is
     if(items.some(function(i){return isSport(i)&&i.type!=='acc'}))no(en?'Sportswear does not go with dress trousers.':'Ropa de deporte con pantalón de vestir no.')}
   if(items.some(isSwim)){var bad=items.filter(function(i){return (i.type==='top'&&isOver(i))||(i.type==='outer')||(i.type==='shoes'&&(isDressShoe(i)||isLoafer(i)&&false||/bota|boot|botin|derby|oxford/.test(nrm(i.name||''))))||isBlazer(i)||isTie(i)||(i.type==='acc'&&/cinturon|belt|corbata|pajarita|bufanda|scarf|gorro|beanie|guante|glove/.test(nrm(i.name||'')))});
     if(bad.length){r.block=true;r.notes.push(['n',en?'Swim shorts only with a tee, polo or linen shirt and sandals, espadrilles or sneakers.':'El bañador, solo con camiseta, polo o camisa de lino y chanclas, alpargatas o zapatillas.'])}}
+  /* Ciclismo: nunca zapatillas de running; si tienes zapatillas de ciclismo, solo esas. */
+  var cyc=items.some(function(i){return i.type!=='shoes'&&i.type!=='acc'&&sportsOf(i).indexOf('cycling')>-1&&sportsOf(i).indexOf('running')<0});
+  if(cyc){var hasCS=mine().some(function(i){return i.type==='shoes'&&!isParked(i)&&sportsOf(i).indexOf('cycling')>-1});
+    items.filter(function(i){return i.type==='shoes'&&sportsOf(i).indexOf('cycling')<0}).forEach(function(z){if(hasCS||sportsOf(z).indexOf('running')>-1||/running|trail|correr/.test(nrm(z.name||''))){r.block=true;r.notes.push(['n',en?'Cycling kit goes with cycling shoes, not running shoes.':'Con ropa de ciclismo, zapatillas de ciclismo; nada de zapatillas de running.'])}})}
   var tps0=items.filter(function(i){return i.type==='top'});
   if(tps0.length&&tps0.every(function(i){return /camiseta interior|base layer/.test(nrm(i.name||''))})){r.block=true;r.notes.push(['n',en?'A base layer goes under a jersey or jacket, not on its own.':'La camiseta interior va debajo del maillot o la chaqueta, no sola.'])}
   var bt=items.filter(function(i){return i.type==='top'&&!isOver(i)});
@@ -2898,7 +2902,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-06 09:40';window.APP_VER=VER;
+(function(){var VER='2026-12-06 09:50';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
