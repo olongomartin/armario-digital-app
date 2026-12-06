@@ -91,6 +91,7 @@ function run(){
  // Deporte
  T('Ciclismo con zapatillas de running: no',function(){return blk('maillot','culotte','rshoe')});
  T('Ciclismo con zapatillas de ciclismo: sí',function(){return !blk('maillot','culotte','cshoe')});
+ T('Ropa de ciclismo con ocasión «trabajo» marcada: no avisa de mezcla de ocasiones',function(){X("byId().maillot.occ=['sport','work']");var a=X("analyze([byId().maillot,byId().culotte,byId().cshoe])");X("byId().maillot.occ=['sport']");return !a.reasons.some(function(n){return /Mezclas/.test(n[1])})});
  T('Botas de fútbol van a la sección Fútbol',function(){return X("sportsOf(byId().fboots).indexOf('football')>-1")});
  var ok=res.filter(function(r){return r[0]}).length;
  document.getElementById('out').innerHTML=res.map(function(r){return '<li class="'+(r[0]?'ok':'ko')+'">'+r[1]+(r[2]?' <small>('+r[2]+')</small>':'')+'</li>'}).join('');

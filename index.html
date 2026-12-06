@@ -1956,12 +1956,14 @@ function analyze(items){
   if(pats.length===1)R.push(['p',tpl('an_pat_one',t('pat_'+patOf(pats[0])).toLowerCase())]);
   pts+=Math.max(-25,Math.min(6,pp*6));
   // occasions
-  var withOcc=items.filter(function(i){return i.occ&&i.occ.length});
+  /* Ropa de deporte cuenta siempre como «deporte», aunque tenga otras ocasiones marcadas. */
+  var eo=function(i){return isSport(i)?['sport']:(i.occ||[]).filter(function(o){return o.indexOf('ev:')!==0})};
+  var withOcc=items.filter(function(i){return i.type!=='acc'&&eo(i).length});
   if(withOcc.length>=2){
-    var common=withOcc[0].occ.filter(function(o){return withOcc.every(function(i){return i.occ.indexOf(o)>-1})});
+    var common=eo(withOcc[0]).filter(function(o){return withOcc.every(function(i){return eo(i).indexOf(o)>-1})});
     if(common.length){R.push(['p',tpl('an_occ_ok',occLabel(common[0]).toLowerCase())]);pts+=6}
-    else{var bo=null;for(var u=0;u<withOcc.length&&!bo;u++)for(var w=u+1;w<withOcc.length;w++){if(!withOcc[u].occ.some(function(o){return withOcc[w].occ.indexOf(o)>-1})){bo=[withOcc[u],withOcc[w]];break}}
-      if(bo){R.push(['n',tpl('an_occ_bad',occLabel(bo[0].occ[0]).toLowerCase(),occLabel(bo[1].occ[0]).toLowerCase())]);pts-=12}}
+    else{var bo=null;for(var u=0;u<withOcc.length&&!bo;u++)for(var w=u+1;w<withOcc.length;w++){if(!eo(withOcc[u]).some(function(o){return eo(withOcc[w]).indexOf(o)>-1})){bo=[withOcc[u],withOcc[w]];break}}
+      if(bo){R.push(['n',tpl('an_occ_bad',occLabel(eo(bo[0])[0]).toLowerCase(),occLabel(eo(bo[1])[0]).toLowerCase())]);pts-=12}}
   }
   // seasons
   var sb=null;
@@ -2015,6 +2017,11 @@ var ACC=[
 ['*','shoe',0,0,0,'shoes','Zapatillas blancas: encajan con casi todo','White sneakers: they go with almost anything']
 ];
 function accSuggest(items){
+  var core=items.filter(function(i){return i.type!=='acc'});
+  if(core.length&&core.every(isSport)){var sp={};core.forEach(function(i){sportsOf(i).forEach(function(k){sp[k]=1})});var hv=function(re){return items.some(function(i){return re.test(nrm(i.name||''))})},cold=['autumn','winter'].indexOf(U.genSeason)>-1||(U.genSeason==='any'&&['autumn','winter'].indexOf(curSeason())>-1),out=[];
+    if(sp.cycling){if(!hv(/casco|helmet/))out.push(tl('Casco','Helmet'));if(!hv(/gafa|glasses/))out.push(tl('Gafas de ciclismo','Cycling glasses'));if(!hv(/guante|glove/))out.push(cold?tl('Guantes largos','Long-finger gloves'):tl('Guantes cortos','Short-finger gloves'));if(cold&&!hv(/braga|buff|gorro/))out.push(tl('Braga de cuello o gorro bajo casco','Neck gaiter or under-helmet cap'))}
+    else if(sp.running){if(!hv(/gorra|cap|visera/))out.push(tl('Gorra o visera','Cap or visor'));if(cold&&!hv(/guante|glove/))out.push(tl('Guantes finos','Light gloves'))}
+    return out.slice(0,3)}
   var g=P().gender||'',se=U.genSeason,oc=U.genOcc!=='any'?[U.genOcc]:[];
   if(!oc.length)items.forEach(function(i){(i.occ||[]).forEach(function(o){if(oc.indexOf(o)<0)oc.push(o)})});
   var tone=nonNeutral(items).length?'c':'n',shoes=items.some(function(i){return i.type==='shoes'}),key=lookKey(items.map(function(i){return i.id})),sc=[];
@@ -2902,7 +2909,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-06 09:50';window.APP_VER=VER;
+(function(){var VER='2026-12-06 21:15';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
