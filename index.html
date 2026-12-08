@@ -2183,6 +2183,9 @@ function lookSeasons(items){var r=['spring','summer','autumn','winter'],un=[];
 function viewFavs(){
   var m=byId();
   var ls=(S.meta.looks||[]).filter(function(l){return l.profile===P().id}).map(function(l){return {l:l,items:l.items.map(function(x){return m[x]}).filter(Boolean)}}).filter(function(o){return o.items.length});
+  /* Favoritos separados: Armario / Deporte (un look es de deporte si sus prendas principales son de deporte). */
+  var spW=U.space==='sport';ls=ls.filter(function(o){var c=o.items.filter(function(i){return i.type!=='acc'}),n=c.filter(isSport).length;return (c.length&&n*2>=c.length)===spW});
+  if(!ls.length&&spW)return '<div class="empty"><h2>'+tl('Sin favoritos de deporte','No sport favourites')+'</h2><p>'+tl('Crea un look en Crear › Deporte y pulsa Guardar.','Build a look in Create › Sport and tap Save.')+'</p><button class="btn pri" data-act="tab" data-v="create">'+t('create')+'</button></div>';
   if(!ls.length)return '<div class="empty"><h2>'+t('favs_empty_h')+'</h2><p>'+t('no_favs')+'</p><button class="btn pri" data-act="tab" data-v="create">'+t('create')+'</button></div>';
   var occs=[];ls.forEach(function(o){lo(o.l).forEach(function(c){if(occs.indexOf(c)<0)occs.push(c)})});
   if(U.ffilter!=='all'&&occs.indexOf(U.ffilter)<0)U.ffilter='all';
@@ -2312,7 +2315,7 @@ function render(){U._vc=null;
   if(!storageOK)h+='<div class="warn">'+t('storage_bad')+'</div>';
   if(U.tab==='closet')h+=tipHTML();
   h+=bkBanner();
-  h+=(U.tab==='closet'||U.tab==='create'?spaceBar()+(U.tab==='create'?spSportRow():''):U.tab==='shop'&&U.spBack?'<p class="note" style="margin:0 0 8px;font-size:12px">'+tl('El Shopper solo aplica al armario normal, no al de deporte.','Shopper only covers your regular wardrobe, not sport.')+'</p>':'')+(U.tab==='closet'?viewCloset(mine()):U.tab==='create'?viewCreate(mine()):U.tab==='favs'?viewFavs():U.tab==='editfav'?viewEditFav():U.tab==='shop'?viewShop():viewMore());
+  h+=(U.tab==='closet'||U.tab==='create'||U.tab==='favs'?spaceBar()+(U.tab==='create'?spSportRow():''):U.tab==='shop'&&U.spBack?'<p class="note" style="margin:0 0 8px;font-size:12px">'+tl('El Shopper solo aplica al armario normal, no al de deporte.','Shopper only covers your regular wardrobe, not sport.')+'</p>':'')+(U.tab==='closet'?viewCloset(mine()):U.tab==='create'?viewCreate(mine()):U.tab==='favs'?viewFavs():U.tab==='editfav'?viewEditFav():U.tab==='shop'?viewShop():viewMore());
   h+='<nav class="tabs"><button class="'+(U.tab==='closet'?'on':'')+'" data-act="tab" data-v="closet">'+IC.closet+t('closet')+'</button><button class="'+(U.tab==='create'?'on':'')+'" data-act="tab" data-v="create">'+IC.spark+t('create')+'</button><button class="plus" data-act="'+(U.tab==='closet'&&U.cview==='want'?'addwish':U.tab==='closet'&&U.cview==='trip'?'tripnew':U.tab==='closet'&&U.cview==='frag'?'addfrag':'addsheet')+'" aria-label="'+t('add')+'">'+IC.plus+'</button><button class="'+(U.tab==='favs'||U.tab==='editfav'?'on':'')+'" data-act="tab" data-v="favs">'+IC.heart+t('nav_fav')+'</button><button class="'+(U.tab==='shop'?'on':'')+'" data-act="tab" data-v="shop">'+IC.chart+t('nav_shop')+'</button></nav>';
   requestAnimationFrame(function(){var tp=document.querySelector('.top');if(tp)document.documentElement.style.setProperty('--hdrh',tp.offsetHeight+'px')});
   var y=window.scrollY;if(U._scroll!=null){y=U._scroll;U._scroll=null}$('#app').innerHTML=h;pinOn();window.scrollTo(0,y);
@@ -2909,7 +2912,7 @@ boot();
 })();
 </script>
 <script>
-(function(){var VER='2026-12-06 21:15';window.APP_VER=VER;
+(function(){var VER='2026-12-08 16:05';window.APP_VER=VER;
 function chk(){if(location.protocol.indexOf('http')!==0||!navigator.onLine)return;
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);if(!m||m[1]===VER||document.getElementById('updbar'))return;
